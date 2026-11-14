@@ -1,3 +1,7 @@
+// app/api/palenques/route.ts
+// Rewritten to query `facilities` table (canonical data source)
+// Replaces the old `palenques` table query
+
 import { NextResponse } from "next/server"
 import { Pool } from "pg"
 
@@ -12,45 +16,86 @@ const pool = new Pool({
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
-  const state = searchParams.get("state")
-  const maestraOnly = searchParams.get("maestra") === "true"
-  const search = searchParams.get("search")
+  const state    = searchParams.get("state")
+  const search   = searchParams.get("search")
+  const ftype    = searchParams.get("type")   // palenque | fabrica | vinata
+  const verified = searchParams.get("verified") // "true" to filter
 
-  const filters: string[] = ["p.is_active = true"]
-  const params: any[] = []
+  const filters: string[] = []
+  const params: unknown[]  = []
   let idx = 1
 
   if (state) {
-    filters.push(`p.state = $${idx++}`)
+    filters.push(`f.state = $${idx++}`)
     params.push(state)
   }
-  if (maestraOnly) {
-    filters.push("p.is_maestra = true")
+  if (ftype) {
+    filters.push(`f.facility_type = $${idx++}`)
+    params.push(ftype)
+  }
+  if (verified === "true") {
+    filters.push(`f.is_verified = true`)
   }
   if (search) {
-    filters.push(`(p.palenque_name ILIKE $${idx} OR p.maestro_name ILIKE $${idx} OR p.municipality ILIKE $${idx})`)
+    filters.push(`(
+      f.name        ILIKE $${idx}   OR
+      f.municipality ILIKE $${idx}  OR
+      f.state        ILIKE $${idx}  OR
+      EXISTS (
+        SELECT 1 FROM unnest(f.brand_labels) bl
+        WHERE bl ILIKE $${idx}
+      ) OR
+      EXISTS (
+        SELECT 1 FROM unnest(f.agave_species) sp
+        WHERE sp ILIKE $${idx}
+      )
+    )`)
     params.push(`%${search}%`)
     idx++
   }
 
-  const where = filters.join(" AND ")
+  const where = filters.length ? `WHERE ${filters.join(" AND ")}` : ""
 
   try {
     const result = await pool.query(`
-      SELECT p.id, p.slug, p.palenque_name, p.maestro_name, p.maestro_title,
-             p.is_maestra, p.municipality, p.state, p.altitude_m,
-             p.founded_year, p.description_es, p.description_en,
-             p.agave_species, p.production_method, p.certifications,
-             p.is_verified, p.website, p.instagram, p.hero_image_url,
-             r.name as region_name
-      FROM palenques p
-      LEFT JOIN palenque_regions r ON r.id = p.region_id
-      WHERE ${where}
-      ORDER BY p.is_maestra DESC, p.state, p.palenque_name
+      SELECT
+        f.id,
+        f.slug,
+        f.name            AS palenque_name,
+        f.facility_type   AS production_method,
+        f.municipality,
+        f.state,
+        f.country,
+        f.agave_species,
+        f.brand_labels,
+        f.crushing_method,
+        f.pit_fuel,
+        f.dom_included,
+        f.dom_eligible_municipality,
+        f.highlight_es    AS description_es,
+        f.highlight_en    AS description_en,
+        f.production_note AS maestro_name,
+        f.website,
+        f.rating,
+        f.review_count,
+        f.is_verified,
+        f.is_open         AS is_active,
+        f.google_maps_url,
+        f.created_at
+      FROM facilities f
+      ${where}
+      ORDER BY
+        f.state,
+        f.name
     `, params)
-    return NextResponse.json({ total: result.rows.length, items: result.rows })
-  } catch (err: any) {
-    console.error("Palenques API error:", err)
-    return NextResponse.json({ error: err.message }, { status: 500 })
+
+    return NextResponse.json({
+      total: result.rows.length,
+      items: result.rows
+    })
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err)
+    console.error("Palenques API error:", msg)
+    return NextResponse.json({ error: msg }, { status: 500 })
   }
 }

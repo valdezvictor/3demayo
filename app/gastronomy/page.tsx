@@ -15,7 +15,7 @@ const pairings = [
 export default function GastronomyPage() {
   const { t } = useLang()
   return (
-    <main className="min-h-screen bg-[#080808] pt-20">
+    <main className="min-h-screen bg-[#080808] pt-24">
       <section className="px-6 py-16 max-w-6xl mx-auto">
         <p className="text-amber-400 text-sm tracking-[0.2em] uppercase mb-3">{t('Mesa y Destilado','Table & Spirit')}</p>
         <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">{t('Gastronomía del Agave','Agave Gastronomy')}</h1>
