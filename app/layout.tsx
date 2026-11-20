@@ -3,6 +3,8 @@ import { Inter, Playfair_Display } from 'next/font/google'
 import './globals.css'
 import { ClientShell } from './components/ClientShell'
 import SiteFooter from './components/SiteFooter'
+import ExitIntentPopup from '../components/ExitIntentPopup'
+import StickyRegisterBar from '../components/StickyRegisterBar'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair' })
@@ -36,9 +38,9 @@ export default function RootLayout({
     <html lang="es" className={`${inter.variable} ${playfair.variable}`}>
       <head>
         {/* hreflang for SEO/AEO/GEO */}
-        <link rel="alternate" hrefLang="es" href="http://54.241.20.166:3003/" />
-        <link rel="alternate" hrefLang="en" href="http://54.241.20.166:3003/en" />
-        <link rel="alternate" hrefLang="x-default" href="http://54.241.20.166:3003/" />
+        <link rel="alternate" hrefLang="es" href="https://www.3demayo.com/" />
+        <link rel="alternate" hrefLang="en" href="https://www.3demayo.com/en" />
+        <link rel="alternate" hrefLang="x-default" href="https://www.3demayo.com/" />
       <script type="text/javascript" dangerouslySetInnerHTML={{__html: `
         (function(c,l,a,r,i,t,y){
           c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
@@ -60,6 +62,8 @@ export default function RootLayout({
         <ClientShell>
           {children}
           <SiteFooter />
+          <ExitIntentPopup />
+          <StickyRegisterBar />
         </ClientShell>
       </body>
     </html>
