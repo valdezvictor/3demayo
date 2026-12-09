@@ -2,15 +2,15 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useLang } from './LangContext'
 
 export function SiteNav() {
   const { lang, toggle, t } = useLang()
-  const pathname = usePathname()
+  const pathname = usePathname() ?? ''
   const [menuOpen, setMenuOpen] = useState(false)
   const [silvestreOpen, setSilvestreOpen] = useState(false)
-  const closeTimer = typeof window !== 'undefined' ? { current: null as ReturnType<typeof setTimeout> | null } : { current: null }
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const navLinks = [
     { href: lang === 'en' ? '/en/regiones' : '/regiones',    label: t('Regiones', 'Regions') },
@@ -29,8 +29,10 @@ export function SiteNav() {
     { href: '/palenques-poblanos',  label: t('Palenques Poblanos', 'Puebla Palenques') },
   ]
 
-  const isActive = (href: string) => pathname === href || pathname?.startsWith(href + '/')
-  const isSilvestreActive = silvestreLinks.some(l => isActive(l.href))
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => { setMounted(true) }, [])
+  const isActive = (href: string) => mounted && (pathname === href || pathname?.startsWith(href + '/'))
+  const isSilvestreActive = mounted && silvestreLinks.some(l => pathname === l.href || pathname?.startsWith(l.href + '/'))
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-[#080808]/90 backdrop-blur-sm border-b border-stone-900">

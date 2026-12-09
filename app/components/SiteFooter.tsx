@@ -1,10 +1,17 @@
 'use client'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useState, useEffect } from 'react'
 import { useLang } from './LangContext'
 
 export default function SiteFooter() {
   const { t, lang } = useLang()
+  const pathname = usePathname() ?? ''
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => { setMounted(true) }, [])
   const base = lang === 'en' ? '/en' : ''
+  const esHref = pathname.startsWith('/en') ? (pathname.slice(3) || '/') : pathname
+  const enHref = pathname.startsWith('/en') ? pathname : '/en' + pathname
 
   return (
     <footer className="border-t border-stone-800 bg-[#080808] mt-auto">
@@ -47,8 +54,8 @@ export default function SiteFooter() {
         <div>
           <p className="text-stone-400 text-xs uppercase tracking-widest mb-4">{t('Idioma','Language')}</p>
           <div className="flex gap-3 mb-6">
-            <Link href="/" className={`text-sm px-3 py-1 rounded-full border transition-colors ${lang === 'es' ? 'border-amber-400 text-amber-400' : 'border-stone-700 text-stone-500 hover:border-stone-500'}`}>ES</Link>
-            <Link href="/en" className={`text-sm px-3 py-1 rounded-full border transition-colors ${lang === 'en' ? 'border-amber-400 text-amber-400' : 'border-stone-700 text-stone-500 hover:border-stone-500'}`}>EN</Link>
+            <Link href={esHref} className={`text-sm px-3 py-1 rounded-full border transition-colors ${mounted && lang === 'es' ? 'border-amber-400 text-amber-400' : 'border-stone-700 text-stone-500 hover:border-stone-500'}`}>ES</Link>
+            <Link href={enHref} className={`text-sm px-3 py-1 rounded-full border transition-colors ${mounted && lang === 'en' ? 'border-amber-400 text-amber-400' : 'border-stone-700 text-stone-500 hover:border-stone-500'}`}>EN</Link>
           </div>
           <p className="text-stone-600 text-xs">hola@3demayo.com</p>
         </div>
@@ -58,7 +65,7 @@ export default function SiteFooter() {
       {/* Bottom bar */}
       <div className="border-t border-stone-900 px-6 py-4">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-700">
-          <p>© {new Date().getFullYear()} 3 de Mayo. {t('Todos los derechos reservados.','All rights reserved.')}</p>
+          <p>© {2025} 3 de Mayo. {t('Todos los derechos reservados.','All rights reserved.')}</p>
           <p>{t('Bebe con moderación. Solo mayores de 18 años.','Drink responsibly. 18+ only.')}</p>
         </div>
       </div>

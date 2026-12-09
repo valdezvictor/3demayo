@@ -1,0 +1,90 @@
+// /opt/3demayo/web/app/sitemap.ts
+// Dynamic sitemap — covers all static routes + facilities + regiones + brands
+
+import { MetadataRoute } from 'next'
+import { Pool } from 'pg'
+
+const pool = new Pool({
+  host: 'cv-prod-db.cyfiieky5gzb.us-west-1.rds.amazonaws.com',
+  user: 'cvadmin',
+  password: 'cv2026Vivo',
+  database: 'cafevivo_prod',
+  port: 5432,
+  ssl: { rejectUnauthorized: false },
+})
+
+const BASE = 'https://www.3demayo.com'
+
+// Static pages with their priority/changefreq
+const STATIC: MetadataRoute.Sitemap = [
+  { url: BASE,                          lastModified: new Date(), changeFrequency: 'weekly',  priority: 1.0 },
+  { url: `${BASE}/palenques`,           lastModified: new Date(), changeFrequency: 'weekly',  priority: 0.9 },
+  { url: `${BASE}/regiones`,            lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
+  { url: `${BASE}/agaves`,              lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
+  { url: `${BASE}/silvestre`,           lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
+  { url: `${BASE}/maestras`,            lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
+  { url: `${BASE}/guardianes`,          lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
+  { url: `${BASE}/gastronomy`,          lastModified: new Date(), changeFrequency: 'monthly', priority: 0.6 },
+  { url: `${BASE}/for-restaurants`,     lastModified: new Date(), changeFrequency: 'monthly', priority: 0.6 },
+  { url: `${BASE}/blog`,                lastModified: new Date(), changeFrequency: 'weekly',  priority: 0.6 },
+  { url: `${BASE}/documental`,          lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
+  { url: `${BASE}/palenques-poblanos`,  lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
+  { url: `${BASE}/about`,               lastModified: new Date(), changeFrequency: 'monthly', priority: 0.4 },
+  { url: `${BASE}/legal`,               lastModified: new Date(), changeFrequency: 'yearly',  priority: 0.2 },
+  // English mirror routes
+  { url: `${BASE}/en`,                  lastModified: new Date(), changeFrequency: 'weekly',  priority: 0.9 },
+  { url: `${BASE}/en/palenques`,        lastModified: new Date(), changeFrequency: 'weekly',  priority: 0.8 },
+  { url: `${BASE}/en/regiones`,         lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
+]
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  try {
+    // ── Facility (palenque) detail pages ─────────────────────────────────
+    const facResult = await pool.query<{ slug: string; created_at: Date }>(`
+      SELECT slug, created_at
+      FROM facilities
+      ORDER BY state, name
+    `)
+
+    const facilityUrls: MetadataRoute.Sitemap = facResult.rows.map((row) => ({
+      url: `${BASE}/palenques/${row.slug}`,
+      lastModified: row.created_at ?? new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    }))
+
+    // English mirror for each facility
+    const facilityUrlsEn: MetadataRoute.Sitemap = facResult.rows.map((row) => ({
+      url: `${BASE}/en/palenques/${row.slug}`,
+      lastModified: row.created_at ?? new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    }))
+
+    // ── Commercial brand pages (future /marcas/[slug]) ────────────────────
+    // Included now so they're indexed when pages go live
+    const brandResult = await pool.query<{ brand_slug: string; created_at: Date }>(`
+      SELECT brand_slug, created_at
+      FROM commercial_brands
+      ORDER BY brand_name
+    `)
+
+    const brandUrls: MetadataRoute.Sitemap = brandResult.rows.map((row) => ({
+      url: `${BASE}/marcas/${row.brand_slug}`,
+      lastModified: row.created_at ?? new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.6,
+    }))
+
+    return [
+      ...STATIC,
+      ...facilityUrls,
+      ...facilityUrlsEn,
+      ...brandUrls,
+    ]
+  } catch (err) {
+    console.error('Sitemap generation error:', err)
+    // Fall back to static-only sitemap on DB error
+    return STATIC
+  }
+}

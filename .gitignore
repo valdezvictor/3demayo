@@ -1,3 +1,7 @@
 node_modules/
 .next/
 *.bak
+.env*
+!.env.example
+*.bak2
+.DS_Store

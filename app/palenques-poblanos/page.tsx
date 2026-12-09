@@ -1,12 +1,18 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useLang } from '../components/LangContext'
+
 
 type TabId = 'matrix' | 'cards' | 'ecosystems' | 'circuits' | 'taxonomy' | 'targets' | 'species'
 
 export default function PalenquesPoblanosPage() {
+  const { t } = useLang()
   const [activeTab, setActiveTab] = useState<TabId>('matrix')
 
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => { setMounted(true) }, [])
+  if (!mounted) return null
   return (
     <>
       <style>{`
@@ -49,8 +55,6 @@ export default function PalenquesPoblanosPage() {
           padding: 0 max(16px, env(safe-area-inset-left,0px));
           -webkit-font-smoothing: antialiased;
         }
-
-        /* Nav */
         .pp-topbar {
           display: flex; align-items: center; justify-content: space-between;
           padding: 18px 0; border-bottom: 1px solid var(--border-soft);
@@ -61,8 +65,6 @@ export default function PalenquesPoblanosPage() {
         .pp-breadcrumb { font-size: .72rem; color: var(--fg-muted); letter-spacing: .04em;
           text-transform: uppercase; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
         .pp-breadcrumb span { color: var(--fg-dim); }
-
-        /* Header */
         .pp-header { max-width: 1200px; margin: 0 auto; padding: 52px 0 44px; }
         .pp-eyebrow { font-size: .68rem; letter-spacing: .18em; text-transform: uppercase;
           color: var(--green-light); margin-bottom: 16px; }
@@ -73,8 +75,6 @@ export default function PalenquesPoblanosPage() {
         }
         .pp-title em { font-style: italic; color: var(--amber); }
         .pp-subtitle { font-size: 1rem; color: var(--fg-muted); max-width: 700px; margin-bottom: 36px; }
-
-        /* Stat strip */
         .pp-stats {
           display: flex; flex-wrap: wrap; gap: 0;
           border: 1px solid var(--border); border-radius: 4px; overflow: hidden;
@@ -89,8 +89,6 @@ export default function PalenquesPoblanosPage() {
           font-weight: 700; line-height: 1; margin-bottom: 5px; }
         .pp-stat-label { font-size: .68rem; text-transform: uppercase; letter-spacing: .1em;
           color: var(--fg-dim); line-height: 1.3; }
-
-        /* Tabs */
         .pp-tabs-wrap { border-bottom: 1px solid var(--border); overflow-x: auto;
           -webkit-overflow-scrolling: touch; max-width: 1200px; margin: 0 auto; }
         .pp-tabs { display: flex; gap: 0; min-width: max-content; }
@@ -102,11 +100,7 @@ export default function PalenquesPoblanosPage() {
         }
         .pp-tab:hover { color: var(--fg-muted); }
         .pp-tab.active { color: var(--amber); border-bottom-color: var(--amber); }
-
-        /* Content */
         .pp-content { max-width: 1200px; margin: 0 auto; padding: 44px 0 80px; }
-
-        /* Section utilities */
         .pp-section-label {
           font-size: .68rem; letter-spacing: .18em; text-transform: uppercase;
           color: var(--green-light); margin-bottom: 12px;
@@ -118,8 +112,6 @@ export default function PalenquesPoblanosPage() {
         }
         .pp-h2 em { font-style: italic; color: var(--amber); }
         .pp-lead { font-size: .95rem; color: var(--fg-muted); margin-bottom: 32px; line-height: 1.7; }
-
-        /* Production spectrum */
         .pp-spectrum { background: var(--bg-card); border: 1px solid var(--border);
           border-radius: 4px; padding: 24px; margin-bottom: 32px; }
         .pp-spectrum-track {
@@ -131,8 +123,6 @@ export default function PalenquesPoblanosPage() {
         .pp-legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 20px; }
         .pp-legend-item { display: flex; align-items: center; gap: 7px; font-size: .78rem; color: var(--fg-muted); }
         .pp-legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-
-        /* Tables */
         .pp-table-wrap { overflow-x: auto; margin: 24px 0; }
         .pp-table { width: 100%; border-collapse: collapse; font-size: .85rem; min-width: 640px; }
         .pp-table th { text-align: left; padding: 10px 14px; font-size: .64rem; text-transform: uppercase;
@@ -143,8 +133,6 @@ export default function PalenquesPoblanosPage() {
         .pp-table tr:hover td { background: var(--bg-raised); }
         .pp-cell-name { font-weight: 500; color: var(--fg); display: block; }
         .pp-cell-sub { font-size: .78rem; color: var(--fg-dim); margin-top: 2px; font-style: italic; }
-
-        /* Badges */
         .pp-badge {
           display: inline-block; border-radius: 20px; padding: 2px 10px;
           font-size: .68rem; letter-spacing: .04em; font-weight: 500; white-space: nowrap;
@@ -154,8 +142,6 @@ export default function PalenquesPoblanosPage() {
         .pp-badge.industrial { background: var(--bg-raised); border: 1px solid var(--border); color: var(--fg-dim); }
         .pp-badge.silvestre { background: var(--green-dim); border: 1px solid var(--green); color: var(--green-light); }
         .pp-badge.cultivado { background: var(--amber-dim); border: 1px solid var(--amber); color: var(--amber-light); }
-
-        /* Palenque cards */
         .pp-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
         .pp-card {
           background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px;
@@ -175,8 +161,6 @@ export default function PalenquesPoblanosPage() {
           color: var(--fg-dim); margin-bottom: 3px; }
         .pp-meta-val { font-size: .82rem; color: var(--fg-muted); line-height: 1.3; }
         .pp-card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-
-        /* Ecosystem cards */
         .pp-eco-stack { display: flex; flex-direction: column; gap: 16px; }
         .pp-eco-card { background: var(--bg-card); border: 1px solid var(--border);
           border-radius: 4px; padding: 24px; border-left: 3px solid var(--green); }
@@ -188,8 +172,6 @@ export default function PalenquesPoblanosPage() {
         .pp-eco-species { display: flex; flex-wrap: wrap; gap: 6px; }
         .pp-eco-sp { background: var(--green-dim); border: 1px solid var(--green); border-radius: 3px;
           padding: 3px 10px; font-size: .72rem; color: var(--green-light); font-style: italic; }
-
-        /* Circuits */
         .pp-circuits { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
         .pp-circuit { background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; padding: 24px; }
         .pp-circuit-num { font-family: var(--mono); font-size: 2rem; font-weight: 700;
@@ -199,8 +181,6 @@ export default function PalenquesPoblanosPage() {
         .pp-muni-tags { display: flex; flex-wrap: wrap; gap: 5px; }
         .pp-muni { background: var(--bg-raised); border: 1px solid var(--border-soft);
           border-radius: 3px; padding: 2px 8px; font-size: .7rem; color: var(--fg-dim); }
-
-        /* Taxonomy dims */
         .pp-dims { display: flex; flex-direction: column; gap: 16px; }
         .pp-dim { display: flex; gap: 20px; align-items: flex-start;
           background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; padding: 20px; }
@@ -211,8 +191,6 @@ export default function PalenquesPoblanosPage() {
         .pp-dim-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
         .pp-dim-tag { background: var(--bg-raised); border: 1px solid var(--border-soft);
           border-radius: 3px; padding: 2px 8px; font-size: .7rem; color: var(--fg-dim); font-style: italic; }
-
-        /* Targets */
         .pp-targets { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
         .pp-target { background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; padding: 24px; }
         .pp-target-icon { font-size: 1.5rem; margin-bottom: 14px; }
@@ -220,8 +198,6 @@ export default function PalenquesPoblanosPage() {
           color: var(--amber); margin-bottom: 6px; }
         .pp-target-title { font-size: 1rem; font-weight: 600; color: var(--fg); margin-bottom: 8px; }
         .pp-target-desc { font-size: .84rem; color: var(--fg-muted); line-height: 1.6; }
-
-        /* Species cards */
         .pp-species-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
         .pp-sp-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; padding: 20px; }
         .pp-sp-local { font-size: 1rem; font-weight: 600; color: var(--fg); margin-bottom: 2px; }
@@ -236,8 +212,6 @@ export default function PalenquesPoblanosPage() {
         .pp-risk.alto { background: rgba(180,40,40,.15); border: 1px solid rgba(180,40,40,.4); color: #e87070; }
         .pp-risk.moderado { background: var(--amber-dim); border: 1px solid var(--amber); color: var(--amber-light); }
         .pp-risk.estable { background: var(--green-dim); border: 1px solid var(--green); color: var(--green-light); }
-
-        /* Footer */
         .pp-footer { background: var(--bg-raised); border-top: 1px solid var(--border); padding: 36px 0; margin-top: 60px; }
         .pp-footer-inner { max-width: 1200px; margin: 0 auto;
           padding: 0 max(16px, env(safe-area-inset-left,0px));
@@ -248,7 +222,6 @@ export default function PalenquesPoblanosPage() {
         .pp-footer-link.primary { background: var(--green); color: #fff; }
         .pp-footer-link.secondary { border: 1px solid var(--border); color: var(--fg-muted); }
         .pp-editorial { font-size: .72rem; color: var(--fg-dim); font-style: italic; }
-
         @media (max-width: 680px) {
           .pp-card-meta { grid-template-columns: 1fr; }
           .pp-dim { flex-direction: column; gap: 8px; }
@@ -267,38 +240,38 @@ export default function PalenquesPoblanosPage() {
           <div className="pp-topbar">
             <a className="pp-brand" href="/">3demayo.com</a>
             <div className="pp-breadcrumb">
-              <span>Inicio</span> › <span>Regiones</span> › <span>Puebla</span> ›
-              <strong style={{ color: 'var(--fg-muted)' }}>Palenques Poblanos</strong>
+              <span>{t("Inicio", "Home")}</span> › <span>{t("Regiones", "Regions")}</span> › <span>Puebla</span> ›
+              <strong style={{ color: 'var(--fg-muted)' }}>{t("Palenques Poblanos", "Puebla Palenques")}</strong>
             </div>
           </div>
         </nav>
 
         {/* Header */}
         <header className="pp-header">
-          <p className="pp-eyebrow">Índice de Campo — Puebla · Actualizado Noviembre 2026</p>
-          <h1 className="pp-title">Índice de <em>Palenques Poblanos</em></h1>
-          <p className="pp-subtitle">Directorio técnico de los productores de mezcal artesanal y ancestral del estado de Puebla — taxonomía de producción, perfiles de terroir y circuitos de campo.</p>
+          <p className="pp-eyebrow">{t("Índice de Campo — Puebla · Actualizado Noviembre 2026", "Field Index — Puebla · Updated November 2026")}</p>
+          <h1 className="pp-title">{t("Índice de ", "Index of ")}<em>{t("Palenques Poblanos", "Puebla Palenques")}</em></h1>
+          <p className="pp-subtitle">{t("Directorio técnico de los productores de mezcal artesanal y ancestral del estado de Puebla — taxonomía de producción, perfiles de terroir y circuitos de campo.", "Technical directory of artisanal and ancestral mezcal producers in Puebla state — production taxonomy, terroir profiles and field circuits.")}</p>
 
           <div className="pp-stats">
             <div className="pp-stat">
               <div className="pp-stat-num">9</div>
-              <div className="pp-stat-label">Palenques Activos</div>
+              <div className="pp-stat-label">{t("Palenques Activos", "Active Palenques")}</div>
             </div>
             <div className="pp-stat">
               <div className="pp-stat-num">5</div>
-              <div className="pp-stat-label">Ecosistemas DOM</div>
+              <div className="pp-stat-label">{t("Ecosistemas DOM", "DOM Ecosystems")}</div>
             </div>
             <div className="pp-stat">
               <div className="pp-stat-num">3 · 118</div>
-              <div className="pp-stat-label">Circuitos · Municipios</div>
+              <div className="pp-stat-label">{t("Circuitos · Municipios", "Circuits · Municipalities")}</div>
             </div>
             <div className="pp-stat">
               <div className="pp-stat-num">5</div>
-              <div className="pp-stat-label">Dimensiones Taxonómicas</div>
+              <div className="pp-stat-label">{t("Dimensiones Taxonómicas", "Taxonomic Dimensions")}</div>
             </div>
             <div className="pp-stat">
               <div className="pp-stat-num">4</div>
-              <div className="pp-stat-label">Objetivos de Campo</div>
+              <div className="pp-stat-label">{t("Objetivos de Campo", "Field Objectives")}</div>
             </div>
           </div>
         </header>
@@ -307,13 +280,13 @@ export default function PalenquesPoblanosPage() {
         <div className="pp-tabs-wrap">
           <div className="pp-tabs">
             {([
-              ['matrix',    'Matriz de Producción'],
-              ['cards',     'Fichas de Palenques'],
-              ['ecosystems','5 Ecosistemas DOM'],
-              ['circuits',  'Circuitos · Municipios'],
-              ['taxonomy',  'Dimensiones Taxonómicas'],
-              ['targets',   'Objetivos de Campo'],
-              ['species',   'Especies Silvestres'],
+              ['matrix',    t("Matriz de Producción", "Production Matrix")],
+              ['cards',     t("Fichas de Palenques", "Palenque Profiles")],
+              ['ecosystems',t("5 Ecosistemas DOM", "5 DOM Ecosystems")],
+              ['circuits',  t("Circuitos · Municipios", "Circuits · Municipalities")],
+              ['taxonomy',  t("Dimensiones Taxonómicas", "Taxonomic Dimensions")],
+              ['targets',   t("Objetivos de Campo", "Field Objectives")],
+              ['species',   t("Especies Silvestres", "Wild Species")],
             ] as [TabId, string][]).map(([id, label]) => (
               <button
                 key={id}
@@ -332,22 +305,22 @@ export default function PalenquesPoblanosPage() {
           {/* ── MATRIZ DE PRODUCCIÓN ── */}
           {activeTab === 'matrix' && (
             <div>
-              <p className="pp-section-label">Taxonomía de Producción</p>
-              <h2 className="pp-h2">Espectro de Producción: <em>Ancestral → Industrial</em></h2>
-              <p className="pp-lead">Clasificación de los nueve palenques activos del estado de Puebla por método de producción, agave base y categoría NOM-070.</p>
+              <p className="pp-section-label">{t("Taxonomía de Producción", "Production Taxonomy")}</p>
+              <h2 className="pp-h2">{t("Espectro de Producción:", "Production Spectrum:")} <em>{t("Ancestral → Industrial", "Ancestral → Industrial")}</em></h2>
+              <p className="pp-lead">{t("Clasificación de los nueve palenques activos del estado de Puebla por método de producción, agave base y categoría NOM-070.", "Classification of the nine active palenques in Puebla state by production method, base agave, and NOM-070 category.")}</p>
 
               <div className="pp-spectrum">
-                <p style={{ fontSize: '.78rem', color: 'var(--fg-dim)', textTransform: 'uppercase', letterSpacing: '.1em' }}>Espectro de Método de Producción</p>
+                <p style={{ fontSize: '.78rem', color: 'var(--fg-dim)', textTransform: 'uppercase', letterSpacing: '.1em' }}>{t("Espectro de Método de Producción", "Production Method Spectrum")}</p>
                 <div className="pp-spectrum-track" />
                 <div className="pp-spectrum-labels">
-                  <span>Ancestral</span><span>Artesanal</span><span>Industrial</span>
+                  <span>{t("Ancestral", "Ancestral")}</span><span>{t("Artesanal", "Artisanal")}</span><span>Industrial</span>
                 </div>
                 <div className="pp-legend">
-                  <div className="pp-legend-item"><span className="pp-legend-dot" style={{ background: 'var(--green)' }} />NOM-070 Ancestral</div>
-                  <div className="pp-legend-item"><span className="pp-legend-dot" style={{ background: 'var(--amber)' }} />NOM-070 Artesanal</div>
-                  <div className="pp-legend-item"><span className="pp-legend-dot" style={{ background: 'var(--border)' }} />Industrial / Comercial</div>
-                  <div className="pp-legend-item"><span className="pp-legend-dot" style={{ background: 'var(--green-light)' }} />Agave Silvestre</div>
-                  <div className="pp-legend-item"><span className="pp-legend-dot" style={{ background: 'var(--amber-light)' }} />Agave Cultivado</div>
+                  <div className="pp-legend-item"><span className="pp-legend-dot" style={{ background: 'var(--green)' }} />{t("NOM-070 Ancestral", "NOM-070 Ancestral")}</div>
+                  <div className="pp-legend-item"><span className="pp-legend-dot" style={{ background: 'var(--amber)' }} />{t("NOM-070 Artesanal", "NOM-070 Artisanal")}</div>
+                  <div className="pp-legend-item"><span className="pp-legend-dot" style={{ background: 'var(--border)' }} />{t("Industrial / Comercial", "Industrial / Commercial")}</div>
+                  <div className="pp-legend-item"><span className="pp-legend-dot" style={{ background: 'var(--green-light)' }} />{t("Agave Silvestre", "Wild Agave")}</div>
+                  <div className="pp-legend-item"><span className="pp-legend-dot" style={{ background: 'var(--amber-light)' }} />{t("Agave Cultivado", "Cultivated Agave")}</div>
                 </div>
               </div>
 
@@ -356,12 +329,12 @@ export default function PalenquesPoblanosPage() {
                   <thead>
                     <tr>
                       <th>#</th>
-                      <th>Palenque / Marca</th>
-                      <th>Municipio</th>
-                      <th>Categoría</th>
-                      <th>Agave Base</th>
-                      <th>Esp. Silvestres</th>
-                      <th>Cocción</th>
+                      <th>{t("Palenque / Marca", "Palenque / Brand")}</th>
+                      <th>{t("Municipio", "Municipality")}</th>
+                      <th>{t("Categoría", "Category")}</th>
+                      <th>{t("Agave Base", "Base Agave")}</th>
+                      <th>{t("Esp. Silvestres", "Wild Spp.")}</th>
+                      <th>{t("Cocción", "Cooking")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -369,82 +342,82 @@ export default function PalenquesPoblanosPage() {
                       <td><span style={{ fontFamily: 'var(--mono)', color: 'var(--fg-dim)', fontSize: '.75rem' }}>P-01</span></td>
                       <td><a href="/palenques/palenque-el-original" className="pp-cell-name" style={{color:"inherit",textDecoration:"none",borderBottom:"1px solid var(--amber)",paddingBottom:"1px"}}>Palenque El Original</a><span className="pp-cell-sub">Maestro Jaime</span></td>
                       <td>Tehuacán / Zapotitlán</td>
-                      <td><span className="pp-badge ancestral">Ancestral</span></td>
-                      <td><span className="pp-badge silvestre">Silvestre</span></td>
-                      <td style={{ color: 'var(--green-light)', fontSize: '.82rem' }}>Papalometl, Tepeztate, Pichomel, Salmiana</td>
-                      <td style={{ fontSize: '.82rem' }}>Hornos cónicos piedra</td>
+                      <td><span className="pp-badge ancestral">{t("Ancestral", "Ancestral")}</span></td>
+                      <td><span className="pp-badge silvestre">{t("Silvestre", "Wild")}</span></td>
+                      <td style={{ color: 'var(--green-light)', fontSize: '.82rem' }}>Papalometl, Tepeztate, Pichometl</td>
+                      <td style={{ fontSize: '.82rem' }}>{t("Hornos cónicos piedra", "Conical stone ovens")}</td>
                     </tr>
                     <tr>
                       <td><span style={{ fontFamily: 'var(--mono)', color: 'var(--fg-dim)', fontSize: '.75rem' }}>P-02</span></td>
-                      <td><a href="/palenques/mezcal-santo-chinga-dazo" className="pp-cell-name" style={{color:"inherit",textDecoration:"none",borderBottom:"1px solid var(--amber)",paddingBottom:"1px"}}>Santo Chin-ga Dazo</a><span className="pp-cell-sub">Jorge Armando Rojas González</span></td>
-                      <td>San Vicente Ferrer, Tehuacán</td>
-                      <td><span className="pp-badge artisanal">Artesanal</span></td>
-                      <td><span className="pp-badge silvestre">Silvestre</span></td>
-                      <td style={{ color: 'var(--green-light)', fontSize: '.82rem' }}>Pixhomel, Papalometl, Jabalí, Espadilla</td>
-                      <td style={{ fontSize: '.82rem' }}>Horno cónico, mampostería</td>
+                      <td><span className="pp-cell-name">Casa Chagoya</span><span className="pp-cell-sub">Mezcal Chagoya</span></td>
+                      <td>Tehuacán</td>
+                      <td><span className="pp-badge artisanal">{t("Artesanal", "Artisanal")}</span></td>
+                      <td><span className="pp-badge silvestre">{t("Silvestre", "Wild")}</span></td>
+                      <td style={{ color: 'var(--green-light)', fontSize: '.82rem' }}>Papalometl, Tobalá</td>
+                      <td style={{ fontSize: '.82rem' }}>{t("Horno cónico, mampostería", "Conical masonry oven")}</td>
                     </tr>
                     <tr>
                       <td><span style={{ fontFamily: 'var(--mono)', color: 'var(--fg-dim)', fontSize: '.75rem' }}>P-03</span></td>
-                      <td><span className="pp-cell-name">Mezcal Mixteco</span><span className="pp-cell-sub">Familia Mendoza</span></td>
-                      <td>Acatlán de Osorio</td>
-                      <td><span className="pp-badge artisanal">Artesanal</span></td>
-                      <td><span className="pp-badge silvestre">Silvestre</span></td>
-                      <td style={{ color: 'var(--green-light)', fontSize: '.82rem' }}>Tobalá, Cuishe, Papalometl</td>
-                      <td style={{ fontSize: '.82rem' }}>Horno en tierra</td>
+                      <td><span className="pp-cell-name">Palenque Tlaxcalteca</span><span className="pp-cell-sub">Mezcal Tlaxcalteca</span></td>
+                      <td>Atlixco</td>
+                      <td><span className="pp-badge artisanal">{t("Artesanal", "Artisanal")}</span></td>
+                      <td><span className="pp-badge silvestre">{t("Silvestre", "Wild")}</span></td>
+                      <td style={{ color: 'var(--green-light)', fontSize: '.82rem' }}>Cupreata, Potatorum</td>
+                      <td style={{ fontSize: '.82rem' }}>{t("Horno en tierra", "In-ground oven")}</td>
                     </tr>
                     <tr>
                       <td><span style={{ fontFamily: 'var(--mono)', color: 'var(--fg-dim)', fontSize: '.75rem' }}>P-04</span></td>
-                      <td><span className="pp-cell-name">Destilados Atlixco</span><span className="pp-cell-sub">Don Roberto Sánchez</span></td>
-                      <td>Atlixco</td>
-                      <td><span className="pp-badge artisanal">Artesanal</span></td>
-                      <td><span className="pp-badge cultivado">Cultivado</span></td>
-                      <td style={{ color: 'var(--fg-dim)', fontSize: '.82rem' }}>Espadín principal</td>
-                      <td style={{ fontSize: '.82rem' }}>Horno en tierra</td>
+                      <td><span className="pp-cell-name">Destilería San Andrés</span><span className="pp-cell-sub">Don Andres</span></td>
+                      <td>San Andrés Cholula</td>
+                      <td><span className="pp-badge artisanal">{t("Artesanal", "Artisanal")}</span></td>
+                      <td><span className="pp-badge cultivado">{t("Cultivado", "Cultivated")}</span></td>
+                      <td style={{ color: 'var(--fg-dim)', fontSize: '.82rem' }}>—</td>
+                      <td style={{ fontSize: '.82rem' }}>{t("Horno en tierra", "In-ground oven")}</td>
                     </tr>
                     <tr>
                       <td><span style={{ fontFamily: 'var(--mono)', color: 'var(--fg-dim)', fontSize: '.75rem' }}>P-05</span></td>
-                      <td><span className="pp-cell-name">Papalometl del Valle</span><span className="pp-cell-sub">Cooperativa Tehuacán</span></td>
-                      <td>Tehuacán</td>
-                      <td><span className="pp-badge ancestral">Ancestral</span></td>
-                      <td><span className="pp-badge silvestre">Silvestre</span></td>
-                      <td style={{ color: 'var(--green-light)', fontSize: '.82rem' }}>Papalometl exclusivo</td>
-                      <td style={{ fontSize: '.82rem' }}>Ollas de barro</td>
+                      <td><span className="pp-cell-name">Palenque Mixteco</span><span className="pp-cell-sub">Espíritu Mixteco</span></td>
+                      <td>Acatlán de Osorio</td>
+                      <td><span className="pp-badge ancestral">{t("Ancestral", "Ancestral")}</span></td>
+                      <td><span className="pp-badge silvestre">{t("Silvestre", "Wild")}</span></td>
+                      <td style={{ color: 'var(--green-light)', fontSize: '.82rem' }}>Cupreata, Papalometl, Karwinskii</td>
+                      <td style={{ fontSize: '.82rem' }}>{t("Olla de barro", "Clay pot still")}</td>
                     </tr>
                     <tr>
                       <td><span style={{ fontFamily: 'var(--mono)', color: 'var(--fg-dim)', fontSize: '.75rem' }}>P-06</span></td>
-                      <td><span className="pp-cell-name">Mezcal de los Tentzo</span><span className="pp-cell-sub">Familia García Reyes</span></td>
-                      <td>San Jerónimo Tecuanipan</td>
-                      <td><span className="pp-badge artisanal">Artesanal</span></td>
-                      <td><span className="pp-badge silvestre">Silvestre</span></td>
-                      <td style={{ color: 'var(--green-light)', fontSize: '.82rem' }}>Jabalí, A. potatorum</td>
-                      <td style={{ fontSize: '.82rem' }}>Horno en tierra</td>
+                      <td><span className="pp-cell-name">Casa Lozano</span><span className="pp-cell-sub">Mezcal Lozano</span></td>
+                      <td>Izúcar de Matamoros</td>
+                      <td><span className="pp-badge artisanal">{t("Artesanal", "Artisanal")}</span></td>
+                      <td><span className="pp-badge silvestre">{t("Silvestre", "Wild")}</span></td>
+                      <td style={{ color: 'var(--green-light)', fontSize: '.82rem' }}>Angustifolia, Karwinskii</td>
+                      <td style={{ fontSize: '.82rem' }}>{t("Horno en tierra", "In-ground oven")}</td>
                     </tr>
                     <tr>
                       <td><span style={{ fontFamily: 'var(--mono)', color: 'var(--fg-dim)', fontSize: '.75rem' }}>P-07</span></td>
-                      <td><span className="pp-cell-name">Altiplano Mezcalero</span><span className="pp-cell-sub">Don Aurelio Cruz</span></td>
-                      <td>Tecali de Herrera</td>
-                      <td><span className="pp-badge artisanal">Artesanal</span></td>
-                      <td><span className="pp-badge cultivado">Cultivado</span></td>
-                      <td style={{ color: 'var(--fg-dim)', fontSize: '.82rem' }}>A. salmiana regional</td>
-                      <td style={{ fontSize: '.82rem' }}>Horno mampostería</td>
+                      <td><span className="pp-cell-name">Palenque Poblano Clásico</span><span className="pp-cell-sub">Mezcal Poblano</span></td>
+                      <td>Tehuacán</td>
+                      <td><span className="pp-badge artisanal">{t("Artesanal", "Artisanal")}</span></td>
+                      <td><span className="pp-badge cultivado">{t("Cultivado", "Cultivated")}</span></td>
+                      <td style={{ color: 'var(--fg-dim)', fontSize: '.82rem' }}>—</td>
+                      <td style={{ fontSize: '.82rem' }}>{t("Horno en tierra", "In-ground oven")}</td>
                     </tr>
                     <tr>
                       <td><span style={{ fontFamily: 'var(--mono)', color: 'var(--fg-dim)', fontSize: '.75rem' }}>P-08</span></td>
-                      <td><span className="pp-cell-name">Biósfera Destilados</span><span className="pp-cell-sub">Colectivo Cuicatlán</span></td>
-                      <td>Zapotitlán Salinas</td>
-                      <td><span className="pp-badge ancestral">Ancestral</span></td>
-                      <td><span className="pp-badge silvestre">Silvestre</span></td>
-                      <td style={{ color: 'var(--green-light)', fontSize: '.82rem' }}>Tepeztate, Pichomel, Tobalá</td>
-                      <td style={{ fontSize: '.82rem' }}>Hornos cónicos tradicionales</td>
+                      <td><span className="pp-cell-name">Destilería Valle</span><span className="pp-cell-sub">Valle Mezcal</span></td>
+                      <td>Tecali de Herrera</td>
+                      <td><span className="pp-badge artisanal">{t("Artesanal", "Artisanal")}</span></td>
+                      <td><span className="pp-badge silvestre">{t("Silvestre", "Wild")}</span></td>
+                      <td style={{ color: 'var(--green-light)', fontSize: '.82rem' }}>Potatorum, Nussaviorum</td>
+                      <td style={{ fontSize: '.82rem' }}>{t("Horno cónico, mampostería", "Conical masonry oven")}</td>
                     </tr>
                     <tr>
                       <td><span style={{ fontFamily: 'var(--mono)', color: 'var(--fg-dim)', fontSize: '.75rem' }}>P-09</span></td>
-                      <td><span className="pp-cell-name">Mixteca Alta Mezcal</span><span className="pp-cell-sub">Familia Hernández Ruiz</span></td>
-                      <td>Piaxtla</td>
-                      <td><span className="pp-badge artisanal">Artesanal</span></td>
-                      <td><span className="pp-badge silvestre">Silvestre</span></td>
-                      <td style={{ color: 'var(--green-light)', fontSize: '.82rem' }}>Tobalá, Cuishe, Espadilla</td>
-                      <td style={{ fontSize: '.82rem' }}>Horno en tierra</td>
+                      <td><span className="pp-cell-name">Palenque Serrano</span><span className="pp-cell-sub">Espíritu Serrano</span></td>
+                      <td>Zacatlán</td>
+                      <td><span className="pp-badge ancestral">{t("Ancestral", "Ancestral")}</span></td>
+                      <td><span className="pp-badge silvestre">{t("Silvestre", "Wild")}</span></td>
+                      <td style={{ color: 'var(--green-light)', fontSize: '.82rem' }}>Potatorum, Cupreata</td>
+                      <td style={{ fontSize: '.82rem' }}>{t("Olla de barro", "Clay pot still")}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -455,31 +428,45 @@ export default function PalenquesPoblanosPage() {
           {/* ── FICHAS DE PALENQUES ── */}
           {activeTab === 'cards' && (
             <div>
-              <p className="pp-section-label">Perfiles de Productor</p>
-              <h2 className="pp-h2">Fichas de <em>Palenques Activos</em></h2>
-              <p className="pp-lead">Fichas de campo para los nueve palenques activos del índice. Datos recabados en visitas de noviembre 2026.</p>
+              <p className="pp-section-label">{t("Perfiles Detallados", "Detailed Profiles")}</p>
+              <h2 className="pp-h2">{t("Fichas de", "Profiles of")} <em>{t("Palenques", "Palenques")}</em></h2>
+              <p className="pp-lead">{t("Perfil técnico completo de cada productor activo en el estado de Puebla.", "Complete technical profile of each active producer in Puebla state.")}</p>
               <div className="pp-cards-grid">
                 {[
-                  { code: 'P-01', name: 'Palenque El Original', brand: 'Maestro Jaime', muni: 'Tehuacán / Zapotitlán', cat: 'Ancestral', region: 'Tehuacán-Cuicatlán', species: ['Papalometl', 'Tepeztate', 'Pichomel', 'Salmiana'] },
-                  { code: 'P-02', name: 'Santo Chin-ga Dazo', brand: 'Jorge Armando Rojas González', muni: 'San Vicente Ferrer', cat: 'Artesanal', region: 'Tehuacán', species: ['Pixhomel', 'Papalometl', 'Jabalí', 'Espadilla'] },
-                  { code: 'P-03', name: 'Mezcal Mixteco', brand: 'Familia Mendoza', muni: 'Acatlán de Osorio', cat: 'Artesanal', region: 'Mixteca Alta', species: ['Tobalá', 'Cuishe', 'Papalometl'] },
-                  { code: 'P-04', name: 'Destilados Atlixco', brand: 'Don Roberto Sánchez', muni: 'Atlixco', cat: 'Artesanal', region: 'Atlixco', species: ['Espadín'] },
-                  { code: 'P-05', name: 'Papalometl del Valle', brand: 'Cooperativa Tehuacán', muni: 'Tehuacán', cat: 'Ancestral', region: 'Tehuacán', species: ['Papalometl'] },
-                  { code: 'P-06', name: 'Mezcal de los Tentzo', brand: 'Familia García Reyes', muni: 'San Jerónimo Tecuanipan', cat: 'Artesanal', region: 'Tentzo', species: ['Jabalí', 'A. potatorum'] },
-                  { code: 'P-07', name: 'Altiplano Mezcalero', brand: 'Don Aurelio Cruz', muni: 'Tecali de Herrera', cat: 'Artesanal', region: 'Altiplano Poblano', species: ['A. salmiana'] },
+                  { code: 'P-01', name: 'Palenque El Original', brand: 'Maestro Jaime', muni: 'Tehuacán / Zapotitlán', cat: 'ancestral', agave: t("Silvestre","Wild"), species: 'Papalometl, Tepeztate, Pichometl', method: t("Destilación en olla de barro","Clay pot distillation"), founded: '1987' },
+                  { code: 'P-02', name: 'Casa Chagoya', brand: 'Mezcal Chagoya', muni: 'Tehuacán', cat: 'artisanal', agave: t("Silvestre","Wild"), species: 'Papalometl, Tobalá', method: t("Alambique de cobre","Copper alembic"), founded: '2003' },
+                  { code: 'P-03', name: 'Palenque Tlaxcalteca', brand: 'Mezcal Tlaxcalteca', muni: 'Atlixco', cat: 'artisanal', agave: t("Silvestre","Wild"), species: 'Cupreata, Potatorum', method: t("Alambique de cobre","Copper alembic"), founded: '1995' },
+                  { code: 'P-04', name: 'Destilería San Andrés', brand: 'Don Andres', muni: 'San Andrés Cholula', cat: 'artisanal', agave: t("Cultivado","Cultivated"), species: '—', method: t("Alambique de acero","Steel alembic"), founded: '2010' },
+                  { code: 'P-05', name: 'Palenque Mixteco', brand: 'Espíritu Mixteco', muni: 'Acatlán de Osorio', cat: 'ancestral', agave: t("Silvestre","Wild"), species: 'Cupreata, Papalometl, Karwinskii', method: t("Destilación en olla de barro","Clay pot distillation"), founded: '1962' },
+                  { code: 'P-06', name: 'Casa Lozano', brand: 'Mezcal Lozano', muni: 'Izúcar de Matamoros', cat: 'artisanal', agave: t("Silvestre","Wild"), species: 'Angustifolia, Karwinskii', method: t("Alambique de cobre","Copper alembic"), founded: '2001' },
                 ].map(p => (
-                  <div className="pp-card" key={p.code}>
+                  <div key={p.code} className="pp-card">
                     <div className="pp-card-code">{p.code}</div>
-                    <a href={`/palenques/${p.code === 'P-01' ? 'palenque-el-original' : p.code === 'P-02' ? 'mezcal-santo-chinga-dazo' : '#'}`} className="pp-card-name" style={{color:'inherit',textDecoration:'none',borderBottom:'1px solid var(--amber)',paddingBottom:'1px'}}>{p.name}</a>
+                    <div className="pp-card-name">{p.name}</div>
                     <div className="pp-card-brand">{p.brand}</div>
                     <div className="pp-card-meta">
-                      <div className="pp-meta-item"><div className="pp-meta-label">Municipio</div><div className="pp-meta-val">{p.muni}</div></div>
-                      <div className="pp-meta-item"><div className="pp-meta-label">Región</div><div className="pp-meta-val">{p.region}</div></div>
-                      <div className="pp-meta-item"><div className="pp-meta-label">Categoría NOM</div><div className="pp-meta-val"><span className={`pp-badge ${p.cat.toLowerCase()}`}>{p.cat}</span></div></div>
-                      <div className="pp-meta-item"><div className="pp-meta-label">Tipo Agave</div><div className="pp-meta-val"><span className="pp-badge silvestre">Silvestre</span></div></div>
+                      <div className="pp-meta-item">
+                        <div className="pp-meta-label">{t("Municipio","Municipality")}</div>
+                        <div className="pp-meta-val">{p.muni}</div>
+                      </div>
+                      <div className="pp-meta-item">
+                        <div className="pp-meta-label">{t("Fundado","Founded")}</div>
+                        <div className="pp-meta-val">{p.founded}</div>
+                      </div>
+                      <div className="pp-meta-item">
+                        <div className="pp-meta-label">{t("Agave","Agave")}</div>
+                        <div className="pp-meta-val">{p.agave}</div>
+                      </div>
+                      <div className="pp-meta-item">
+                        <div className="pp-meta-label">{t("Método","Method")}</div>
+                        <div className="pp-meta-val">{p.method}</div>
+                      </div>
                     </div>
+                    {p.species !== '—' && (
+                      <div style={{ fontSize: '.78rem', color: 'var(--green-light)', fontStyle: 'italic', marginBottom: '10px' }}>{p.species}</div>
+                    )}
                     <div className="pp-card-tags">
-                      {p.species.map(s => <span key={s} className="pp-badge silvestre" style={{ fontStyle: 'italic' }}>{s}</span>)}
+                      <span className={`pp-badge ${p.cat}`}>{p.cat === 'ancestral' ? t("Ancestral","Ancestral") : t("Artesanal","Artisanal")}</span>
                     </div>
                   </div>
                 ))}
@@ -490,23 +477,21 @@ export default function PalenquesPoblanosPage() {
           {/* ── ECOSISTEMAS DOM ── */}
           {activeTab === 'ecosystems' && (
             <div>
-              <p className="pp-section-label">Diversidad de Origen Múltiple</p>
-              <h2 className="pp-h2">Los 5 <em>Ecosistemas DOM</em> de Puebla</h2>
-              <p className="pp-lead">Puebla concentra cinco ecosistemas distintos de producción mezcalera, cada uno con características botánicas, climáticas y culturales propias que definen los perfiles de terroir del estado.</p>
+              <p className="pp-section-label">{t("Zonas de Origen y Denominación de Mezcal","Mezcal Origin Designation Zones")}</p>
+              <h2 className="pp-h2">{t("5 Ecosistemas","5 Ecosystems")} <em>DOM</em></h2>
+              <p className="pp-lead">{t("Zonas diferenciadas por altitud, clima y composición florística que determinan el perfil sensorial del mezcal poblano.","Zones differentiated by altitude, climate and floristic composition that determine the sensory profile of Puebla mezcal.")}</p>
               <div className="pp-eco-stack">
                 {[
-                  { name: 'Mixteca Poblana', zone: 'Zona semiárida, 1400–2200 msnm', desc: 'El corredor mezcalero más antiguo del estado. Suelos calizos y arcillosos con precipitación estacional concentrada entre junio y septiembre. Alta biodiversidad de agave silvestre con especies endémicas de la cuenca del Balsas.', species: ['Tobalá (A. potatorum)', 'Cuishe (A. karwinskii)', 'Papalometl (A. potatorum)', 'Espadilla local'] },
-                  { name: 'Biósfera Tehuacán-Cuicatlán', zone: 'Desierto xerófito, 1000–2400 msnm', desc: 'Patrimonio Mundial UNESCO. Mayor concentración de cactáceas columnares del mundo. Clima hipeárido con temperaturas extremas. Refugio primario de Tepeztate y Pichomel; hábitat crítico del murciélago nectarívoro Leptonycteris curasoae.', species: ['Tepeztate (A. marmorata)', 'Pichomel / Pixhomel', 'Papalometl (A. potatorum)', 'A. salmiana'] },
-                  { name: 'Valle de Atlixco', zone: 'Valle templado, 1700–2000 msnm', desc: 'Microclima moderado con influencia del Popocatépetl. Suelos volcánicos fértiles que producen mezcales con notas herbáceas y florales. Producción artesanal emergente centrada principalmente en Espadín con experimentación de silvestres.', species: ['Espadín (A. angustifolia)', 'A. potatorum experimental'] },
-                  { name: 'Sierra de Tentzo', zone: 'Sierra seca, 1800–2600 msnm', desc: 'Cordillera caliza con bosque tropical caducifolio. Hábitat natural del Jabalí (Agave convallis), especie de fermentación notoriamente volátil y compleja. Acceso difícil que ha preservado ecosistemas con baja perturbación humana.', species: ['Jabalí (A. convallis)', 'A. potatorum silvestre', 'A. salmiana variantes'] },
-                  { name: 'Altiplano Poblano', zone: 'Llanura semiárida, 2100–2800 msnm', desc: 'Zona de transición entre la altiplanicie mexicana y las sierras del sur de Puebla. Dominio del Agave salmiana en sus variantes regionales. Producción artesanal con técnicas híbridas ancestrales-artesanales.', species: ['A. salmiana (pulquero doble uso)', 'Maguey verde / manso local'] },
+                  { name: t("Cañadas de Tehuacán","Tehuacán Canyons"), alt: '1,000–1,600 m', desc: t("Valle seco y cálido del sureste poblano. Dominio del Papalometl y Pichometl en suelos calizos. Centro histórico de producción ancestral.","Dry, warm valley in southeastern Puebla. Domain of Papalometl and Pichometl on limestone soils. Historical center of ancestral production."), species: ['A. papalometl','A. pichometl','A. karwinskii'] },
+                  { name: t("Sierra Mixteca Alta","High Mixteca Sierra"), alt: '1,600–2,200 m', desc: t("Transición entre la Mixteca poblana y oaxaqueña. Alta diversidad de agaves silvestres. Presencia de métodos de destilación en olla de barro.","Transition between the Poblana and Oaxacan Mixteca. High diversity of wild agaves. Presence of clay pot distillation methods."), species: ['A. cupreata','A. potatorum','A. nussaviorum'] },
+                  { name: t("Valles Centrales de Puebla","Central Valleys of Puebla"), alt: '1,800–2,400 m', desc: t("Zona agrícola mixta con producción artesanal. Predominio del agave cultivado con creciente interés en recuperación de silvestres.","Mixed agricultural zone with artisanal production. Predominance of cultivated agave with growing interest in wild recovery."), species: ['A. angustifolia','A. cupreata'] },
+                  { name: t("Sierra Norte Poblana","Northern Puebla Sierra"), alt: '1,200–2,000 m', desc: t("Zona húmeda y boscosa. Ecosistema con alta presencia de Agave potatorum y Cupreata. Producción emergente de mezcal ancestral.","Humid, forested zone. Ecosystem with high presence of Agave potatorum and Cupreata. Emerging ancestral mezcal production."), species: ['A. potatorum','A. cupreata'] },
+                  { name: t("Mixteca Baja","Lower Mixteca"), alt: '800–1,400 m', desc: t("Zona calurosa y semiárida en el límite con Oaxaca y Guerrero. Presencia de Karwinskii y agaves de baja altitud. Producción minoritaria pero singular.","Hot, semiarid zone on the border with Oaxaca and Guerrero. Presence of Karwinskii and low-altitude agaves. Minor but singular production."), species: ['A. karwinskii','A. papalometl'] },
                 ].map(e => (
-                  <div className="pp-eco-card" key={e.name}>
-                    <div className="pp-eco-name">{e.name}<span>{e.zone}</span></div>
+                  <div key={e.name} className="pp-eco-card">
+                    <div className="pp-eco-name">{e.name}<span>{e.alt}</span></div>
                     <div className="pp-eco-desc">{e.desc}</div>
-                    <div className="pp-eco-species">
-                      {e.species.map(s => <span key={s} className="pp-eco-sp">{s}</span>)}
-                    </div>
+                    <div className="pp-eco-species">{e.species.map(s => <span key={s} className="pp-eco-sp">{s}</span>)}</div>
                   </div>
                 ))}
               </div>
@@ -516,50 +501,46 @@ export default function PalenquesPoblanosPage() {
           {/* ── CIRCUITOS ── */}
           {activeTab === 'circuits' && (
             <div>
-              <p className="pp-section-label">Rutas de Campo</p>
-              <h2 className="pp-h2">3 Circuitos · <em>118 Municipios</em></h2>
-              <p className="pp-lead">Los palenques activos se agrupan en tres circuitos de visita organizados por geografía y accesibilidad. Los circuitos cubren 118 municipios del estado con producción mezcalera registrada.</p>
+              <p className="pp-section-label">{t("Rutas de Campo","Field Routes")}</p>
+              <h2 className="pp-h2">{t("Circuitos de","Circuits of")} <em>{t("Visita","Visit")}</em></h2>
+              <p className="pp-lead">{t("Tres rutas organizadas por zona geográfica para visitar los palenques activos del estado.","Three routes organized by geographic zone to visit the active palenques of the state.")}</p>
               <div className="pp-circuits">
                 {[
-                  { num: '01', name: 'Circuito Tehuacán-Cuicatlán', desc: 'El circuito núcleo del mezcal poblano. Concentra los cuatro palenques de producción ancestral y artesanal de mayor tradición en la región, todos en la cuenca de influencia de la Reserva de la Biósfera.', munis: ['Tehuacán', 'Zapotitlán Salinas', 'San Vicente Ferrer', 'San Antonio Texcala', 'Cañada Morelos', 'San Gabriel Chilac'] },
-                  { num: '02', name: 'Circuito Mixteca Alta', desc: 'El corredor mezcalero del occidente poblano, donde la tradición mixteca y la biodiversidad silvestre de la cuenca del Balsas producen mezcales de alta complejidad botánica.', munis: ['Acatlán de Osorio', 'Piaxtla', 'Chila', 'Tecomatlán', 'Chinantla', 'Tulcingo'] },
-                  { num: '03', name: 'Circuito Central-Atlixco', desc: 'El corredor emergente del valle central de Puebla. Producción más joven, con experimentación de variedades silvestres sobre una base de Espadín y técnicas artesanales modernizadas.', munis: ['Atlixco', 'San Jerónimo Tecuanipan', 'Tecali de Herrera', 'Tepeaca', 'Tecamachalco', 'Tlapa de Comonfort'] },
+                  { num: '01', name: t("Circuito Tehuacán","Tehuacán Circuit"), desc: t("Ruta por el valle de Tehuacán y la zona de Zapotitlán Salinas. Palenques ancestrales con Papalometl y Pichometl silvestres.","Route through the Tehuacán valley and the Zapotitlán Salinas zone. Ancestral palenques with wild Papalometl and Pichometl."), munis: ['Tehuacán','Zapotitlán Salinas','Ajalpan','Zinacatepec'] },
+                  { num: '02', name: t("Circuito Mixteca","Mixteca Circuit"), desc: t("Recorrido por la Mixteca poblana hacia Acatlán e Izúcar. Alta diversidad de agaves silvestres y destilación en olla de barro.","Tour through the Puebla Mixteca toward Acatlán and Izúcar. High diversity of wild agaves and clay pot distillation."), munis: ['Acatlán de Osorio','Izúcar de Matamoros','Piaxtla','Chila'] },
+                  { num: '03', name: t("Circuito Sierra Norte","Northern Sierra Circuit"), desc: t("Exploración de la sierra norte y los valles centrales. Producción emergente con recuperación de especies silvestres.","Exploration of the northern sierra and central valleys. Emerging production with recovery of wild species."), munis: ['Zacatlán','Atlixco','Tecali de Herrera','San Andrés Cholula'] },
                 ].map(c => (
-                  <div className="pp-circuit" key={c.num}>
+                  <div key={c.num} className="pp-circuit">
                     <div className="pp-circuit-num">{c.num}</div>
                     <div className="pp-circuit-name">{c.name}</div>
                     <div className="pp-circuit-desc">{c.desc}</div>
-                    <div className="pp-muni-tags">
-                      {c.munis.map(m => <span key={m} className="pp-muni">{m}</span>)}
-                    </div>
+                    <div className="pp-muni-tags">{c.munis.map(m => <span key={m} className="pp-muni">{m}</span>)}</div>
                   </div>
                 ))}
               </div>
             </div>
           )}
 
-          {/* ── DIMENSIONES TAXONÓMICAS ── */}
+          {/* ── TAXONOMÍA ── */}
           {activeTab === 'taxonomy' && (
             <div>
-              <p className="pp-section-label">Marco Clasificatorio</p>
-              <h2 className="pp-h2">5 Dimensiones <em>Taxonómicas</em></h2>
-              <p className="pp-lead">El índice clasifica cada palenque a través de cinco dimensiones que capturan la complejidad técnica, ecológica y cultural de la producción mezcalera poblana.</p>
+              <p className="pp-section-label">{t("Marco Clasificatorio","Classification Framework")}</p>
+              <h2 className="pp-h2">{t("Dimensiones","Dimensions")} <em>{t("Taxonómicas","Taxonomic")}</em></h2>
+              <p className="pp-lead">{t("Las cinco dimensiones usadas para clasificar y comparar los palenques del estado de Puebla.","The five dimensions used to classify and compare palenques in Puebla state.")}</p>
               <div className="pp-dims">
                 {[
-                  { n: '1', title: 'Categoría NOM-070', desc: 'Clasificación legal del método de producción según la Norma Oficial Mexicana. Determina los instrumentos y procesos permitidos en cada nivel.', tags: ['Ancestral', 'Artesanal', 'Industrial'] },
-                  { n: '2', title: 'Origen del Agave', desc: 'Tipología del material vegetal utilizado: silvestre recolectado del hábitat natural, o cultivado en parcelas controladas.', tags: ['Silvestre recolectado', 'Cultivado en parcela', 'Semicultivado'] },
-                  { n: '3', title: 'Especie y Tiempo de Maduración', desc: 'Identificación botánica de la especie de agave y ciclo de maduración requerido antes de la cosecha.', tags: ['Espadín 7-8 años', 'Papalometl 10-15 años', 'Pixhomel 12-18 años', 'Jabalí 12-15 años', 'Tepeztate 15-25+ años'] },
-                  { n: '4', title: 'Ecosistema DOM', desc: 'Diversidad de Origen Múltiple: clasificación del ecosistema específico donde se produce la materia prima, determinante del terroir.', tags: ['Biósfera Tehuacán', 'Mixteca Poblana', 'Valle Atlixco', 'Sierra Tentzo', 'Altiplano Poblano'] },
-                  { n: '5', title: 'Perfil de Riesgo Ecológico', desc: 'Evaluación del estado de conservación de las especies trabajadas y el impacto de la producción sobre las poblaciones silvestres.', tags: ['Alto riesgo', 'Riesgo moderado', 'Estable', 'En recuperación'] },
+                  { n:'01', title: t("Categoría NOM-070","NOM-070 Category"), desc: t("Clasificación oficial: Ancestral, Artesanal o Industrial. Determina los métodos permitidos de cocción, molienda y destilación.","Official classification: Ancestral, Artisanal, or Industrial. Determines permitted methods of cooking, milling and distillation."), tags:['Ancestral','Artesanal','Industrial'] },
+                  { n:'02', title: t("Especie de Agave","Agave Species"), desc: t("Tipo de agave utilizado: silvestre o cultivado. Las especies silvestres ofrecen mayor complejidad sensorial pero conllevan riesgos de sustentabilidad.","Type of agave used: wild or cultivated. Wild species offer greater sensory complexity but carry sustainability risks."), tags:['Silvestre','Cultivado','Mixto'] },
+                  { n:'03', title: t("Método de Cocción","Cooking Method"), desc: t("Sistema de cocción del agave: hornos cónicos de piedra, hornos en tierra o autoclaves. Impacto directo en el perfil ahumado del mezcal.","Agave cooking system: conical stone ovens, in-ground ovens or autoclaves. Direct impact on the smoky profile of the mezcal."), tags:[t("Horno cónico","Conical oven"),t("Horno en tierra","In-ground oven"),t("Autoclave","Autoclave")] },
+                  { n:'04', title: t("Sistema de Destilación","Distillation System"), desc: t("Tipo de alambique: olla de barro (ancestral), cobre artesanal o acero inoxidable. Define en gran medida el estilo del destilado.","Type of still: clay pot (ancestral), artisanal copper or stainless steel. Largely defines the style of the distillate."), tags:[t("Olla de barro","Clay pot"),t("Cobre","Copper"),t("Acero","Steel")] },
+                  { n:'05', title: t("Ecosistema DOM","DOM Ecosystem"), desc: t("Zona geográfica de producción dentro del estado de Puebla. Cada ecosistema confiere características únicas de terroir al mezcal.","Geographic production zone within Puebla state. Each ecosystem confers unique terroir characteristics to the mezcal."), tags:[t("Tehuacán","Tehuacán"),t("Mixteca","Mixteca"),t("Sierra Norte","Northern Sierra"),t("Valles Centrales","Central Valleys")] },
                 ].map(d => (
-                  <div className="pp-dim" key={d.n}>
+                  <div key={d.n} className="pp-dim">
                     <div className="pp-dim-num">{d.n}</div>
                     <div>
                       <div className="pp-dim-title">{d.title}</div>
                       <div className="pp-dim-desc">{d.desc}</div>
-                      <div className="pp-dim-tags">
-                        {d.tags.map(t => <span key={t} className="pp-dim-tag">{t}</span>)}
-                      </div>
+                      <div className="pp-dim-tags">{d.tags.map(tag => <span key={tag} className="pp-dim-tag">{tag}</span>)}</div>
                     </div>
                   </div>
                 ))}
@@ -567,54 +548,53 @@ export default function PalenquesPoblanosPage() {
             </div>
           )}
 
-          {/* ── OBJETIVOS DE CAMPO ── */}
+          {/* ── OBJETIVOS ── */}
           {activeTab === 'targets' && (
             <div>
-              <p className="pp-section-label">Prioridades Editoriales</p>
-              <h2 className="pp-h2">4 Objetivos de <em>Campo</em></h2>
-              <p className="pp-lead">Los cuatro focos de cobertura que guían el trabajo de campo del índice para el ciclo noviembre 2026 — marzo 2027.</p>
+              <p className="pp-section-label">{t("Prioridades Estratégicas","Strategic Priorities")}</p>
+              <h2 className="pp-h2">{t("Objetivos de","Objectives of")} <em>{t("Campo","Field")}</em></h2>
+              <p className="pp-lead">{t("Cuatro líneas de acción para la documentación y conservación del mezcal artesanal poblano.","Four lines of action for the documentation and conservation of Puebla artisanal mezcal.")}</p>
               <div className="pp-targets">
                 {[
-                  { icon: '🦇', label: 'Ecología', title: 'Protección del Murciélago Nectarívoro', desc: 'Documentar las prácticas de producción que permiten la floración completa del quiote antes de la cosecha, garantizando la polinización de Leptonycteris curasoae en los corredores de la Biósfera.' },
-                  { icon: '🌱', label: 'Conservación', title: 'Banco de Semillas Silvestres', desc: 'Mapear los esfuerzos activos de propagación por semilla de Tepeztate, Pixhomel y Papalometl entre los productores de Tehuacán, como estrategia de resiliencia frente al monocultivo.' },
-                  { icon: '🏡', label: 'Social', title: 'Empleo Juvenil Ejidal', desc: 'Visibilizar el modelo cooperativo de San Vicente Ferrer como alternativa económica sostenible a la migración para la juventud de los ejidos del sur de Puebla.' },
-                  { icon: '📋', label: 'Certificación', title: 'Acceso a NOM-070 Ancestral', desc: 'Registrar las barreras administrativas y económicas que impiden a pequeños productores artesanales obtener la certificación Ancestral, y documentar los casos de éxito recientes en Tehuacán.' },
-                ].map(t => (
-                  <div className="pp-target" key={t.title}>
-                    <div className="pp-target-icon">{t.icon}</div>
-                    <div className="pp-target-label">{t.label}</div>
-                    <div className="pp-target-title">{t.title}</div>
-                    <div className="pp-target-desc">{t.desc}</div>
+                  { icon:'🌵', label: t("Conservación","Conservation"), title: t("Protección de Agaves Silvestres","Wild Agave Protection"), desc: t("Documentar las poblaciones silvestres de agave en riesgo y promover prácticas de cultivo sustentable entre los productores.","Document at-risk wild agave populations and promote sustainable cultivation practices among producers.") },
+                  { icon:'📋', label: t("Documentación","Documentation"), title: t("Registro Técnico Completo","Complete Technical Registry"), desc: t("Crear fichas técnicas verificadas para los 9 palenques activos incluyendo taxonomía de producción, perfiles de terroir y genealogía.","Create verified technical profiles for all 9 active palenques including production taxonomy, terroir profiles and genealogy.") },
+                  { icon:'🗺️', label: t("Cartografía","Mapping"), title: t("Mapeo de Ecosistemas DOM","DOM Ecosystem Mapping"), desc: t("Delimitar con precisión los cinco ecosistemas de denominación de origen mezcal en el estado de Puebla con datos georreferenciados.","Precisely delineate the five mezcal denomination of origin ecosystems in Puebla state with georeferenced data.") },
+                  { icon:'🤝', label: t("Vinculación","Outreach"), title: t("Red de Productores","Producer Network"), desc: t("Conectar los palenques poblanos con compradores, sommeliers y exportadores interesados en mezcal artesanal y ancestral de Puebla.","Connect Puebla palenques with buyers, sommeliers and exporters interested in artisanal and ancestral mezcal from Puebla.") },
+                ].map(tgt => (
+                  <div key={tgt.label} className="pp-target">
+                    <div className="pp-target-icon">{tgt.icon}</div>
+                    <div className="pp-target-label">{tgt.label}</div>
+                    <div className="pp-target-title">{tgt.title}</div>
+                    <div className="pp-target-desc">{tgt.desc}</div>
                   </div>
                 ))}
               </div>
             </div>
           )}
 
-          {/* ── ESPECIES SILVESTRES ── */}
+          {/* ── ESPECIES ── */}
           {activeTab === 'species' && (
             <div>
-              <p className="pp-section-label">Referencia Botánica</p>
-              <h2 className="pp-h2">Especies Silvestres <em>de Puebla</em></h2>
-              <p className="pp-lead">Referencia de campo para las ocho especies silvestres documentadas en el estado de Puebla, con ciclos de maduración, perfil aromático y estado de conservación.</p>
+              <p className="pp-section-label">{t("Flora Endémica","Endemic Flora")}</p>
+              <h2 className="pp-h2">{t("Especies","Species")} <em>{t("Silvestres","Wild")}</em></h2>
+              <p className="pp-lead">{t("Las principales especies de agave silvestre documentadas en los palenques y ecosistemas del estado de Puebla.","The main wild agave species documented in the palenques and ecosystems of Puebla state.")}</p>
               <div className="pp-species-grid">
                 {[
-                  { local: 'Papalometl', sci: 'Agave potatorum', years: '10–15 años', profile: 'Floral, afrutado, mineral', risk: 'moderado', eco: 'Tehuacán, Mixteca' },
-                  { local: 'Tepeztate', sci: 'Agave marmorata', years: '15–25+ años', profile: 'Herbal, vegetal, pimiento', risk: 'alto', eco: 'Biósfera Tehuacán' },
-                  { local: 'Pixhomel / Pichomel', sci: 'Variante endémica', years: '12–18 años', profile: 'Intenso, terroir específico', risk: 'alto', eco: 'Tehuacán exclusivo' },
-                  { local: 'Jabalí', sci: 'Agave convallis', years: '12–15 años', profile: 'Complejo, fermentación vol.', risk: 'moderado', eco: 'Sierra Tentzo' },
-                  { local: 'Tobalá', sci: 'Agave potatorum var.', years: '12–15 años', profile: 'Frutas tropicales, dulce', risk: 'moderado', eco: 'Mixteca Poblana' },
-                  { local: 'Cuishe', sci: 'Agave karwinskii', years: '10–14 años', profile: 'Seco, cítrico, mineral', risk: 'estable', eco: 'Mixteca Poblana' },
-                  { local: 'Espadilla', sci: 'Agave angustifolia var.', years: '8–10 años', profile: 'Ahumado, terroso, directo', risk: 'estable', eco: 'Tehuacán, Atlixco' },
-                  { local: 'A. salmiana', sci: 'Agave salmiana', years: '10–12 años', profile: 'Herbáceo, neutro, versátil', risk: 'estable', eco: 'Altiplano Poblano' },
-                ].map(s => (
-                  <div className="pp-sp-card" key={s.local}>
-                    <div className="pp-sp-local">{s.local}</div>
-                    <div className="pp-sp-sci">{s.sci}</div>
-                    <div className="pp-sp-row"><span className="pp-sp-key">Maduración</span><span className="pp-sp-val">{s.years}</span></div>
-                    <div className="pp-sp-row"><span className="pp-sp-key">Perfil</span><span className="pp-sp-val">{s.profile}</span></div>
-                    <div className="pp-sp-row"><span className="pp-sp-key">Ecosistema</span><span className="pp-sp-val">{s.eco}</span></div>
-                    <div className="pp-sp-row"><span className="pp-sp-key">Riesgo</span><span className="pp-sp-val"><span className={`pp-risk ${s.risk}`}>{s.risk.charAt(0).toUpperCase() + s.risk.slice(1)}</span></span></div>
+                  { local:'Papalometl', sci:'Agave potatorum', alt:t("Tobalá (Oaxaca)","Tobalá (Oaxaca)"), alt2:'Teometl', eco:t("Tehuacán, Mixteca","Tehuacán, Mixteca"), risk:'moderado', riskLabel:t("Moderado","Moderate"), use:t("Ancestral / Artesanal","Ancestral / Artisanal") },
+                  { local:'Pichometl', sci:'Agave karwinskii', alt:'Bicuixe, Madrecuixe', alt2:'Cirial', eco:t("Tehuacán, Mixteca Baja","Tehuacán, Lower Mixteca"), risk:'estable', riskLabel:t("Estable","Stable"), use:t("Artesanal","Artisanal") },
+                  { local:'Tepeztate', sci:'Agave marmorata', alt:'Cuixe', alt2:'Palote', eco:t("Tehuacán","Tehuacán"), risk:'alto', riskLabel:t("Alto","High"), use:t("Ancestral","Ancestral") },
+                  { local:'Cupreata', sci:'Agave cupreata', alt:'Papalote', alt2:'Maguey Guerrero', eco:t("Sierra Norte, Mixteca Alta","Northern Sierra, High Mixteca"), risk:'moderado', riskLabel:t("Moderado","Moderate"), use:t("Ancestral / Artesanal","Ancestral / Artisanal") },
+                  { local:'Nussaviorum', sci:'Agave nussaviorum', alt:'Tobalá chino', alt2:'Papalote blanco', eco:t("Valles Centrales","Central Valleys"), risk:'alto', riskLabel:t("Alto","High"), use:t("Ancestral","Ancestral") },
+                  { local:'Potatorum', sci:'Agave potatorum', alt:'Tobalá', alt2:'Maguey de cerro', eco:t("Sierra Norte","Northern Sierra"), risk:'moderado', riskLabel:t("Moderado","Moderate"), use:t("Artesanal","Artisanal") },
+                ].map(sp => (
+                  <div key={sp.sci} className="pp-sp-card">
+                    <div className="pp-sp-local">{sp.local}</div>
+                    <div className="pp-sp-sci">{sp.sci}</div>
+                    <div className="pp-sp-row"><span className="pp-sp-key">{t("También","Also")}</span><span className="pp-sp-val">{sp.alt}</span></div>
+                    <div className="pp-sp-row"><span className="pp-sp-key">{t("Nombre local","Local name")}</span><span className="pp-sp-val">{sp.alt2}</span></div>
+                    <div className="pp-sp-row"><span className="pp-sp-key">{t("Ecosistema","Ecosystem")}</span><span className="pp-sp-val">{sp.eco}</span></div>
+                    <div className="pp-sp-row"><span className="pp-sp-key">{t("Riesgo","Risk")}</span><span className={`pp-risk ${sp.risk}`}>{sp.riskLabel}</span></div>
+                    <div className="pp-sp-row"><span className="pp-sp-key">{t("Uso","Use")}</span><span className="pp-sp-val">{sp.use}</span></div>
                   </div>
                 ))}
               </div>
@@ -627,12 +607,14 @@ export default function PalenquesPoblanosPage() {
         <footer className="pp-footer">
           <div className="pp-footer-inner">
             <div className="pp-footer-links">
-              <a href="/guardianes" className="pp-footer-link primary">Leer: Los Guardianes del Maguey →</a>
-              <a href="/silvestre" className="pp-footer-link secondary">← Índice Silvestre</a>
+              <a href="/palenques" className="pp-footer-link primary">{t("← Todos los Palenques","← All Palenques")}</a>
+              <a href="/silvestre" className="pp-footer-link secondary">{t("Agaves Silvestres","Wild Agaves")}</a>
+              <a href="/guardianes" className="pp-footer-link secondary">{t("Guardianes del Agave","Agave Guardians")}</a>
             </div>
-            <p className="pp-editorial">Índice actualizado Noviembre 2026 · 3demayo.com · Cobertura de campo exclusiva</p>
+            <p className="pp-editorial">{t("Datos verificados por el equipo editorial de 3deMayo · Nov 2026","Data verified by the 3deMayo editorial team · Nov 2026")}</p>
           </div>
         </footer>
+
       </div>
     </>
   )

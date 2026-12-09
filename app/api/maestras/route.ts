@@ -1,0 +1,37 @@
+import { NextResponse } from "next/server"
+import { Pool } from "pg"
+
+const pool = new Pool({
+  host: 'cv-prod-db.cyfiieky5gzb.us-west-1.rds.amazonaws.com',
+  user: 'cvadmin', password: 'cv2026Vivo',
+  database: 'cafevivo_prod', port: 5432,
+  ssl: { rejectUnauthorized: false }
+})
+
+export async function GET() {
+  try {
+    const result = await pool.query(`
+      SELECT DISTINCT
+        f.id, f.slug, f.name, f.facility_type,
+        f.municipality, f.state,
+        f.agave_species, f.brand_labels,
+        f.highlight_es, f.highlight_en,
+        f.is_verified, f.rating
+      FROM facilities f
+      LEFT JOIN palenque_brand_links pbl ON pbl.palenque_id = f.id
+      LEFT JOIN commercial_brands cb ON cb.id = pbl.brand_id
+      WHERE
+        cb.is_women_led = true
+        OR f.name ILIKE '%maestra%'
+        OR f.name ILIKE '%hija%'
+        OR f.name ILIKE '%guardiana%'
+        OR f.highlight_es ILIKE '%maestra%'
+        OR f.highlight_en ILIKE '%maestra%'
+      ORDER BY f.name
+    `)
+    return NextResponse.json({ total: result.rows.length, items: result.rows })
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err)
+    return NextResponse.json({ error: msg }, { status: 500 })
+  }
+}

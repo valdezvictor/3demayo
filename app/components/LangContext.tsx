@@ -1,10 +1,8 @@
 'use client'
-
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
-import { useRouter, usePathname } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 
 type Lang = 'es' | 'en'
-
 interface LangContextType {
   lang: Lang
   toggle: () => void
@@ -18,31 +16,22 @@ const LangContext = createContext<LangContextType>({
 })
 
 export function LangProvider({ children }: { children: ReactNode }) {
-  const pathname = usePathname()
-
-  // Detect lang from URL: /en/* → EN, everything else → ES
-  const detectLang = (): Lang => {
-    if (pathname?.startsWith('/en')) return 'en'
-    return 'es'
-  }
-
-  const [lang, setLang] = useState<Lang>(detectLang)
-  const router = useRouter()
+  const pathname = usePathname() ?? ''
+  const [lang, setLang] = useState<Lang>('es')
+  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    setLang(detectLang())
+    setLang(pathname.startsWith('/en') ? 'en' : 'es')
+    setMounted(true)
   }, [pathname])
 
   const toggle = () => {
-    const next = lang === 'es' ? 'en' : 'es'
-    if (next === 'en') {
-      // Switch to /en equivalent
-      const enPath = pathname?.startsWith('/en') ? pathname : `/en${pathname === '/' ? '' : pathname}`
-      router.push(enPath || '/en')
+    if (lang === 'es') {
+      const enPath = pathname.startsWith('/en') ? pathname : '/en' + (pathname === '/' ? '' : pathname)
+      window.location.href = enPath || '/en'
     } else {
-      // Switch back to ES (strip /en prefix)
-      const esPath = pathname?.replace(/^\/en/, '') || '/'
-      router.push(esPath || '/')
+      const esPath = pathname.replace(/^\/en/, '') || '/'
+      window.location.href = esPath || '/'
     }
   }
 

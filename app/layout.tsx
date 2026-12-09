@@ -1,13 +1,10 @@
+import dynamic from "next/dynamic"
 import type { Metadata } from 'next'
-import { Inter, Playfair_Display } from 'next/font/google'
 import './globals.css'
 import { ClientShell } from './components/ClientShell'
 import SiteFooter from './components/SiteFooter'
-import ExitIntentPopup from '../components/ExitIntentPopup'
-import StickyRegisterBar from '../components/StickyRegisterBar'
-
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
-const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair' })
+const ExitIntentPopup = dynamic(() => import('../components/ExitIntentPopup'), { ssr: false })
+const StickyRegisterBar = dynamic(() => import('../components/StickyRegisterBar'), { ssr: false })
 
 export const metadata: Metadata = {
   icons: {
@@ -35,7 +32,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="es" className={`${inter.variable} ${playfair.variable}`}>
+    <html lang="es">
       <head>
         {/* hreflang for SEO/AEO/GEO */}
         <link rel="alternate" hrefLang="es" href="https://www.3demayo.com/" />

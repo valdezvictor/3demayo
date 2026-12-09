@@ -11,7 +11,7 @@ const links = [
 ]
 
 export default function Nav() {
-  const path = usePathname()
+  const path = usePathname() ?? ''
   return (
     <nav className="border-b border-[#262626] bg-[#080808]/95 backdrop-blur sticky top-0 z-50">
       <div className="max-w-6xl mx-auto px-4 flex items-center justify-between h-14">

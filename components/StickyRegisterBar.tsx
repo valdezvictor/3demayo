@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation"
 export default function StickyRegisterBar() {
   const [dismissed, setDismissed] = useState(false)
   const [mounted, setMounted] = useState(false)
-  const pathname = usePathname()
+  const pathname = usePathname() ?? ''
   const isEnglish = pathname?.startsWith("/en")
 
   useEffect(() => {

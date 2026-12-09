@@ -1,11 +1,15 @@
-import type { Metadata } from 'next'
+'use client'
 
-export const metadata: Metadata = {
-  title: 'El Índice Silvestre — Cartografía del Maguey Silvestre | 3demayo',
-  description: 'Directorio editorial de las regiones productoras de mezcal de agave silvestre en México. Puebla, Oaxaca, Guerrero y más.',
-}
+import { useState, useEffect } from 'react'
+import { useLang } from '../components/LangContext'
+
+
 
 export default function SilvestrePage() {
+  const { t } = useLang()
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => { setMounted(true) }, [])
+  if (!mounted) return null
   return (
     <>
       <style>{`
@@ -212,25 +216,25 @@ export default function SilvestrePage() {
         <header>
           <div className="s-hero">
             <div>
-              <p className="s-hero-eyebrow">Directorio Editorial · 7 Regiones · Cobertura en Desarrollo</p>
+              <p className="s-hero-eyebrow">{t("Directorio Editorial · 7 Regiones · Cobertura en Desarrollo", "Editorial Directory · 7 Regions · Coverage in Development")}</p>
               <h1 className="s-hero-headline">
-                Cartografía del<br /><em>Maguey Silvestre</em>
+                {t("Cartografía del", "Mapping the")}<br /><em>{t("Maguey Silvestre", "Wild Maguey")}</em>
               </h1>
               <p className="s-hero-sub">
-                El índice de referencia para las regiones productoras de mezcal silvestre en México. Desde los cañones de Tehuacán hasta las sierras de Durango — las especies, los maestros y los ecosistemas en riesgo.
+                {t("El índice de referencia para las regiones productoras de mezcal silvestre en México. Desde los cañones de Tehuacán hasta las sierras de Durango — las especies, los maestros y los ecosistemas en riesgo.", "The reference index for wild mezcal producing regions in Mexico. From the canyons of Tehuacán to the mountains of Durango — the species, the masters, and the ecosystems at risk.")}
               </p>
               <div className="s-hero-stats">
                 <div>
                   <div className="s-stat-num">7+</div>
-                  <div className="s-stat-label">Estados DOM</div>
+                  <div className="s-stat-label">{t("Estados DOM", "DOM States")}</div>
                 </div>
                 <div>
                   <div className="s-stat-num">30+</div>
-                  <div className="s-stat-label">Especies silvestres</div>
+                  <div className="s-stat-label">{t("Especies silvestres", "Wild species")}</div>
                 </div>
                 <div>
                   <div className="s-stat-num">45</div>
-                  <div className="s-stat-label">Años máx. maduración</div>
+                  <div className="s-stat-label">{t("Años máx. maduración", "Max. years to maturity")}</div>
                 </div>
               </div>
             </div>
@@ -254,149 +258,149 @@ export default function SilvestrePage() {
 
         {/* Filter chips */}
         <div className="s-filters">
-          <span className="s-chip active">Todas las regiones</span>
-          <span className="s-chip">Por estado</span>
-          <span className="s-chip">Por especie</span>
-          <span className="s-chip">Por proceso</span>
-          <span className="s-chip">Solo UNESCO Biósfera</span>
+          <span className="s-chip active">{t("Todas las regiones", "All regions")}</span>
+          <span className="s-chip">{t("Por estado", "By state")}</span>
+          <span className="s-chip">{t("Por especie", "By species")}</span>
+          <span className="s-chip">{t("Por proceso", "By process")}</span>
+          <span className="s-chip">{t("Solo UNESCO Biósfera", "UNESCO Biosphere only")}</span>
         </div>
 
         {/* Regional directory */}
         <section className="s-section">
-          <p className="s-section-eyebrow">Directorio Regional</p>
-          <h2 className="s-section-title">Regiones Productoras de <em>Agave Silvestre</em></h2>
-          <p className="s-section-lead">Las siete regiones principales donde el mezcal de agave silvestre conserva una presencia significativa — cada una con sus propias especies endémicas, métodos ancestrales y presiones ecológicas.</p>
+          <p className="s-section-eyebrow">{t("Directorio Regional", "Regional Directory")}</p>
+          <h2 className="s-section-title">{t("Regiones Productoras de ", "Producing Regions of ")}<em>{t("Agave Silvestre", "Wild Agave")}</em></h2>
+          <p className="s-section-lead">{t("Las siete regiones principales donde el mezcal de agave silvestre conserva una presencia significativa — cada una con sus propias especies endémicas, métodos ancestrales y presiones ecológicas.", "The seven main regions where wild agave mezcal maintains significant presence — each with its own endemic species, ancestral methods, and ecological pressures.")}</p>
 
           <div className="s-regions">
             <div className="s-region-card featured">
-              <div className="s-region-name">Tehuacán-Cuicatlán, Puebla</div>
-              <div className="s-region-sub">Biósfera UNESCO C2 · Cobertura prioritaria</div>
+              <div className="s-region-name">{t("Tehuacán-Cuicatlán, Puebla", "Tehuacán-Cuicatlán, Puebla")}</div>
+              <div className="s-region-sub">{t("Biósfera UNESCO C2 · Cobertura prioritaria", "UNESCO Biosphere C2 · Priority coverage")}</div>
               <div className="s-region-species">
                 <span className="s-species-tag">A. marmorata</span>
                 <span className="s-species-tag">A. potatorum</span>
                 <span className="s-species-tag">Pixhomel</span>
                 <span className="s-species-tag">A. convallis</span>
               </div>
-              <p className="s-region-p">La región de mayor concentración de guardianes del agave silvestre en Puebla. El ejido de San Vicente Ferrer opera múltiples marcas desde infraestructura compartida. FescalTH ancla el calendario editorial.</p>
-              <div className="s-region-badge">● Cobertura activa — Noviembre 2026</div>
+              <p className="s-region-p">{t("La región de mayor concentración de guardianes del agave silvestre en Puebla. El ejido de San Vicente Ferrer opera múltiples marcas desde infraestructura compartida. FescalTH ancla el calendario editorial.", "The highest concentration of wild agave guardians in Puebla. The San Vicente Ferrer ejido operates multiple brands from shared infrastructure. FescalTH anchors the editorial calendar.")}</p>
+              <div className="s-region-badge">{t("● Cobertura activa — Noviembre 2026", "● Active coverage — November 2026")}</div>
             </div>
 
             <div className="s-region-card">
-              <div className="s-region-name">Valles Centrales, Oaxaca</div>
-              <div className="s-region-sub">Alta densidad de especies silvestres · Tobalá, Madrecuishe, Jabalí</div>
+              <div className="s-region-name">{t("Valles Centrales, Oaxaca", "Central Valleys, Oaxaca")}</div>
+              <div className="s-region-sub">{t("Alta densidad de especies silvestres · Tobalá, Madrecuishe, Jabalí", "High wild species density · Tobalá, Madrecuishe, Jabalí")}</div>
               <div className="s-region-species">
                 <span className="s-species-tag">A. potatorum</span>
                 <span className="s-species-tag">A. karwinskii</span>
                 <span className="s-species-tag">A. convallis</span>
               </div>
-              <p className="s-region-p">La región de mayor producción de mezcal silvestre por volumen. Presión creciente de monocultivos de Espadín sobre territorios de especies de maduración larga. Cobertura en planificación.</p>
+              <p className="s-region-p">{t("La región de mayor producción de mezcal silvestre por volumen. Presión creciente de monocultivos de Espadín sobre territorios de especies de maduración larga. Cobertura en planificación.", "The highest-volume wild mezcal producing region. Growing pressure from Espadín monocultures on long-maturation species territories. Coverage in planning.")}</p>
             </div>
 
             <div className="s-region-card">
-              <div className="s-region-name">Montaña de Guerrero</div>
-              <div className="s-region-sub">A. cupreata (Papalometl guerrerense) · Producción ancestral</div>
+              <div className="s-region-name">{t("Montaña de Guerrero", "Mountain of Guerrero")}</div>
+              <div className="s-region-sub">{t("A. cupreata (Papalometl guerrerense) · Producción ancestral", "A. cupreata (Guerrero Papalometl) · Ancestral production")}</div>
               <div className="s-region-species">
                 <span className="s-species-tag">A. cupreata</span>
                 <span className="s-species-tag">A. angustifolia vars.</span>
               </div>
-              <p className="s-region-p">El Papalometl de Guerrero es genéticamente distinto al oaxaqueño. Métodos de destilación en olla de barro profundamente arraigados. Comunidades nahua y mixteca co-gestionan los territorios de cosecha.</p>
+              <p className="s-region-p">{t("El Papalometl de Guerrero es genéticamente distinto al oaxaqueño. Métodos de destilación en olla de barro profundamente arraigados. Comunidades nahua y mixteca co-gestionan los territorios de cosecha.", "Guerrero's Papalometl is genetically distinct from the Oaxacan variety. Clay pot distillation methods are deeply rooted here. Nahua and Mixtec communities co-manage the harvest territories.")}</p>
             </div>
 
             <div className="s-region-card">
-              <div className="s-region-name">Sierra de Michoacán</div>
-              <div className="s-region-sub">A. cupreata · Producción artesanal de baja escala</div>
+              <div className="s-region-name">{t("Sierra de Michoacán", "Sierra de Michoacán")}</div>
+              <div className="s-region-sub">{t("A. cupreata · Producción artesanal de baja escala", "A. cupreata · Small-scale artisanal production")}</div>
               <div className="s-region-species">
                 <span className="s-species-tag">A. cupreata</span>
                 <span className="s-species-tag">A. inaequidens</span>
               </div>
-              <p className="s-region-p">Zona de producción artesanal dispersa con alta variabilidad de terroir entre municipios. Los suelos volcánicos de la trans-mexicana confieren mineraidad característica. Poco documentada editorialmente.</p>
+              <p className="s-region-p">{t("Zona de producción artesanal dispersa con alta variabilidad de terroir entre municipios. Los suelos volcánicos de la trans-mexicana confieren mineraidad característica. Poco documentada editorialmente.", "Dispersed artisanal production zone with high terroir variability between municipalities. The volcanic soils of the trans-Mexican belt impart characteristic minerality. Editorially underdocumented.")}</p>
             </div>
 
             <div className="s-region-card">
-              <div className="s-region-name">Cañones de Durango</div>
-              <div className="s-region-sub">A. durangensis · Raicilla del Norte · Alta altitud</div>
+              <div className="s-region-name">{t("Cañones de Durango", "Canyons of Durango")}</div>
+              <div className="s-region-sub">{t("A. durangensis · Raicilla del Norte · Alta altitud", "A. durangensis · Northern Raicilla · High altitude")}</div>
               <div className="s-region-species">
                 <span className="s-species-tag">A. durangensis</span>
                 <span className="s-species-tag">A. rhodacantha</span>
               </div>
-              <p className="s-region-p">Espacio de producción a más de 2000 msnm con ciclos de maduración excepcionalmente largos. La A. durangensis endémica produce destilados de perfil herbal intenso. Acceso difícil por geografía.</p>
+              <p className="s-region-p">{t("Espacio de producción a más de 2000 msnm con ciclos de maduración excepcionalmente largos. La A. durangensis endémica produce destilados de perfil herbal intenso. Acceso difícil por geografía.", "Production at over 2000m elevation with exceptionally long maturation cycles. The endemic A. durangensis produces distillates with an intense herbal profile. Difficult access due to geography.")}</p>
             </div>
 
             <div className="s-region-card">
-              <div className="s-region-name">SLP / Zacatecas</div>
-              <div className="s-region-sub">A. salmiana · A. americana · Mezcal de altura y semi-árido</div>
+              <div className="s-region-name">{t("SLP / Zacatecas", "SLP / Zacatecas")}</div>
+              <div className="s-region-sub">{t("A. salmiana · A. americana · Mezcal de altura y semi-árido", "A. salmiana · A. americana · Highland and semi-arid mezcal")}</div>
               <div className="s-region-species">
                 <span className="s-species-tag">A. salmiana</span>
                 <span className="s-species-tag">A. americana</span>
                 <span className="s-species-tag">A. mapisaga</span>
               </div>
-              <p className="s-region-p">Zona de transición entre producción de pulque ancestral y mezcal artesanal. La A. salmiana — planta masiva del altiplano — produce mezcales de perfil vegetal profundo cuando se destila.</p>
+              <p className="s-region-p">{t("Zona de transición entre producción de pulque ancestral y mezcal artesanal. La A. salmiana — planta masiva del altiplano — produce mezcales de perfil vegetal profundo cuando se destila.", "Transition zone between ancestral pulque production and artisanal mezcal. The A. salmiana — the altiplano's massive plant — produces mezcals with a deep vegetal profile when distilled.")}</p>
             </div>
 
             <div className="s-region-card">
-              <div className="s-region-name">Guanajuato / Edo. de México</div>
-              <div className="s-region-sub">A. inaequidens · A. hookeri · Frontera DOM</div>
+              <div className="s-region-name">{t("Guanajuato / Edo. de México", "Guanajuato / State of Mexico")}</div>
+              <div className="s-region-sub">{t("A. inaequidens · A. hookeri · Frontera DOM", "A. inaequidens · A. hookeri · DOM Frontier")}</div>
               <div className="s-region-species">
                 <span className="s-species-tag">A. inaequidens</span>
                 <span className="s-species-tag">A. hookeri</span>
               </div>
-              <p className="s-region-p">Zona de expansión de la DOM con productores emergentes. Microclimas de bosque templado producen perfiles florales atípicos para el mezcal. Menor presión comercial que Oaxaca o Puebla.</p>
+              <p className="s-region-p">{t("Zona de expansión de la DOM con productores emergentes. Microclimas de bosque templado producen perfiles florales atípicos para el mezcal. Menor presión comercial que Oaxaca o Puebla.", "DOM expansion zone with emerging producers. Temperate forest microclimates produce floral profiles atypical for mezcal. Less commercial pressure than Oaxaca or Puebla.")}</p>
             </div>
           </div>
         </section>
 
         {/* Taxonomy */}
         <section className="s-section">
-          <p className="s-section-eyebrow">Taxonomía de Campo</p>
-          <h2 className="s-section-title">Matriz de <em>Especies Silvestres</em></h2>
-          <p className="s-section-lead">Seis especies de alta prioridad documental — las más amenazadas por presión comercial, contaminación genética y pérdida de hábitat.</p>
+          <p className="s-section-eyebrow">{t("Taxonomía de Campo", "Field Taxonomy")}</p>
+          <h2 className="s-section-title">{t("Matriz de ", "Matrix of ")}<em>{t("Especies Silvestres", "Wild Species")}</em></h2>
+          <p className="s-section-lead">{t("Seis especies de alta prioridad documental — las más amenazadas por presión comercial, contaminación genética y pérdida de hábitat.", "Six high-priority species for documentation — most threatened by commercial pressure, genetic contamination, and habitat loss.")}</p>
 
           <div className="s-table-wrap">
             <table className="s-table">
               <thead>
                 <tr>
-                  <th>Nombre local / Científico</th>
-                  <th>Maduración</th>
-                  <th>Distribución</th>
-                  <th>Riesgo ecológico</th>
+                  <th>{t("Nombre local / Científico", "Local / Scientific Name")}</th>
+                  <th>{t("Maduración", "Maturation")}</th>
+                  <th>{t("Distribución", "Distribution")}</th>
+                  <th>{t("Riesgo ecológico", "Ecological Risk")}</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td><span className="s-local-name">Tepeztate / Pichomel</span><span className="s-sci-name">Agave marmorata</span></td>
                   <td>15–25+ años</td>
-                  <td>Tehuacán-Cuicatlán, Puebla</td>
-                  <td><span className="s-risk alto">Alto Riesgo</span></td>
+                  <td>{t("Tehuacán-Cuicatlán, Puebla", "Tehuacán-Cuicatlán, Puebla")}</td>
+                  <td><span className="s-risk alto">{t("Alto Riesgo", "High Risk")}</span></td>
                 </tr>
                 <tr>
                   <td><span className="s-local-name">Jabalí</span><span className="s-sci-name">Agave convallis</span></td>
                   <td>12–15 años</td>
                   <td>Puebla, Oaxaca, Guerrero</td>
-                  <td><span className="s-risk alto">Alto Riesgo</span></td>
+                  <td><span className="s-risk alto">{t("Alto Riesgo", "High Risk")}</span></td>
                 </tr>
                 <tr>
                   <td><span className="s-local-name">Tobalá / Papalometl</span><span className="s-sci-name">Agave potatorum</span></td>
                   <td>10–15 años</td>
                   <td>Oaxaca, Puebla, Guerrero</td>
-                  <td><span className="s-risk moderado">Moderado</span></td>
+                  <td><span className="s-risk moderado">{t("Moderado", "Moderate")}</span></td>
                 </tr>
                 <tr>
                   <td><span className="s-local-name">Papalometl Guerrerense</span><span className="s-sci-name">Agave cupreata</span></td>
                   <td>12–18 años</td>
                   <td>Guerrero, Michoacán</td>
-                  <td><span className="s-risk moderado">Moderado</span></td>
+                  <td><span className="s-risk moderado">{t("Moderado", "Moderate")}</span></td>
                 </tr>
                 <tr>
                   <td><span className="s-local-name">Maguey Alto / Bruto</span><span className="s-sci-name">Agave inaequidens</span></td>
                   <td>10–14 años</td>
                   <td>Michoacán, EdoMex, Jalisco</td>
-                  <td><span className="s-risk estable">Estable</span></td>
+                  <td><span className="s-risk estable">{t("Estable", "Stable")}</span></td>
                 </tr>
                 <tr>
                   <td><span className="s-local-name">Durangensis</span><span className="s-sci-name">Agave durangensis</span></td>
                   <td>18–30 años</td>
                   <td>Durango, Chihuahua</td>
-                  <td><span className="s-risk moderado">Moderado</span></td>
+                  <td><span className="s-risk moderado">{t("Moderado", "Moderate")}</span></td>
                 </tr>
               </tbody>
             </table>
@@ -405,13 +409,13 @@ export default function SilvestrePage() {
 
         {/* Manifesto */}
         <section className="s-section">
-          <p className="s-section-eyebrow">Manifiesto Editorial</p>
-          <h2 className="s-section-title">Por qué <em>Importa</em> el Silvestre</h2>
+          <p className="s-section-eyebrow">{t("Manifiesto Editorial", "Editorial Manifesto")}</p>
+          <h2 className="s-section-title">{t("Por qué ", "Why ")}<em>{t("Importa", "Wild Agave Matters")}</em> el Silvestre</h2>
 
           <div className="s-manifesto">
             <div className="s-manifesto-card">
               <div className="s-manifesto-num">01</div>
-              <h3 className="s-manifesto-title">El problema del monocultivo</h3>
+              <h3 className="s-manifesto-title">{t("El problema del monocultivo", "The monoculture problem")}</h3>
               <p className="s-manifesto-p">El Espadín representa más del 80% de la producción mezcalera. Su expansión en monocultivo desplaza a especies silvestres de maduración larga y homogeniza genéticamente el paisaje agavero a través de polinización cruzada.</p>
             </div>
             <div className="s-manifesto-card">
@@ -463,7 +467,7 @@ export default function SilvestrePage() {
         {/* Footer */}
         <footer className="s-footer">
           <div className="s-footer-links">
-            <a href="/guardianes" className="s-footer-link primary">Los Guardianes del Maguey Silvestre →</a>
+            <a href="/guardianes" className="s-footer-link primary">Los Guardianes del {t("Maguey Silvestre", "Wild Maguey")} →</a>
             <a href="/palenques-poblanos" className="s-footer-link secondary">Índice de Palenques Poblanos</a>
           </div>
           <p className="s-editorial">El Índice Silvestre es un proyecto editorial en desarrollo. Contenido de campo: Tehuacán, Puebla · Noviembre 2026 · 3demayo.com</p>
@@ -472,3 +476,4 @@ export default function SilvestrePage() {
     </>
   )
 }
+

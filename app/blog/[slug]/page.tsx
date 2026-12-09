@@ -7,7 +7,6 @@ export default async function ArticlePage({params}:{params:{slug:string}}){
     article=rows[0]||null
   }catch(e){console.error(e)}
   if(!article) return(<main style={{padding:"4rem",textAlign:"center"}}><h1>Articulo no encontrado</h1><Link href="/blog" style={{color:"#b45309"}}>volver al blog</Link></main>)
-  const paragraphs:string[]=(article.body_es||"Sin contenido").split("\n\n").filter(Boolean)
   return(
     <main style={{maxWidth:800,margin:"0 auto",padding:"2rem 1rem"}}>
       <Link href="/blog" style={{color:"#b45309",textDecoration:"none",fontSize:"0.9rem",fontWeight:500}}>Regresar al blog</Link>
@@ -19,9 +18,10 @@ export default async function ArticlePage({params}:{params:{slug:string}}){
           <span>{article.author}</span>
         </div>
         <hr style={{borderColor:"#e2d5c0",marginBottom:"2rem",border:"none",borderTop:"1px solid #e2d5c0"}}/>
-        <div style={{fontSize:"1.05rem",lineHeight:1.85,color:"#333"}}>
-          {paragraphs.map((p:string,i:number)=>(<p key={i} style={{marginBottom:"1.25rem"}}>{p}</p>))}
-        </div>
+        <div
+          style={{fontSize:"1.05rem",lineHeight:1.85,color:"#888"}}
+          dangerouslySetInnerHTML={{__html: article.body_es || "<p>Sin contenido</p>"}}
+        />
       </article>
     </main>
   )

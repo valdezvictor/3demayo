@@ -84,6 +84,9 @@ export default function PalenquesPage() {
 
   useEffect(() => { fetchData() }, [fetchData])
 
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => { setMounted(true) }, [])
+  if (!mounted) return null
   return (
     <>
       <style>{`
@@ -219,7 +222,7 @@ export default function PalenquesPage() {
       `}</style>
 
       <div className="page-wrap">
-        <div className="page-header">
+        <div className="page-header" style={{ paddingTop: "3.5rem" }}>
           <h1>Palenques &amp; Fábricas</h1>
           <p>Destilerías certificadas bajo NOM-070 en las regiones mezcaleras de México</p>
         </div>

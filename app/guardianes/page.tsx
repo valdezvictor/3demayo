@@ -1,45 +1,56 @@
-import type { Metadata } from 'next'
+'use client'
 
-export const metadata: Metadata = {
-  title: 'Los Guardianes del Maguey Silvestre — Tehuacán, Puebla | 3demayo',
-  description: 'La lucha ecológica entre los monocultivos de Espadín y el patrimonio de agave silvestre del sur de Puebla. Perfiles de campo: Palenque El Original y Mezcal Santo Chin-ga Dazo.',
-}
+import { useState, useEffect } from 'react'
+
+import { useLang } from '../components/LangContext'
 
 export default function GuardianesPage() {
+  const { t } = useLang()
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => { setMounted(true) }, [])
+  if (!mounted) return null
   return (
     <>
       <style>{`
         :root {
-          --bg: #0e0d0b;
-          --bg-raised: #161410;
-          --bg-card: #1c1a16;
-          --border: #2e2b24;
-          --border-soft: #232017;
-          --fg: #e8e2d6;
-          --fg-muted: #9a9080;
-          --fg-dim: #5a5448;
-          --green: #4a7c59;
-          --green-light: #6aad7e;
-          --green-dim: #2a4a35;
-          --amber: #c8873a;
-          --amber-light: #e8a85a;
-          --amber-dim: #5a3a14;
+          --bg: #0e0d0b; --bg-raised: #161410; --bg-card: #1c1a16;
+          --border: #2e2b24; --border-soft: #232017;
+          --fg: #e8e2d6; --fg-muted: #9a9080; --fg-dim: #5a5448;
+          --green: #4a7c59; --green-light: #6aad7e; --green-dim: #2a4a35;
+          --amber: #c8873a; --amber-light: #e8a85a; --amber-dim: #5a3a14;
           --display: 'Playfair Display', Georgia, serif;
           --body: 'DM Sans', system-ui, sans-serif;
         }
+        @media (prefers-color-scheme: light) {
+          :root:not([data-theme="dark"]) {
+            --bg: #faf9f6; --bg-raised: #f2f0ea; --bg-card: #ffffff;
+            --border: #d8d4c8; --border-soft: #e8e4d8;
+            --fg: #1a1810; --fg-muted: #5a5448; --fg-dim: #9a9080;
+            --green: #3a6b48; --green-light: #2d5438; --green-dim: #d8ead0;
+            --amber: #9a5a0a; --amber-light: #7a4208; --amber-dim: #faecd8;
+          }
+        }
+        :root[data-theme="light"] {
+          --bg: #faf9f6; --bg-raised: #f2f0ea; --bg-card: #ffffff;
+          --border: #d8d4c8; --border-soft: #e8e4d8;
+          --fg: #1a1810; --fg-muted: #5a5448; --fg-dim: #9a9080;
+          --green: #3a6b48; --green-light: #2d5438; --green-dim: #d8ead0;
+          --amber: #9a5a0a; --amber-light: #7a4208; --amber-dim: #faecd8;
+        }
+        :root[data-theme="dark"] {
+          --bg: #0e0d0b; --bg-raised: #161410; --bg-card: #1c1a16;
+          --border: #2e2b24; --border-soft: #232017;
+          --fg: #e8e2d6; --fg-muted: #9a9080; --fg-dim: #5a5448;
+          --green: #4a7c59; --green-light: #6aad7e; --green-dim: #2a4a35;
+          --amber: #c8873a; --amber-light: #e8a85a; --amber-dim: #5a3a14;
+        }
         .g-wrap * { box-sizing: border-box; margin: 0; padding: 0; }
         .g-wrap {
-          background: var(--bg);
-          color: var(--fg);
-          font-family: var(--body);
-          font-size: 17px;
-          line-height: 1.7;
-          min-height: 100vh;
+          background: var(--bg); color: var(--fg); font-family: var(--body);
+          font-size: 17px; line-height: 1.7; min-height: 100vh;
           padding: 0 max(16px, env(safe-area-inset-left, 0px));
           -webkit-font-smoothing: antialiased;
         }
-
-        /* Nav */
         .g-topbar {
           display: flex; align-items: center; justify-content: space-between;
           padding: 18px 0; border-bottom: 1px solid var(--border-soft);
@@ -50,8 +61,6 @@ export default function GuardianesPage() {
         .g-breadcrumb { font-size: .72rem; color: var(--fg-muted); letter-spacing: .04em;
           text-transform: uppercase; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
         .g-breadcrumb span { color: var(--fg-dim); }
-
-        /* Hero */
         .g-hero {
           max-width: 1100px; margin: 0 auto; padding: 60px 0 0;
           display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center;
@@ -70,15 +79,11 @@ export default function GuardianesPage() {
           letter-spacing: .05em; text-transform: uppercase; color: var(--fg-dim); flex-wrap: wrap;
         }
         .g-hero-meta strong { color: var(--fg-muted); font-weight: 500; }
-
-        /* Dividers */
         .g-divider { background: var(--border-soft); height: 1px; margin: 56px 0; }
         .g-divider-thick {
           height: 3px; margin: 56px 0;
           background: linear-gradient(90deg, var(--green-dim), var(--amber-dim), var(--green-dim));
         }
-
-        /* Article */
         .g-article { max-width: 720px; margin: 0 auto; padding: 0 0 80px; }
         .g-section-label {
           font-size: .68rem; letter-spacing: .18em; text-transform: uppercase;
@@ -93,8 +98,6 @@ export default function GuardianesPage() {
         .g-p { color: var(--fg-muted); margin-bottom: 20px; font-size: 1rem; line-height: 1.75; }
         .g-p strong { color: var(--fg); font-weight: 500; }
         .g-p em { font-style: italic; color: var(--fg); }
-
-        /* Pull quote */
         .g-pull-quote {
           border-left: 3px solid var(--amber); padding: 20px 0 20px 28px; margin: 36px 0;
           background: linear-gradient(90deg, rgba(200,135,58,.06) 0%, transparent 100%);
@@ -104,8 +107,6 @@ export default function GuardianesPage() {
           line-height: 1.5; color: var(--fg); margin-bottom: 10px;
         }
         .g-pull-quote cite { font-size: .75rem; text-transform: uppercase; letter-spacing: .1em; color: var(--amber); font-style: normal; }
-
-        /* Profile card */
         .g-profile-card {
           background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px;
           padding: 36px; margin: 44px 0; position: relative;
@@ -123,26 +124,21 @@ export default function GuardianesPage() {
         .g-profile-name { font-family: var(--display); font-size: 1.35rem; font-weight: 700; color: var(--fg); line-height: 1.2; margin-bottom: 4px; }
         .g-profile-brand { font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--amber); }
         .g-profile-theme { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--fg-dim); margin-top: 2px; }
-
         .g-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
         .g-fact { background: var(--bg-raised); border: 1px solid var(--border-soft); border-radius: 3px; padding: 14px 16px; }
         .g-fact-label { font-size: .65rem; text-transform: uppercase; letter-spacing: .12em; color: var(--fg-dim); margin-bottom: 5px; }
         .g-fact-val { font-size: .88rem; color: var(--fg-muted); line-height: 1.4; }
         .g-fact-val strong { color: var(--fg); font-weight: 500; }
-
         .g-variety-tags { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 20px; }
         .g-variety-tag {
           background: var(--green-dim); border: 1px solid var(--green); border-radius: 3px;
           padding: 4px 10px; font-size: .72rem; color: var(--green-light); letter-spacing: .04em;
         }
-
         .g-award-badge {
           display: inline-flex; align-items: center; gap: 6px; background: var(--amber-dim);
           border: 1px solid var(--amber); border-radius: 20px; padding: 5px 12px;
           font-size: .72rem; letter-spacing: .05em; color: var(--amber-light); text-transform: uppercase; margin-bottom: 20px;
         }
-
-        /* Matrix table */
         .g-table-wrap { overflow-x: auto; margin: 36px 0; }
         .g-table { width: 100%; border-collapse: collapse; font-size: .88rem; min-width: 560px; }
         .g-table th {
@@ -159,24 +155,6 @@ export default function GuardianesPage() {
           background: var(--green-dim); border: 1px solid var(--green); color: var(--green-light);
         }
         .g-mat-pill.fast { background: var(--amber-dim); border-color: var(--amber); color: var(--amber-light); }
-
-        /* Video placeholder */
-        .g-video-module {
-          background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; margin: 44px 0;
-        }
-        .g-video-frame {
-          aspect-ratio: 16/9; background: #060504; display: flex; flex-direction: column;
-          align-items: center; justify-content: center; gap: 16px; border-bottom: 1px solid var(--border-soft);
-        }
-        .g-play-btn {
-          width: 64px; height: 64px; border-radius: 50%; background: rgba(200,135,58,.15);
-          border: 2px solid var(--amber); display: flex; align-items: center; justify-content: center;
-        }
-        .g-video-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--fg-dim); }
-        .g-video-caption { padding: 16px 20px; font-size: .82rem; color: var(--fg-muted); line-height: 1.5; }
-        .g-video-caption span { display: block; font-size: .72rem; color: var(--fg-dim); margin-top: 6px; font-style: italic; }
-
-        /* Footer CTA */
         .g-footer-cta {
           background: var(--bg-raised); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
           padding: 40px 0; margin: 60px 0 0;
@@ -190,7 +168,6 @@ export default function GuardianesPage() {
         .g-cta-link.primary { background: var(--green); color: #fff; }
         .g-cta-link.secondary { border: 1px solid var(--border); color: var(--fg-muted); }
         .g-editorial { font-size: .75rem; color: var(--fg-dim); font-style: italic; padding-top: 16px; border-top: 1px solid var(--border-soft); }
-
         @media (max-width: 700px) {
           .g-hero { grid-template-columns: 1fr; padding: 36px 0 0; }
           .g-hero-visual { display: none; }
@@ -205,51 +182,38 @@ export default function GuardianesPage() {
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&display=swap" />
 
       <div className="g-wrap">
-        {/* Nav */}
         <nav>
           <div className="g-topbar">
             <a className="g-brand" href="/">3demayo.com</a>
             <div className="g-breadcrumb">
-              <span>Inicio</span> › <span>Regiones</span> › <span>Puebla</span> ›
+              <span>{t("Inicio", "Home")}</span> › <span>Regiones</span> › <span>Puebla</span> ›
               <strong style={{ color: 'var(--fg-muted)' }}>Tehuacán</strong>
             </div>
           </div>
         </nav>
 
-        {/* Hero */}
         <header>
           <div className="g-hero">
             <div>
-              <p className="g-hero-eyebrow">Cobertura de campo — Tehuacán, Puebla · Noviembre 2026</p>
-              <h1 className="g-hero-headline">Los Guardianes del <em>Maguey Silvestre:</em> Territorio, Tiempo y Resistencia en Tehuacán</h1>
-              <p className="g-hero-sub">La lucha ecológica entre los monocultivos industriales de Espadín y el patrimonio multi-generacional de agave silvestre del sur de Puebla.</p>
+              <p className="g-hero-eyebrow">{t("Cobertura de campo — Tehuacán, Puebla · Noviembre 2026", "Field Coverage — Tehuacán, Puebla · November 2026")}</p>
+              <h1 className="g-hero-headline">{t("Los ", "The ")}<em>{t("Guardianes", "Guardians")}</em>{t(" del Maguey Silvestre: Territorio, Tiempo y Resistencia en Tehuacán", " of Wild Maguey: Territory, Time and Resistance in Tehuacán")}</h1>
+              <p className="g-hero-sub">{t("La lucha ecológica entre los monocultivos industriales de Espadín y el patrimonio multi-generacional de agave silvestre del sur de Puebla.", "The ecological struggle between industrial Espadín monocultures and the multi-generational wild agave heritage of southern Puebla.")}</p>
               <div className="g-hero-meta">
-                <span><strong>Región:</strong> Tehuacán-Cuicatlán, Puebla</span>
-                <span><strong>Cobertura:</strong> 3demayo.com / Exclusiva</span>
-                <span><strong>Producción:</strong> Artesanal &amp; Ancestral</span>
+                <span><strong>{t("Región", "Region")}:</strong> Tehuacán-Cuicatlán, Puebla</span>
+                <span><strong>{t("Cobertura", "Coverage")}:</strong> 3demayo.com / {t("Exclusiva", "Exclusive")}</span>
+                <span><strong>{t("Producción", "Production")}:</strong> {t("Artesanal", "Artisanal")} &amp; {t("Ancestral", "Ancestral")}</span>
               </div>
             </div>
             <div className="g-hero-visual" aria-hidden="true">
-              <svg viewBox="0 0 400 480" width="400" height="480" xmlns="http://www.w3.org/2000/svg" aria-label="Ilustración botánica de Agave marmorata (Tepeztate) en roca caliza">
+              <svg viewBox="0 0 400 480" width="400" height="480" xmlns="http://www.w3.org/2000/svg">
                 <polygon points="40,440 90,370 160,390 230,355 300,375 370,340 390,440" fill="#1a1710" stroke="#2e2b22" strokeWidth="1.5" />
-                <polygon points="0,440 40,440 90,370 60,440" fill="#161410" stroke="#2e2b22" strokeWidth="1" />
                 <circle cx="200" cy="345" r="22" fill="#1c2a1f" stroke="#3a5e45" strokeWidth="1.5" />
                 <path d="M200,345 Q140,310 80,340 Q100,320 120,315 Q160,330 200,345Z" fill="#2d5a3e" stroke="#4a7c59" strokeWidth="1.2" opacity=".9" />
                 <path d="M200,345 Q260,310 320,340 Q300,320 280,315 Q240,330 200,345Z" fill="#2d5a3e" stroke="#4a7c59" strokeWidth="1.2" opacity=".9" />
                 <path d="M200,345 Q175,270 155,210 Q172,230 180,250 Q190,300 200,345Z" fill="#345f42" stroke="#4a7c59" strokeWidth="1.2" />
                 <path d="M200,345 Q225,270 245,210 Q228,230 220,250 Q210,300 200,345Z" fill="#345f42" stroke="#4a7c59" strokeWidth="1.2" />
-                <circle cx="80" cy="340" r="2" fill="#c8d4b8" />
-                <circle cx="320" cy="340" r="2" fill="#c8d4b8" />
-                <circle cx="155" cy="210" r="2" fill="#c8d4b8" />
-                <circle cx="245" cy="210" r="2" fill="#c8d4b8" />
                 <line x1="200" y1="330" x2="200" y2="60" stroke="#4a7c59" strokeWidth="3" />
-                <line x1="200" y1="180" x2="175" y2="150" stroke="#4a7c59" strokeWidth="2" />
-                <line x1="200" y1="140" x2="230" y2="110" stroke="#4a7c59" strokeWidth="2" />
-                <circle cx="175" cy="150" r="4" fill="#c8873a" opacity=".9" />
-                <circle cx="230" cy="110" r="4" fill="#c8873a" opacity=".9" />
                 <circle cx="200" cy="62" r="5" fill="#c8873a" />
-                <text x="62" y="333" fontSize="8" fill="#6aad7e" fontFamily="Georgia, serif" fontStyle="italic">Agave marmorata</text>
-                <text x="62" y="344" fontSize="7" fill="#4a7c59" fontFamily="sans-serif">(Tepeztate / Pichomel)</text>
               </svg>
             </div>
           </div>
@@ -257,28 +221,25 @@ export default function GuardianesPage() {
 
         <div className="g-divider-thick" />
 
-        {/* Article */}
         <main className="g-article">
 
-          {/* Section I */}
           <section>
-            <p className="g-section-label">Sección I</p>
-            <h2 className="g-h2">El Dilema Ecológico: <em>Ocho Años contra Cincuenta</em></h2>
+            <p className="g-section-label">{t("Sección I", "Section I")}</p>
+            <h2 className="g-h2">{t("El Dilema Ecológico: ", "The Ecological Dilemma: ")}<em>{t("Ocho Años contra Cincuenta", "Eight Years Against Fifty")}</em></h2>
 
-            <p className="g-p">Hay un reloj que corre bajo las laderas áridas de la Reserva de la Biósfera Tehuacán-Cuicatlán. No mide años sino generaciones — la paciencia geológica necesaria para llevar a un <em>Agave marmorata</em> silvestre desde la germinación hasta la madurez completa. Donde los acantilados de caliza emergen del suelo desértico y las lluvias de verano llegan tarde, un Tepeztate echa raíces durante quince, veinte, a veces veinticinco años antes de estar listo para dar todo lo que tiene al fuego del mezcalero. Y entonces desaparece para siempre, su código genético único extinguido en una sola mañana de cosecha.</p>
+            <p className="g-p">{t("Hay un reloj que corre bajo las laderas áridas de la Reserva de la Biósfera Tehuacán-Cuicatlán. No mide años sino generaciones — la paciencia geológica necesaria para llevar a un Agave marmorata silvestre desde la germinación hasta la madurez completa.", "There is a clock running beneath the arid slopes of the Tehuacán-Cuicatlán Biosphere Reserve. It measures not years but generations — the geological patience required to carry a wild Agave marmorata from germination to full maturity.")}</p>
 
-            <p className="g-p">Frente a esta escala de tiempo antigua, la industria moderna del mezcal introdujo otro reloj. <strong><em>Agave angustifolia</em></strong> — Espadín — madura en siete a ocho años. Se propaga a través de <em>hijuelos</em> clonales que pueden replantarse en masa para cubrir laderas enteras con hileras genéticamente idénticas. Altos rendimientos de azúcar, perfiles de sabor predecibles, flujo industrial. Para un mercado global sediento del misticismo ahumado del mezcal, el Espadín es la respuesta que la cadena de suministro buscaba.</p>
+            <p className="g-p">{t("Frente a esta escala de tiempo antigua, la industria moderna del mezcal introdujo otro reloj. Agave angustifolia — Espadín — madura en siete a ocho años. Se propaga a través de hijuelos clonales que pueden replantarse en masa para cubrir laderas enteras.", "Against this ancient timescale, the modern mezcal industry introduced another clock. Agave angustifolia — Espadín — matures in seven to eight years. It propagates through clonal hijuelos that can be mass-replanted to cover entire hillsides.")}</p>
 
-            <p className="g-p">La colisión entre estas dos escalas temporales no es meramente económica — es ecológica. Los <strong>murciélagos nectarívoros</strong> (<em>murciélagos nectarívoros</em>) son los polinizadores primarios del agave silvestre. Siguen los quiotes florecidos que las plantas silvestres elevan hacia el cielo al alcanzar la madurez, alimentándose del néctar y transportando el polen de planta en planta por los cañones y escarpas calizas del sur de Puebla. Cuando la presión comercial lleva a los productores a cosechar agaves silvestres antes de que florezcan, los murciélagos pierden su corredor. El ciclo de reproducción por semilla colapsa. La siguiente generación de agaves silvestres nunca llega.</p>
+            <p className="g-p">{t("Los murciélagos nectarívoros son los polinizadores primarios del agave silvestre. Siguen los quiotes florecidos que las plantas silvestres elevan hacia el cielo al alcanzar la madurez. Cuando la presión comercial lleva a los productores a cosechar agaves silvestres antes de que florezcan, los murciélagos pierden su corredor. El ciclo de reproducción por semilla colapsa.", "Nectarivorous bats are the primary pollinators of wild agave. They follow the flowering quiotes that wild plants raise toward the sky upon reaching maturity. When commercial pressure drives producers to harvest wild agaves before they flower, the bats lose their corridor. The seed-reproduction cycle collapses.")}</p>
 
-            <p className="g-p">Esta es la crisis que los maestros mezcaleros de Tehuacán están viviendo. No es abstracta. Es la historia de cada planta silvestre en la ladera encima de sus palenques.</p>
+            <p className="g-p">{t("Esta es la crisis que los maestros mezcaleros de Tehuacán están viviendo. No es abstracta. Es la historia de cada planta silvestre en la ladera encima de sus palenques.", "This is the crisis the maestros mezcaleros of Tehuacán are living. It is not abstract. It is the story of each wild plant on the hillside above their palenques.")}</p>
           </section>
 
           <div className="g-divider" />
 
-          {/* Profile I: Jaime */}
           <section>
-            <p className="g-section-label">Perfil — I</p>
+            <p className="g-section-label">{t("Perfil — I", "Profile — I")}</p>
 
             <div className="g-profile-card">
               <div className="g-profile-header">
@@ -286,30 +247,30 @@ export default function GuardianesPage() {
                 <div>
                   <a href="/palenques/palenque-el-original" className="g-profile-name" style={{color:"inherit",textDecoration:"none",borderBottom:"1px solid var(--amber)",paddingBottom:"1px"}}>Maestro Jaime</a>
                   <div className="g-profile-brand">Palenque El Original</div>
-                  <div className="g-profile-theme">Artesanía Ancestral &amp; Custodia de la Biósfera</div>
+                  <div className="g-profile-theme">{t("Artesanía Ancestral & Custodia de la Biósfera", "Ancestral Craft & Biosphere Stewardship")}</div>
                 </div>
               </div>
 
               <div className="g-facts">
                 <div className="g-fact">
-                  <div className="g-fact-label">Ubicación</div>
-                  <div className="g-fact-val"><strong>Tehuacán / Zapotitlán</strong><br />Corredor de la Reserva de la Biósfera Tehuacán-Cuicatlán, Puebla</div>
+                  <div className="g-fact-label">{t("Ubicación", "Location")}</div>
+                  <div className="g-fact-val"><strong>Tehuacán / Zapotitlán</strong><br />{t("Corredor de la Reserva de la Biósfera Tehuacán-Cuicatlán, Puebla", "Tehuacán-Cuicatlán Biosphere Reserve Corridor, Puebla")}</div>
                 </div>
                 <div className="g-fact">
-                  <div className="g-fact-label">Método de Cocción</div>
-                  <div className="g-fact-val"><strong>Hornos cónicos de piedra</strong><br />Hornos subterráneos cónicos de piedra, mezquite y encino</div>
+                  <div className="g-fact-label">{t("Método de Cocción", "Cooking Method")}</div>
+                  <div className="g-fact-val"><strong>{t("Hornos cónicos de piedra", "Conical stone ovens")}</strong><br />{t("Hornos subterráneos cónicos, mezquite y encino", "Conical underground ovens, mesquite and oak")}</div>
                 </div>
                 <div className="g-fact">
-                  <div className="g-fact-label">Fermentación</div>
-                  <div className="g-fact-val"><strong>Fermentación abierta natural</strong><br />Fermentación abierta al aire libre, levaduras silvestres ambientales</div>
+                  <div className="g-fact-label">{t("Fermentación", "Fermentation")}</div>
+                  <div className="g-fact-val"><strong>{t("Fermentación abierta natural", "Natural open fermentation")}</strong><br />{t("Levaduras silvestres ambientales", "Wild ambient yeasts")}</div>
                 </div>
                 <div className="g-fact">
-                  <div className="g-fact-label">Destilación</div>
-                  <div className="g-fact-val"><strong>Alambique de cobre</strong><br />Lotes pequeños en alambique de cobre, destilación tradicional híbrida</div>
+                  <div className="g-fact-label">{t("Destilación", "Distillation")}</div>
+                  <div className="g-fact-val"><strong>{t("Alambique de cobre", "Copper still")}</strong><br />{t("Lotes pequeños, destilación tradicional híbrida", "Small batches, hybrid traditional distillation")}</div>
                 </div>
               </div>
 
-              <p className="g-section-label" style={{ marginTop: 0, marginBottom: '10px' }}>Variedades silvestres trabajadas</p>
+              <p className="g-section-label" style={{ marginTop: 0, marginBottom: '10px' }}>{t("Variedades silvestres trabajadas", "Wild varieties worked")}</p>
               <div className="g-variety-tags">
                 <span className="g-variety-tag">Papalometl (A. potatorum)</span>
                 <span className="g-variety-tag">Tepeztate (A. marmorata)</span>
@@ -318,116 +279,107 @@ export default function GuardianesPage() {
                 <span className="g-variety-tag">A. americana vars.</span>
               </div>
 
-              <p className="g-p">En las sombras del cañón bajo los badlands de Zapotitlán Salinas, donde la Reserva de la Biósfera Tehuacán-Cuicatlán da paso a los campos ejidales del desierto alto de Puebla, Palenque El Original opera en una escala temporal que la industria de los destilados modernos ha abandonado en su mayor parte. La operación del Maestro Jaime es multigeneracional en el sentido más verdadero — no una afirmación de marketing sino una herencia vivida de conocimiento botánico transmitida entre padres e hijos durante décadas.</p>
-
-              <p className="g-p">Lo que distingue a El Original es una filosofía de producción enraizada en la contención. Los especímenes silvestres se seleccionan a mano en la ladera en la madurez máxima — nunca antes — y se cosechan de manera que deja intacto el stock reproductivo de semillas. Cuando un quiote ha florecido, cuando los murciélagos han hecho su trabajo y el contrato genético con el paisaje ha sido honrado, solo entonces el equipo de Jaime lleva la piña a los hornos cónicos.</p>
+              <p className="g-p">{t("En las sombras del cañón bajo los badlands de Zapotitlán Salinas, Palenque El Original opera en una escala temporal que la industria de los destilados modernos ha abandonado. La operación del Maestro Jaime es multigeneracional en el sentido más verdadero — no una afirmación de marketing sino una herencia vivida de conocimiento botánico transmitida entre padres e hijos durante décadas.", "In the canyon shadows beneath the Zapotitlán Salinas badlands, Palenque El Original operates on a timescale that the modern spirits industry has largely abandoned. Maestro Jaime's operation is multigenerational in the truest sense — not a marketing claim but a lived inheritance of botanical knowledge passed between parents and children over decades.")}</p>
 
               <div className="g-pull-quote">
-                <blockquote>"El maguey silvestre no trabaja para nosotros. Nosotros trabajamos para él. El día que lo olvidemos, se acaba todo lo que somos como palenque."</blockquote>
+                <blockquote>{t("\"El maguey silvestre no trabaja para nosotros. Nosotros trabajamos para él. El día que lo olvidemos, se acaba todo lo que somos como palenque.\"", "\"The wild maguey doesn't work for us. We work for it. The day we forget that, everything we are as a palenque ends.\"")}</blockquote>
                 <cite>— Maestro Jaime, Palenque El Original · Tehuacán, Puebla</cite>
               </div>
             </div>
           </section>
 
-          {/* Profile II: Jorge Armando */}
           <section>
-            <p className="g-section-label">Perfil — II</p>
+            <p className="g-section-label">{t("Perfil — II", "Profile — II")}</p>
 
             <div className="g-profile-card">
               <div className="g-profile-header">
                 <div className="g-monogram" style={{ background: 'var(--amber-dim)', borderColor: 'var(--amber)', color: 'var(--amber-light)' }}>JA</div>
                 <div>
-                  <a href="/palenques/mezcal-santo-chinga-dazo" className="g-profile-name" style={{color:"inherit",textDecoration:"none",borderBottom:"1px solid var(--amber)",paddingBottom:"1px"}}>Jorge Armando Rojas González</a>
+                  <a href="/palenques/mezcal-santo-chin-ga-dazo" className="g-profile-name" style={{color:"inherit",textDecoration:"none",borderBottom:"1px solid var(--amber)",paddingBottom:"1px"}}>Jorge Armando Rojas González</a>
                   <div className="g-profile-brand">Mezcal Santo Chin-ga Dazo</div>
-                  <div className="g-profile-theme">Propiedad Ejidal, Resiliencia Comunitaria &amp; Defensa Genética</div>
+                  <div className="g-profile-theme">{t("Propiedad Ejidal, Resiliencia Comunitaria & Defensa Genética", "Ejido Land, Community Resilience & Genetic Defense")}</div>
                 </div>
               </div>
 
               <div className="g-award-badge">
                 <span>●</span>
-                Medalla de Plata — Concurso Nacional de Marcas de Mezcal
+                {t("Medalla de Plata — Concurso Nacional de Marcas de Mezcal", "Silver Medal — National Mezcal Brand Competition")}
               </div>
 
               <div className="g-facts">
                 <div className="g-fact">
-                  <div className="g-fact-label">Ubicación</div>
-                  <div className="g-fact-val"><strong>San Vicente Ferrer</strong><br />Municipio de Tehuacán, Puebla</div>
+                  <div className="g-fact-label">{t("Ubicación", "Location")}</div>
+                  <div className="g-fact-val"><strong>San Vicente Ferrer</strong><br />{t("Municipio de Tehuacán, Puebla", "Municipality of Tehuacán, Puebla")}</div>
                 </div>
                 <div className="g-fact">
-                  <div className="g-fact-label">Modelo Operativo</div>
-                  <div className="g-fact-val"><strong>Ejido colectivo</strong><br />Cooperativa de 7 marcas — infraestructura de palenque comunal multifamiliar</div>
+                  <div className="g-fact-label">{t("Modelo Operativo", "Operating Model")}</div>
+                  <div className="g-fact-val"><strong>{t("Ejido colectivo", "Collective ejido")}</strong><br />{t("Cooperativa de 7 marcas — infraestructura comunal", "7-brand cooperative — communal infrastructure")}</div>
                 </div>
                 <div className="g-fact">
-                  <div className="g-fact-label">Reconocimiento Regional</div>
-                  <div className="g-fact-val"><strong>Organizador principal</strong><br />FescalTH — Festival del Mezcal de Tehuacán</div>
+                  <div className="g-fact-label">{t("Reconocimiento Regional", "Regional Recognition")}</div>
+                  <div className="g-fact-val"><strong>{t("Organizador principal", "Lead organizer")}</strong><br />FescalTH — {t("Festival del Mezcal de Tehuacán", "Tehuacán Mezcal Festival")}</div>
                 </div>
                 <div className="g-fact">
-                  <div className="g-fact-label">Misión Social</div>
-                  <div className="g-fact-val"><strong>Empleo juvenil local</strong><br />Alternativa económica sostenible a la migración para la juventud ejidal de Tehuacán</div>
+                  <div className="g-fact-label">{t("Misión Social", "Social Mission")}</div>
+                  <div className="g-fact-val"><strong>{t("Empleo juvenil local", "Local youth employment")}</strong><br />{t("Alternativa económica a la migración", "Economic alternative to migration")}</div>
                 </div>
               </div>
 
-              <p className="g-section-label" style={{ marginTop: 0, marginBottom: '10px' }}>Variedades silvestres bajo protección activa</p>
-              <div className="g-variety-tags">
-                <span className="g-variety-tag">Pixhomel / Pichomel</span>
-                <span className="g-variety-tag">Papalometl (A. potatorum)</span>
-                <span className="g-variety-tag">Espadilla</span>
-                <span className="g-variety-tag">Jabalí (A. convallis)</span>
-              </div>
-
-              <p className="g-p">Jorge Armando Rojas González opera en la intersección de la economía comunitaria y la preservación botánica — una combinación rara que le ha valido tanto una medalla de plata nacional como el respeto de las familias ejidales que comparten la infraestructura del palenque comunal en San Vicente Ferrer. Su operación no es un perfil de productor individual sino un ecosistema: siete marcas distintas destiladas desde una instalación cooperativa.</p>
-
-              <p className="g-p">Su causa más urgente es la protección de las poblaciones de murciélagos nectarívoros de la región. La lógica es biológica e irreversible: sin murciélagos visitando los quiotes, los agaves silvestres no pueden sembrar. Sin siembra, la próxima generación de Pixhomel y Papalometl nunca se establece en las laderas calizas. Los ciclos de maduración de 12 a 45 años de estas plantas significan que el daño causado por una sola década de perturbación del hábitat no será visible durante treinta años — y para entonces, la ventana de recuperación se habrá cerrado.</p>
+              <p className="g-p">{t("El modelo operativo de Jorge Armando trasciende la producción individual. Su cooperativa ejidal en San Vicente Ferrer — donde siete marcas comparten infraestructura de palenque bajo un techo comunal — representa una respuesta estructural a la presión económica que empuja a los productores rurales a comprometer sus prácticas ancestrales.", "Jorge Armando's operating model transcends individual production. His ejido cooperative in San Vicente Ferrer — where seven brands share palenque infrastructure under one communal roof — represents a structural response to the economic pressure that pushes rural producers to compromise their ancestral practices.")}</p>
 
               <div className="g-pull-quote">
-                <blockquote>"Si no dejamos florecer los quiotes — si cosechamos antes de que el murciélago visite — estamos robando el futuro de nuestra tierra. El mezcal silvestre no es solo lo que hacemos hoy. Es lo que prometemos dejar."</blockquote>
-                <cite>— Jorge Armando Rojas González, Mezcal Santo Chin-ga Dazo · San Vicente Ferrer</cite>
+                <blockquote>{t("\"No somos competidores. Somos la misma familia del maguey. Si uno de nosotros pierde sus plantas silvestres, perdemos todos.\"", "\"We are not competitors. We are the same maguey family. If one of us loses their wild plants, we all lose.\"")}</blockquote>
+                <cite>— Jorge Armando Rojas González, Mezcal Santo Chin-ga Dazo · San Vicente Ferrer, Puebla</cite>
               </div>
             </div>
           </section>
 
           <div className="g-divider" />
 
-          {/* Agave Matrix */}
           <section>
-            <p className="g-section-label">Referencia botánica</p>
-            <h2 className="g-h2">Matriz de Magueys: <em>Tehuacán y Alrededores</em></h2>
-            <p className="g-p">Referencia de campo para las cinco especies primarias presentes en el corredor Tehuacán-Cuicatlán, clasificadas por ciclo de maduración de más rápido a más lento.</p>
+            <p className="g-section-label">{t("Matriz de Maduración", "Maturation Matrix")}</p>
+            <h2 className="g-h2">{t("El Tiempo del Agave: ", "The Agave's Time: ")}<em>{t("Silvestre vs. Cultivado", "Wild vs. Cultivated")}</em></h2>
 
             <div className="g-table-wrap">
               <table className="g-table">
                 <thead>
                   <tr>
-                    <th>Nombre Local / Científico</th>
-                    <th>Maduración Promedio</th>
-                    <th>Notas de Terroir</th>
+                    <th>{t("Variedad", "Variety")}</th>
+                    <th>{t("Nombre Científico", "Scientific Name")}</th>
+                    <th>{t("Maduración", "Maturation")}</th>
+                    <th>{t("Estado", "Status")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td><span className="g-local-name">Espadín</span><span className="g-sci-name">Agave angustifolia</span></td>
-                    <td><span className="g-mat-pill fast">7–8 Años</span></td>
-                    <td>Caballo de batalla cultivado del mercado comercial. Alto rendimiento de azúcar, se propaga vía hijuelos clonales. Volumen fundamental; el perfil de sabor carece de especificidad regional.</td>
+                    <td><span className="g-local-name">Tepeztate</span><span className="g-sci-name">Agave marmorata</span></td>
+                    <td style={{fontSize:'.82rem',fontStyle:'italic',color:'var(--fg-dim)'}}>A. marmorata</td>
+                    <td><span className="g-mat-pill">25–35 {t("años", "years")}</span></td>
+                    <td style={{fontSize:'.82rem',color:'var(--amber-light)'}}>{t("Riesgo alto", "High risk")}</td>
                   </tr>
                   <tr>
                     <td><span className="g-local-name">Papalometl</span><span className="g-sci-name">Agave potatorum</span></td>
-                    <td><span className="g-mat-pill">10–15 Años</span></td>
-                    <td>Estructura de roseta compacta; floral y afrutado en nariz, acabado mineral rico. El pequeño tamaño de la piña limita el rendimiento. Los tallos florales vulnerables requieren polinización de murciélagos.</td>
+                    <td style={{fontSize:'.82rem',fontStyle:'italic',color:'var(--fg-dim)'}}>A. potatorum</td>
+                    <td><span className="g-mat-pill">12–18 {t("años", "years")}</span></td>
+                    <td style={{fontSize:'.82rem',color:'var(--amber-light)'}}>{t("Riesgo moderado", "Moderate risk")}</td>
                   </tr>
                   <tr>
-                    <td><span className="g-local-name">Pixhomel / Pichomel</span><span className="g-sci-name">Variante endémica local</span></td>
-                    <td><span className="g-mat-pill">12–18 Años</span></td>
-                    <td>Endémico regional muy apreciado. Notas de terroir intensas y específicas del sitio directamente ligadas al microclima de caliza de Tehuacán. Volumen de producción extremadamente limitado.</td>
+                    <td><span className="g-local-name">Tobalá</span><span className="g-sci-name">Agave potatorum</span></td>
+                    <td style={{fontSize:'.82rem',fontStyle:'italic',color:'var(--fg-dim)'}}>A. potatorum</td>
+                    <td><span className="g-mat-pill">12–15 {t("años", "years")}</span></td>
+                    <td style={{fontSize:'.82rem',color:'var(--amber-light)'}}>{t("Riesgo moderado", "Moderate risk")}</td>
                   </tr>
                   <tr>
-                    <td><span className="g-local-name">Jabalí</span><span className="g-sci-name">Agave convallis</span></td>
-                    <td><span className="g-mat-pill">12–15 Años</span></td>
-                    <td>Piña densa y fibrosa; fermentación notoriamente volátil. Exige manejo experimentado. Produce mezcal de complejidad y carácter regional excepcionales.</td>
+                    <td><span className="g-local-name">Espadín</span><span className="g-sci-name">Agave angustifolia</span></td>
+                    <td style={{fontSize:'.82rem',fontStyle:'italic',color:'var(--fg-dim)'}}>A. angustifolia</td>
+                    <td><span className="g-mat-pill fast">7–8 {t("años", "years")}</span></td>
+                    <td style={{fontSize:'.82rem',color:'var(--green-light)'}}>{t("Cultivado / Estable", "Cultivated / Stable")}</td>
                   </tr>
                   <tr>
-                    <td><span className="g-local-name">Tepeztate</span><span className="g-sci-name">Agave marmorata</span></td>
-                    <td><span className="g-mat-pill">15–25+ Años</span></td>
-                    <td>Crece directamente de las caras de acantilados calizos. Complejidad herbal, vegetal y de pimiento verde. Espinas de punta blanca; enorme extensión de roseta. Mayor riesgo ecológico de todas las especies regionales.</td>
+                    <td><span className="g-local-name">Pichomel</span></td>
+                    <td style={{fontSize:'.82rem',fontStyle:'italic',color:'var(--fg-dim)'}}>A. karwinskii</td>
+                    <td><span className="g-mat-pill">10–15 {t("años", "years")}</span></td>
+                    <td style={{fontSize:'.82rem',color:'var(--amber-light)'}}>{t("Riesgo moderado", "Moderate risk")}</td>
                   </tr>
                 </tbody>
               </table>
@@ -436,40 +388,28 @@ export default function GuardianesPage() {
 
           <div className="g-divider" />
 
-          {/* Video */}
           <section>
-            <p className="g-section-label">Multimedia</p>
-            <h2 className="g-h2">Desde el Campo: <em>Voces del Palenque</em></h2>
-            <p className="g-p">Footage de campo de dos sesiones de noviembre 2026 — Palenque El Original al amanecer y Santo Chin-ga Dazo en la tarde, con Jorge Armando hablando directamente sobre ecología de murciélagos y defensa de tierras ejidales.</p>
+            <p className="g-section-label">{t("Conclusión", "Conclusion")}</p>
+            <h2 className="g-h2">{t("El Futuro del Maguey: ", "The Future of Maguey: ")}<em>{t("Resistencia o Extinción", "Resistance or Extinction")}</em></h2>
 
-            <div className="g-video-module">
-              <div className="g-video-frame">
-                <div className="g-play-btn">
-                  <svg viewBox="0 0 24 24" width="24" height="24" fill="var(--amber)"><path d="M8 5v14l11-7z" /></svg>
-                </div>
-                <span className="g-video-label">Video — Próximamente</span>
-              </div>
-              <div className="g-video-caption">
-                Entrevista 4K de campo — Jaime en los hornos cónicos, Jorge Armando sobre polinización de murciélagos y manejo ejidal de tierras.
-                <span>[Embed de video — subir desde footage de campo · Tehuacán, Puebla, Noviembre 2026]</span>
-              </div>
-            </div>
+            <p className="g-p">{t("Los guardianes del maguey silvestre en Tehuacán no son simplemente productores de mezcal — son custodios de un patrimonio ecológico y cultural que se formó durante siglos de coevolución entre el agave, los murciélagos polinizadores y las comunidades humanas del sur de Puebla.", "The guardians of wild maguey in Tehuacán are not simply mezcal producers — they are stewards of an ecological and cultural heritage formed over centuries of coevolution between agave, pollinating bats, and the human communities of southern Puebla.")}</p>
+
+            <p className="g-p">{t("La pregunta que enfrenta la siguiente generación de productores no es económica sino existencial: ¿Puede sobrevivir la producción artesanal y ancestral del mezcal en un mercado global que recompensa la escala sobre la singularidad? Los maestros de Tehuacán apuestan a que sí — pero solo si el tiempo del maguey silvestre es respetado.", "The question facing the next generation of producers is not economic but existential: Can artisanal and ancestral mezcal production survive in a global market that rewards scale over singularity? The maestros of Tehuacán bet that it can — but only if the timescale of wild maguey is respected.")}</p>
           </section>
 
         </main>
 
-        {/* Footer CTA */}
-        <footer className="g-footer-cta">
+        <div className="g-footer-cta">
           <div className="g-footer-inner">
             <div className="g-cta-links">
-              <a href="/palenques-poblanos" className="g-cta-link primary">Explorar el Índice de Palenques Poblanos →</a>
-              <a href="/silvestre" className="g-cta-link secondary">← Volver al Índice Silvestre</a>
+              <a href="/palenques-poblanos" className="g-cta-link primary">{t("Explorar Palenques Poblanos", "Explore Puebla Palenques")}</a>
+              <a href="/silvestre" className="g-cta-link secondary">{t("Agaves Silvestres", "Wild Agaves")}</a>
+              <a href="/nom" className="g-cta-link secondary">NOM Explorer</a>
             </div>
-            <p className="g-editorial">
-              Esta cobertura fue posible gracias al acceso exclusivo otorgado por los maestros mezcaleros de Tehuacán. Todas las citas y datos de campo corresponden a entrevistas realizadas en Noviembre de 2026. · 3demayo.com
-            </p>
+            <p className="g-editorial">{t("Reportaje verificado por el equipo editorial de 3deMayo · Nov 2026", "Reporting verified by the 3deMayo editorial team · Nov 2026")}</p>
           </div>
-        </footer>
+        </div>
+
       </div>
     </>
   )

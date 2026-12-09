@@ -1,61 +1,42 @@
-import { cookies } from "next/headers"
+import type { Metadata } from "next"
 import Link from "next/link"
-import AdminLoginInline from "./login-inline"
 
-const ADMIN_COOKIE = "dm_admin_session"
-
-const NAV = [
-  { href: "/admin",              label: "Dashboard"  },
-  { href: "/admin/palenques",    label: "Palenques"  },
-  { href: "/admin/maestras",     label: "Maestras"   },
-  { href: "/admin/agaves",       label: "Agaves"     },
-  { href: "/admin/leads",        label: "B2B Leads"  },
-  { href: "/admin/visitantes",   label: "Visitantes" },
-]
+export const metadata: Metadata = {
+  title: "3deMayo Admin",
+  robots: { index: false, follow: false },
+}
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const store = cookies()
-  const authed = store.get(ADMIN_COOKIE)?.value === "authenticated"
-
-  if (!authed) {
-    return <AdminLoginInline />
-  }
-
   return (
-    <div className="min-h-screen bg-[#080808] text-stone-200 flex">
-      <aside className="w-56 border-r border-[#1e1e1e] flex flex-col shrink-0">
-        <div className="px-5 py-6 border-b border-[#1e1e1e]">
-          <p className="text-amber-500 text-xs font-mono tracking-widest">3DE MAYO</p>
-          <p className="text-stone-500 text-xs mt-0.5">Admin Panel</p>
+    <div style={{ minHeight: "100vh", background: "#080808", display: "flex" }}>
+      <aside style={{ width: 220, background: "#0f0f0f", borderRight: "1px solid #1a1a1a", padding: "1.5rem 0", flexShrink: 0, position: "relative" }}>
+        <div style={{ padding: "0 1.25rem 1.5rem", borderBottom: "1px solid #1a1a1a", marginBottom: "1rem" }}>
+          <p style={{ color: "#c8832a", fontWeight: 800, fontSize: "0.9rem", letterSpacing: "0.08em", textTransform: "uppercase" }}>3deMayo</p>
+          <p style={{ color: "#4a4440", fontSize: "0.72rem", marginTop: "0.1rem" }}>Admin Panel</p>
         </div>
-        <nav className="flex-1 py-4">
-          {NAV.map(n => (
-            <Link
-              key={n.href}
-              href={n.href}
-              className="flex items-center px-5 py-2.5 text-sm text-stone-400 hover:text-amber-400 hover:bg-[#111] transition-colors"
-            >
-              {n.label}
+        <nav style={{ display: "flex", flexDirection: "column", gap: "0.15rem", padding: "0 0.75rem" }}>
+          {[
+            { href: "/admin/articles", label: "Articles", icon: "📝" },
+            { href: "/admin/productores", label: "Productores", icon: "🌵" },
+            { href: "/admin/seo", label: "SEO Overview", icon: "📊" },
+          ].map((item) => (
+            <Link key={item.href} href={item.href} style={{
+              display: "flex", alignItems: "center", gap: "0.6rem",
+              padding: "0.6rem 0.75rem", borderRadius: 8, color: "#9a9080",
+              fontSize: "0.88rem", textDecoration: "none",
+            }}>
+              <span>{item.icon}</span>
+              <span>{item.label}</span>
             </Link>
           ))}
         </nav>
-        <div className="px-5 py-4 border-t border-[#1e1e1e]">
-          <SignOutButton />
+        <div style={{ position: "absolute", bottom: "1.5rem", left: 0, width: 220, padding: "0 1.25rem" }}>
+          <Link href="/" style={{ color: "#4a4440", fontSize: "0.78rem", textDecoration: "none" }}>← Back to site</Link>
         </div>
       </aside>
-      <main className="flex-1 overflow-auto">
+      <main style={{ flex: 1, padding: "2rem", overflowY: "auto" }}>
         {children}
       </main>
     </div>
-  )
-}
-
-function SignOutButton() {
-  return (
-    <form action="/api/admin/signout" method="POST">
-      <button type="submit" className="text-stone-600 hover:text-stone-400 text-xs transition-colors">
-        Cerrar sesión →
-      </button>
-    </form>
   )
 }
