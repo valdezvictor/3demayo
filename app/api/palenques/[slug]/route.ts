@@ -4,7 +4,7 @@ import { Pool } from "pg"
 const pool = new Pool({
   host: 'cv-prod-db.cyfiieky5gzb.us-west-1.rds.amazonaws.com',
   user: 'cvadmin',
-  password: 'cv2026Vivo',
+  password: process.env.DB_PASSWORD,
   database: 'cafevivo_prod',
   port: 5432,
   ssl: { rejectUnauthorized: false }
