@@ -58,12 +58,13 @@ export async function GET(
           pbl.relationship_type
         FROM palenque_brand_links pbl
         JOIN commercial_brands cb ON cb.id = pbl.brand_id
-        WHERE pbl.facility_id = $1
+        WHERE pbl.palenque_id = $1
         ORDER BY cb.brand_name
       `, [facility.id])
       brands = brandsResult.rows
-    } catch {
-      // brands join is optional
+    } catch (e) {
+      // brands join is optional, but log so a bad column name can't fail silently again
+      console.error("Palenque brands lookup failed:", e instanceof Error ? e.message : e)
     }
 
     return NextResponse.json({ ...facility, brands })
