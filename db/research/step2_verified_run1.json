@@ -1,0 +1,68 @@
+{
+  "_about": "Task C Step 2, run 1 (2026-12-10): production methods researched by Claude from public pages (search, then page fetch). DRAFT, not applied to the database. Quotes are as returned by the page-fetch tool (fragments of longer sentences); open the source_url to confirm before applying. No contact data belongs in this file.",
+  "rows": [
+    {
+      "id": 11,
+      "name": "Palenque Real Minero",
+      "crushing_method": {"value": "mazo", "source_url": "https://mezcalistas.com/brand/real-minero", "quote": "Much of their agave is broken down after cooking by hand-mashing with massive, wooden bats", "source_type": "publication", "confidence": "medium"},
+      "crushing_method_detail": "Difford's Guide: cooked agave 'manually shredded'",
+      "fermentation_vessel": {"value": "madera", "source_url": "https://www.diffordsguide.com/producers/204/mezcal-de-los-angeles-real-minero-nom-037x", "quote": "fermented with wild yeasts in oak vats", "source_type": "publication", "confidence": "high"},
+      "distillation_apparatus": {"value": "olla-de-barro", "source_url": "https://mezcalistas.com/brand/real-minero", "quote": "distillation occurs in handmade earthenware pots", "source_type": "publication", "confidence": "high"},
+      "distillation_vessel": {"value": "barro", "source_url": "https://mezcalistas.com/brand/real-minero", "quote": "distillation occurs in handmade earthenware pots", "source_type": "publication", "confidence": "high"},
+      "pit_fuel": {"value": ["encino", "mezquite"], "source_url": "https://www.diffordsguide.com/producers/204/mezcal-de-los-angeles-real-minero-nom-037x", "quote": "Lorenzo and Eduardo cook their agave in an earth pit fired with oak and mesquite woods.", "source_type": "publication", "confidence": "high"},
+      "agave_species": [],
+      "notes": "Difford's says 'clay alembic stills'; Mezcalistas says earthenware pots. Both mean clay. No species stated at palenque level (Difford's: 'different wild or cultivated agaves')."
+    },
+    {
+      "id": 72,
+      "name": "Palenque Wahaka / San Dionisio",
+      "crushing_method": {"value": null, "source_url": "https://www.caskers.com/wahaka-mezcal-tepeztate/", "quote": "they are moved to the mill, which is gently pulled by a horse, crushing them to a pulp ready for fermenting.", "source_type": "retailer", "confidence": null},
+      "crushing_method_detail": "Horse-pulled mill; page does not say tahona, so value left null.",
+      "fermentation_vessel": {"value": "madera", "source_url": "https://www.caskers.com/wahaka-mezcal-tepeztate/", "quote": "The fermentation takes place in open air oak vats", "source_type": "retailer", "confidence": "high"},
+      "distillation_apparatus": {"value": null, "source_url": null, "quote": null, "source_type": null, "confidence": null},
+      "distillation_vessel": {"value": null, "source_url": "https://www.caskers.com/wahaka-mezcal-tepeztate/", "quote": "The spirit is distilled using copper and clay stills", "source_type": "retailer", "confidence": null},
+      "pit_fuel": {"value": null, "source_url": null, "quote": null, "source_type": null, "confidence": null},
+      "agave_species": [],
+      "notes": "Page says BOTH copper and clay stills, so the single-value vessel field is left null. Pit is rock-lined earthen pit, fuel not named. Tepeztate and Espadín are product lines on that page, not palenque-level species."
+    },
+    {
+      "id": 51,
+      "name": "Palenque El Búho",
+      "crushing_method": {"value": null, "source_url": null, "quote": null, "source_type": null, "confidence": null},
+      "fermentation_vessel": {"value": null, "source_url": null, "quote": null, "source_type": null, "confidence": null},
+      "distillation_apparatus": {"value": "alambique", "source_url": "https://mezcalistas.com/brand/el-buho-mezcal", "quote": "The Jimenez Mendez family has made mezcal in copper pot stills for five generations and are currently teaching the sixth.", "source_type": "publication", "confidence": "medium"},
+      "distillation_vessel": {"value": "cobre", "source_url": "https://mezcalistas.com/brand/el-buho-mezcal", "quote": "The Jimenez Mendez family has made mezcal in copper pot stills for five generations and are currently teaching the sixth.", "source_type": "publication", "confidence": "high"},
+      "pit_fuel": {"value": null, "source_url": null, "quote": null, "source_type": null, "confidence": null},
+      "agave_species": [],
+      "notes": "Only the still is stated. Expression names (espadín, tobalá, jabalí...) are product names, not species. Confirm the family named on that page is the El Búho palenque in Santiago Matatlán."
+    },
+    {
+      "id": 1,
+      "name": "Palenque Cortés",
+      "crushing_method": {"value": "tahona", "source_url": "https://www.skurnik.com/?p=287592", "quote": "Milled using traditional stone tahona", "source_type": "retailer", "confidence": "medium"},
+      "fermentation_vessel": {"value": "madera", "source_url": "https://www.skurnik.com/?p=287592", "quote": "Fermented in open-air wood vats (tinas)", "source_type": "retailer", "confidence": "medium"},
+      "distillation_apparatus": {"value": "alambique", "source_url": "https://www.skurnik.com/?p=287592", "quote": "Distilled twice using a traditional copper pot still", "source_type": "retailer", "confidence": "medium"},
+      "distillation_vessel": {"value": "cobre", "source_url": "https://www.skurnik.com/?p=287592", "quote": "Distilled twice using a traditional copper pot still", "source_type": "retailer", "confidence": "medium"},
+      "pit_fuel": {"value": ["encino"], "source_url": "https://www.skurnik.com/?p=287592", "quote": "Cooked using oak in a conical earthen pit oven", "source_type": "retailer", "confidence": "medium"},
+      "agave_species": ["Agave angustifolia"],
+      "agave_species_quote": "100% Espadín (Agave angustifolia)",
+      "notes": "Importer page for Casa Cortés mezcal made in Santiago Matatlán. Importer description, so medium; replace with a producer source if one turns up."
+    },
+    {
+      "id": 90,
+      "name": "Vinata Don Mateo de la Sierra",
+      "crushing_method": {"value": null, "source_url": null, "quote": null, "source_type": null, "confidence": null},
+      "fermentation_vessel": {"value": "madera", "source_url": "https://www.mezcalreviews.com/mezcal/don-mateo-silvestre/", "quote": "fermented using naturally occurring yeasts in Oak Wood tanks", "source_type": "blog", "confidence": "medium"},
+      "distillation_apparatus": {"value": null, "source_url": "https://www.mezcalreviews.com/mezcal/don-mateo-silvestre/", "quote": "double distilled in a Filipino style still", "source_type": "blog", "confidence": null},
+      "distillation_vessel": {"value": null, "source_url": null, "quote": null, "source_type": null, "confidence": null},
+      "pit_fuel": {"value": null, "source_url": null, "quote": null, "source_type": null, "confidence": null},
+      "agave_species": ["Agave cupreata"],
+      "agave_species_quote": "Don Mateo Silvestre is made with 100% wild agave Cupreata.",
+      "notes": "All of this is from the Silvestre bottling page, not the whole palenque. Filipino-style still is not in the controlled vocabulary. Pit oven fuel not named."
+    }
+  ],
+  "no_usable_method_data": {
+    "4": "Mal de Amor: Mezcalistas page lists expressions and the Hernandez brothers but gives no production methods. Gemini's claims (horno cónico, molienda en piedra, tinas de madera, cobre) are unverified.",
+    "7": "El Jolgorio: the importer page describes the brand's multi-village project (wild, semi-wild and cultivated agaves from several Zapotec villages), so its methods do not apply to a single Santiago Matatlán palenque. Do not attribute them to this row."
+  }
+}
