@@ -82,7 +82,10 @@ Rows 63 and 93 are collectives of several producers. Say so rather than picking 
 
 ## Step 2 — production methods (run after reviewing Step 1)
 
-Research only facilities whose spirit is `mezcal` or `destilado_de_agave`. For each, return:
+Research only (a) the Oaxaca facilities listed below and (b) Step 1 facilities whose `spirit_type` came out as
+`mezcal` or `destilado_de_agave`. Skip every Step 1 row that is `sotol`, `raicilla`, `bacanora`, `tequila`,
+`pulque`, `other` or `unknown`. Fill `agave_species` only from a cited source, otherwise return `[]`. Put every
+caveat in `notes`. For each facility, return:
 
 ```json
 {
