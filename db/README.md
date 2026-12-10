@@ -12,3 +12,4 @@ Run on EC2 (the app's `.env.local` holds `DATABASE_URL`; never print or commit i
     export $(grep ^DATABASE_URL= .env.local | xargs)
     psql "$DATABASE_URL" -X -f db/queries/000_review_queries.sql
     psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/001_certification_and_claims.sql
+    psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/002_merge_exact_duplicates.sql   # needs 001 first; idempotent
