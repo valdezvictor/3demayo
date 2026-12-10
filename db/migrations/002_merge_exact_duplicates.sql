@@ -4,7 +4,8 @@
 -- REQUIRES 001 (duplicate_of column). Idempotent: re-running changes nothing.
 -- Reviewed beforehand: only one other row references a retiring facility
 -- (palenque_brand_links.palenque_id = 5), and no retiring row holds a field its
--- keeper lacks. That one brand link is repointed to the keeper below.
+-- keeper lacks. Its brand link is repointed to the keeper, or left in place if the keeper
+-- already has the same brand (found on first production run: composite key conflict).
 --
 -- ROLLBACK (manual):
 --   UPDATE palenque_brand_links SET palenque_id = 5 WHERE palenque_id = 106 AND <the row you moved>;
@@ -33,8 +34,15 @@ BEGIN
   END IF;
 END $$;
 
--- The only dependent row found in review.
-UPDATE palenque_brand_links SET palenque_id = 106 WHERE palenque_id = 5;
+-- Repoint brand links from retiring rows to their keepers. palenque_brand_links has a
+-- composite key (palenque_id, brand_id), so skip any link the keeper already has;
+-- those stay on the retired row (harmless, nothing is deleted).
+UPDATE palenque_brand_links l
+   SET palenque_id = p.keep
+  FROM (VALUES (122,56),(80,8),(120,52),(106,5),(89,6),(130,86)) p(keep, retire)
+ WHERE l.palenque_id = p.retire
+   AND NOT EXISTS (SELECT 1 FROM palenque_brand_links k
+                    WHERE k.palenque_id = p.keep AND k.brand_id = l.brand_id);
 
 UPDATE facilities f
    SET duplicate_of = p.keep
@@ -44,6 +52,7 @@ UPDATE facilities f
 -- Verify before commit.
 SELECT id, slug, name, duplicate_of
   FROM facilities WHERE id IN (122,56,80,8,120,52,106,5,89,6,130,86) ORDER BY name, id;
-SELECT palenque_id, count(*) FROM palenque_brand_links WHERE palenque_id IN (5,106) GROUP BY 1;
+SELECT palenque_id, brand_id FROM palenque_brand_links
+ WHERE palenque_id IN (122,56,80,8,120,52,106,5,89,6,130,86) ORDER BY 1,2;
 
 COMMIT;
