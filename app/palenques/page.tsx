@@ -13,7 +13,7 @@ interface Palenque {
   country: string
   agave_species: string[]
   brand_labels: string[]
-  crushing_method: string[]
+  crushing_method: string | string[] | null
   pit_fuel: string[]
   dom_included: boolean
   description_es: string
@@ -287,9 +287,9 @@ export default function PalenquesPage() {
         {!loading && !error && items.length > 0 && (
           <div className="grid">
             {items.map(p => {
-              const methodIcon = p.crushing_method?.[0]
-                ? (METHOD_ICONS[p.crushing_method[0]] ?? "🏭")
-                : "🏭"
+              // API returns text (e.g. "tahona"); older rows were arrays. Accept both.
+              const method = Array.isArray(p.crushing_method) ? p.crushing_method[0] : p.crushing_method
+              const methodIcon = method ? (METHOD_ICONS[method] ?? "🏭") : "🏭"
               const maestroLine = p.maestro_name ?? ""
 
               return (
