@@ -14,7 +14,7 @@ SET LOCAL statement_timeout = '60s';
 -- ---------------------------------------------------------------------------
 ALTER TABLE facilities
   ADD COLUMN IF NOT EXISTS product_category text NOT NULL DEFAULT 'unknown'
-    CHECK (product_category IN ('mezcal','mezcal_artesanal','mezcal_ancestral','destilado_de_agave','unknown')),
+    CHECK (product_category IN ('mezcal','mezcal_artesanal','mezcal_ancestral','destilado_de_agave','sotol','other_spirit','unknown')),
   ADD COLUMN IF NOT EXISTS certification_status text NOT NULL DEFAULT 'unknown'
     CHECK (certification_status IN ('certified','in_process','not_certified','unknown')),
   ADD COLUMN IF NOT EXISTS certifying_body text,
@@ -80,7 +80,7 @@ CREATE TABLE IF NOT EXISTS facility_claims (
   whatsapp              text,
   instagram_handle      text,
   -- what the producer says (reviewer compares against facilities before approving)
-  product_category      text CHECK (product_category IN ('mezcal','mezcal_artesanal','mezcal_ancestral','destilado_de_agave','unknown')),
+  product_category      text CHECK (product_category IN ('mezcal','mezcal_artesanal','mezcal_ancestral','destilado_de_agave','sotol','other_spirit','unknown')),
   certification_status  text CHECK (certification_status IN ('certified','in_process','not_certified','unknown')),
   certifying_body       text,
   certificate_id        text,
