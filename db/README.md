@@ -4,7 +4,9 @@ SQL for the 3deMayo registry (database `cafevivo_prod` on RDS `cv-prod-db`).
 
 - `queries/` read-only review queries. Safe to run any time.
 - `migrations/` numbered, additive-only changes. Read first, take an RDS snapshot, then run once.
-- `research/` prompts used to gather registry data. Anything returned is DRAFT until sources are checked.
+- `research/` prompts and draft data used to gather registry data. Anything returned is DRAFT until sources are checked.
+  - `gemini_task_c_production_methods.md`: prompt for spirit-type checks and production methods.
+  - `dom_territory_DRAFT.csv` + `dom_territory_DRAFT_notes.md`: DOM Mezcal territory from DOF resolutions; read the notes for what is unverified.
 
 Run on EC2 (the app's `.env.local` holds `DATABASE_URL`; never print or commit it):
 
@@ -13,3 +15,4 @@ Run on EC2 (the app's `.env.local` holds `DATABASE_URL`; never print or commit i
     psql "$DATABASE_URL" -X -f db/queries/000_review_queries.sql
     psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/001_certification_and_claims.sql
     psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/002_merge_exact_duplicates.sql   # needs 001 first; idempotent
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/003_normalize_production_vocabulary.sql   # backs up originals to facilities_vocab_backup_20261210 first
