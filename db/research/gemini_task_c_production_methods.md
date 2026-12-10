@@ -58,7 +58,10 @@ determine `spirit_type`. Do not research production methods yet.
 | 63 | Local Vinatas de Cardonal / Fábrica Mezcal Villasuso | Cardonal | Hidalgo |
 | 57 | Taberna Chacolo | Tuxcacuesco | Jalisco |
 | 91 | Taberna La Venenosa Sierra del Tigre | Mazamitla | Jalisco |
+| vinata-lumbre-jalisco | Vinata El Paisano / Lumbre (Jalisco) | Autlán de Navarro | Jalisco |
 | 90 | Vinata Don Mateo de la Sierra | Morelia (Pino Bonito) | Michoacán |
+
+For `vinata-lumbre-jalisco`, use that slug as the `id` value in your output (its numeric id is not in this table). The site labels it "DOM" although no DOM Mezcal resolution covering Jalisco has been found, so check the denomination claim carefully and quote the source.
 
 Return JSON, one object per row:
 
