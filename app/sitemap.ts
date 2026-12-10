@@ -43,6 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const facResult = await pool.query<{ slug: string; created_at: Date }>(`
       SELECT slug, created_at
       FROM facilities
+      WHERE duplicate_of IS NULL
       ORDER BY state, name
     `)
 

@@ -20,13 +20,14 @@ export async function GET() {
       FROM facilities f
       LEFT JOIN palenque_brand_links pbl ON pbl.palenque_id = f.id
       LEFT JOIN commercial_brands cb ON cb.id = pbl.brand_id
-      WHERE
+      WHERE f.duplicate_of IS NULL AND (
         cb.is_women_led = true
         OR f.name ILIKE '%maestra%'
         OR f.name ILIKE '%hija%'
         OR f.name ILIKE '%guardiana%'
         OR f.highlight_es ILIKE '%maestra%'
         OR f.highlight_en ILIKE '%maestra%'
+      )
       ORDER BY f.name
     `)
     return NextResponse.json({ total: result.rows.length, items: result.rows })

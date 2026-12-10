@@ -1,5 +1,5 @@
 import { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 
 interface CommercialBrand {
   id: number; brand_slug: string; brand_name: string;
@@ -19,6 +19,7 @@ interface FacilityRecord {
   is_verified: boolean; dom_included: boolean | null;
   dom_eligible_municipality: boolean | null;
   brands: CommercialBrand[];
+  redirect_to?: string;
 }
 
 async function getFacility(slug: string): Promise<FacilityRecord | null> {
@@ -32,7 +33,7 @@ async function getFacility(slug: string): Promise<FacilityRecord | null> {
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const f = await getFacility(params.slug)
-  if (!f) return { title: 'Palenque — 3deMayo' }
+  if (!f || f.redirect_to) return { title: 'Palenque — 3deMayo' }
   return {
     title: `${f.name} — 3deMayo`,
     description: f.highlight_es || f.highlight_en || `Palenque en ${f.municipality}, ${f.state}`
@@ -54,6 +55,7 @@ function isMaestra(f: FacilityRecord): boolean {
 export default async function PalenqueDetailPage({ params }: { params: { slug: string } }) {
   const f = await getFacility(params.slug)
   if (!f) notFound()
+  if (f.redirect_to) permanentRedirect(`/palenques/${f.redirect_to}`)
   const maestra = isMaestra(f)
   const fLabel = FL[f.facility_type ?? ''] ?? (f.facility_type ?? 'Palenque')
   return (

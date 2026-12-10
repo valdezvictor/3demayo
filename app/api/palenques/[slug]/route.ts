@@ -27,7 +27,7 @@ export async function GET(
         f.agave_species, f.brand_labels,
         f.highlight_es, f.highlight_en, f.production_note,
         f.is_verified, f.dom_included, f.dom_eligible_municipality,
-        f.created_at
+        f.created_at, f.duplicate_of
       FROM facilities f
       WHERE f.slug = $1
     `, [params.slug])
@@ -37,6 +37,17 @@ export async function GET(
     }
 
     const facility = facilityResult.rows[0]
+
+    // Retired duplicate: point callers at the kept listing so old URLs keep working
+    if (facility.duplicate_of) {
+      const keeper = await pool.query(
+        `SELECT slug FROM facilities WHERE id = $1 AND duplicate_of IS NULL`,
+        [facility.duplicate_of]
+      )
+      if (keeper.rows[0]) {
+        return NextResponse.json({ redirect_to: keeper.rows[0].slug })
+      }
+    }
 
     let brands: unknown[] = []
     try {

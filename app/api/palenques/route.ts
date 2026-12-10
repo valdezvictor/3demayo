@@ -21,7 +21,7 @@ export async function GET(request: Request) {
   const ftype    = searchParams.get("type")   // palenque | fabrica | vinata
   const verified = searchParams.get("verified") // "true" to filter
 
-  const filters: string[] = []
+  const filters: string[] = ["f.duplicate_of IS NULL"]  // hide retired duplicate listings
   const params: unknown[]  = []
   let idx = 1
 

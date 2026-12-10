@@ -84,6 +84,7 @@ export async function GET(
         f.google_maps_url
       FROM facilities f
       WHERE f.agave_species @> ARRAY[$1]::text[]
+        AND f.duplicate_of IS NULL
       ORDER BY f.state, f.name`,
       [slug]
     )
