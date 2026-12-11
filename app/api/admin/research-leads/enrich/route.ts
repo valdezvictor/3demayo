@@ -1,0 +1,80 @@
+import { NextRequest } from "next/server"
+import { getPool } from "@/app/lib/db"
+import { adminJson, requireAdmin } from "@/lib/adminAuth"
+import { extractPage, fetchHtml, pickAboutLinks, PageData } from "@/lib/enrich/fetchPage"
+import { modelName, parseJsonObject, Provider, providerProblem, runLlm } from "@/lib/enrich/llm"
+import { buildUserPrompt, Finding, missingFields, PageText, SYSTEM_RULES, verifyFindings } from "@/lib/enrich/verify"
+
+export const dynamic = "force-dynamic"
+export const maxDuration = 60
+
+// Cost guard: at most 30 enrichment runs per hour per server process.
+const runs: number[] = []
+function overLimit(): boolean {
+  const now = Date.now()
+  while (runs.length && now - runs[0] > 3600_000) runs.shift()
+  if (runs.length >= 30) return true
+  runs.push(now)
+  return false
+}
+
+async function loadPages(sourceUrl: string): Promise<PageText[]> {
+  const main = await fetchHtml(sourceUrl)
+  const first: PageData = extractPage(main.html, main.url)
+  const pages: PageText[] = [{ url: main.url, text: first.text }]
+  for (const u of pickAboutLinks(first, 3)) {
+    try { const p = await fetchHtml(u); pages.push({ url: p.url, text: extractPage(p.html, p.url).text }) } catch { /* optional page */ }
+  }
+  let budget = 40000
+  return pages.map(p => { const t = p.text.slice(0, Math.max(2000, budget)); budget -= t.length; return { url: p.url, text: t } })
+}
+
+export async function POST(req: NextRequest) {
+  const denied = requireAdmin()
+  if (denied) return denied
+  let b: any
+  try { b = await req.json() } catch { return adminJson({ error: "Invalid JSON" }, { status: 400 }) }
+  const id = Number(b?.id)
+  const provider: Provider | null = b?.provider === "anthropic" || b?.provider === "gemini" ? b.provider : null
+  if (!Number.isInteger(id) || id < 1) return adminJson({ error: "id is required" }, { status: 400 })
+  if (!provider) return adminJson({ error: "provider must be anthropic or gemini" }, { status: 400 })
+  const problem = providerProblem(provider)
+  if (problem) return adminJson({ error: problem }, { status: 503 })
+
+  const pool = getPool()
+  const { rows } = await pool.query("SELECT id, title, note, source_url, enrichment FROM research_leads WHERE id = $1", [id])
+  const lead = rows[0]
+  if (!lead) return adminJson({ error: "Lead not found" }, { status: 404 })
+  if (!lead.source_url) return adminJson({ error: "Add a source URL to this lead first" }, { status: 400 })
+  if (overLimit()) return adminJson({ error: "Enrichment limit reached for this hour" }, { status: 429 })
+
+  try {
+    let pages = await loadPages(lead.source_url)
+    const known: Finding[] = provider === "gemini" ? (lead.enrichment?.anthropic?.findings || []).filter((f: Finding) => f.verified) : []
+    const missing = provider === "gemini" ? missingFields(known) : undefined
+    const answer = await runLlm(provider, SYSTEM_RULES, buildUserPrompt(pages, { leadTitle: lead.title, note: lead.note, missing, known, web: provider === "gemini" }))
+    const parsed = parseJsonObject(answer)
+
+    if (provider === "gemini") {
+      // Web search may cite pages we have not read. Fetch up to 4 of them so their quotes can be checked for real.
+      const have = new Set(pages.map(p => p.url))
+      const extra = Array.from(new Set<string>((parsed?.findings || []).map((f: any) => String(f?.source_url || "")).filter((u: string) => /^https?:\/\//i.test(u) && !have.has(u)))).slice(0, 4)
+      for (const u of extra) {
+        try { const p = await fetchHtml(u); pages = pages.concat([{ url: u, text: extractPage(p.html, p.url).text.slice(0, 12000) }]) } catch { /* stays unverified */ }
+      }
+    }
+
+    const { findings: fresh, dropped } = verifyFindings(parsed?.findings, pages, provider === "gemini")
+    const merged = provider === "gemini" ? [...known, ...fresh.filter(f => !known.some(k => k.field === f.field && k.value.toLowerCase() === f.value.toLowerCase()))] : fresh
+    const pass = { at: new Date().toISOString(), model: modelName(provider), pages: pages.map(p => p.url), findings: merged, missing: missingFields(merged), dropped }
+    await pool.query(
+      `UPDATE research_leads SET enrichment = COALESCE(enrichment, '{}'::jsonb) || jsonb_build_object($1::text, $2::jsonb),
+              enriched_at = now(), updated_at = now() WHERE id = $3`,
+      [provider, JSON.stringify(pass), id]
+    )
+    return adminJson({ ok: true, provider, ...pass })
+  } catch (e: any) {
+    console.error("enrich failed", provider, e?.message)
+    return adminJson({ error: e?.message || "Enrichment failed" }, { status: 502 })
+  }
+}

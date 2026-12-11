@@ -1,11 +1,13 @@
 "use client"
 import { useCallback, useEffect, useState } from "react"
 import FacilityPicker, { FacilityHit } from "../_components/FacilityPicker"
+import EnrichPanel from "./EnrichPanel"
 
 interface Lead {
   id: number; facility_id: number | null; title: string; lead_type: string; source_url: string | null
   note: string | null; status: string; result_note: string | null; checked_at: string | null; updated_at: string
   facility_name: string | null; municipality: string | null; state: string | null; facility_slug: string | null
+  enrichment: any | null
 }
 
 const STATUSES: { key: string; label: string }[] = [
@@ -32,6 +34,7 @@ export default function ResearchLeadsPage() {
   const [adding, setAdding] = useState(false)
   const [form, setForm] = useState({ title: "", lead_type: "source_check", source_url: "", note: "" })
   const [facility, setFacility] = useState<FacilityHit | null>(null)
+  const [autoEnrich, setAutoEnrich] = useState(true)
 
   const load = useCallback(() => {
     fetch("/api/admin/research-leads")
@@ -55,7 +58,13 @@ export default function ResearchLeadsPage() {
     })
     const d = await r.json().catch(() => ({}))
     if (!r.ok) { setError(d?.error || "Could not save"); return }
+    const hadUrl = !!form.source_url.trim()
     setForm({ title: "", lead_type: "source_check", source_url: "", note: "" }); setFacility(null); setAdding(false); setError(""); load()
+    if (autoEnrich && hadUrl && d?.id) {
+      const er = await fetch("/api/admin/research-leads/enrich", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: d.id, provider: "anthropic" }) })
+      if (!er.ok) { const ed = await er.json().catch(() => ({})); setError(`Lead saved, but enrichment did not run: ${ed?.error || "unknown error"}`) }
+      load()
+    }
   }
 
   const counts = STATUSES.reduce<Record<string, number>>((m, s) => ({ ...m, [s.key]: items.filter(i => i.status === s.key).length }), {})
@@ -84,6 +93,7 @@ export default function ResearchLeadsPage() {
           </div>
           <FacilityPicker value={facility} onPick={setFacility} />
           <textarea value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} placeholder="What did you find, what should be checked?" rows={3} className="w-full bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm" />
+          <label className="flex items-center gap-2 text-xs text-stone-400"><input type="checkbox" checked={autoEnrich} onChange={e => setAutoEnrich(e.target.checked)} /> Read the source site with Claude after saving (needs a source URL)</label>
           <button className="bg-amber-600 text-black text-sm px-4 py-2">Save lead</button>
         </form>
       )}
@@ -121,6 +131,7 @@ export default function ResearchLeadsPage() {
                   rows={2}
                   className="w-full mt-3 bg-[#111] border border-[#2a2a2a] text-stone-300 px-3 py-2 text-sm"
                 />
+                <EnrichPanel leadId={l.id} hasUrl={!!href} enrichment={l.enrichment} onDone={load} />
                 <div className="flex flex-wrap gap-2 mt-3 text-xs">
                   {STATUSES.filter(s => s.key !== l.status).map(s => (
                     <button key={s.key} onClick={() => patch(l.id, { status: s.key })} className="border border-[#2a2a2a] text-stone-400 px-3 py-1 hover:border-amber-500 hover:text-amber-500">Mark {s.label.toLowerCase()}</button>
