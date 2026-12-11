@@ -77,7 +77,9 @@ export async function PATCH(req: NextRequest) {
   if (denied) return denied
   let b: any
   try { b = await req.json() } catch { return adminJson({ error: "Invalid JSON" }, { status: 400 }) }
-  if (!Number.isInteger(b?.id)) return adminJson({ error: "id is required" }, { status: 400 })
+  // bigserial ids arrive from pg as strings, so accept numeric strings too
+  const rowId = Number(b?.id)
+  if (!Number.isInteger(rowId) || rowId < 1) return adminJson({ error: "id is required" }, { status: 400 })
 
   const sets: string[] = []
   const vals: unknown[] = []
@@ -102,7 +104,7 @@ export async function PATCH(req: NextRequest) {
   }
   if (sets.length === 0) return adminJson({ error: "Nothing to update" }, { status: 400 })
   sets.push("updated_at = now()")
-  vals.push(b.id)
+  vals.push(rowId)
   try {
     const r = await getPool().query(`UPDATE research_leads SET ${sets.join(", ")} WHERE id = $${vals.length}`, vals)
     if (r.rowCount === 0) return adminJson({ error: "Lead not found" }, { status: 404 })
