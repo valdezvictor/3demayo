@@ -1,12 +1,29 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { adminConfigured, isAdminAuthed } from "@/lib/adminAuth"
+import AdminLoginInline from "./login-inline"
 
 export const metadata: Metadata = {
   title: "3deMayo Admin",
   robots: { index: false, follow: false },
 }
 
+export const dynamic = "force-dynamic"
+
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  if (!adminConfigured()) {
+    return (
+      <div style={{ minHeight: "100vh", background: "#080808", color: "#9a9080", display: "flex", alignItems: "center", justifyContent: "center", padding: "2rem" }}>
+        <p style={{ maxWidth: 420, fontSize: "0.9rem", lineHeight: 1.6 }}>
+          Admin is locked. ADMIN_PASSWORD and ADMIN_SESSION_SECRET (at least 32 characters) must be set on the server.
+        </p>
+      </div>
+    )
+  }
+  if (!isAdminAuthed()) {
+    return <AdminLoginInline />
+  }
+
   return (
     <div style={{ minHeight: "100vh", background: "#080808", display: "flex" }}>
       <aside style={{ width: 220, background: "#0f0f0f", borderRight: "1px solid #1a1a1a", padding: "1.5rem 0", flexShrink: 0, position: "relative" }}>
@@ -18,6 +35,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           {[
             { href: "/admin/articles", label: "Articles", icon: "📝" },
             { href: "/admin/productores", label: "Productores", icon: "🌵" },
+            { href: "/admin/contacts", label: "Contacts", icon: "✉️" },
+            { href: "/admin/research-leads", label: "Research Leads", icon: "🔎" },
             { href: "/admin/seo", label: "SEO Overview", icon: "📊" },
           ].map((item) => (
             <Link key={item.href} href={item.href} style={{

@@ -1,0 +1,155 @@
+"use client"
+import { useCallback, useEffect, useState } from "react"
+import FacilityPicker, { FacilityHit } from "../_components/FacilityPicker"
+
+interface Contact {
+  id: number; facility_id: number; owner_name: string | null; contact_email: string | null; whatsapp: string | null
+  instagram_handle: string | null; facebook_url: string | null; contact_source: string | null
+  consent_status: string; outreach_status: string; last_contacted_at: string | null; notes: string | null
+  facility_name: string; municipality: string; state: string; facility_slug: string
+}
+
+const OUTREACH = [
+  { key: "not_contacted", label: "Not contacted" }, { key: "contacted", label: "Contacted" }, { key: "replied", label: "Replied" },
+  { key: "claimed", label: "Claimed" }, { key: "declined", label: "Declined" }, { key: "do_not_contact", label: "Do not contact" },
+]
+const SOURCES = [
+  { key: "business_social_profile", label: "Business Facebook / Instagram page" }, { key: "business_website", label: "Business website" },
+  { key: "met_in_person", label: "Met in person" }, { key: "referral", label: "Referral" }, { key: "self_submitted", label: "Self-submitted" }, { key: "other", label: "Other" },
+]
+const CONSENT = [
+  { key: "none", label: "No consent yet" }, { key: "contact_ok", label: "OK to contact" }, { key: "listing_ok", label: "OK to list" }, { key: "both", label: "Contact + listing OK" },
+]
+const badge: Record<string, string> = {
+  not_contacted: "border-stone-700 text-stone-400", contacted: "border-blue-700 text-blue-400", replied: "border-amber-600 text-amber-500",
+  claimed: "border-green-700 text-green-500", declined: "border-stone-700 text-stone-500", do_not_contact: "border-red-800 text-red-400",
+}
+const emptyForm = { owner_name: "", contact_email: "", whatsapp: "", instagram_handle: "", facebook_url: "", contact_source: "business_social_profile", notes: "" }
+
+export default function ContactsPage() {
+  const [items, setItems] = useState<Contact[]>([])
+  const [filter, setFilter] = useState("all")
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState("")
+  const [adding, setAdding] = useState(false)
+  const [form, setForm] = useState(emptyForm)
+  const [facility, setFacility] = useState<FacilityHit | null>(null)
+  const [copied, setCopied] = useState<number | null>(null)
+
+  const load = useCallback(() => {
+    fetch("/api/admin/contacts")
+      .then(async r => { const d = await r.json(); if (!r.ok) throw new Error(d?.error || "Could not load"); return d })
+      .then((d: Contact[]) => { setItems(d); setError(""); setLoading(false) })
+      .catch(e => { setError(e.message); setLoading(false) })
+  }, [])
+  useEffect(load, [load])
+
+  async function patch(id: number, body: Record<string, unknown>) {
+    const r = await fetch("/api/admin/contacts", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, ...body }) })
+    if (!r.ok) { const d = await r.json().catch(() => ({})); setError(d?.error || "Update failed"); return }
+    setError(""); load()
+  }
+
+  async function create(e: React.FormEvent) {
+    e.preventDefault()
+    if (!facility) { setError("Pick a listing first"); return }
+    const r = await fetch("/api/admin/contacts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, facility_id: facility.id }) })
+    const d = await r.json().catch(() => ({}))
+    if (!r.ok) { setError(d?.error || "Could not save"); return }
+    setForm(emptyForm); setFacility(null); setAdding(false); setError(""); load()
+  }
+
+  async function remove(c: Contact) {
+    if (!window.confirm(`Delete the contact for ${c.facility_name}? This cannot be undone.`)) return
+    const r = await fetch(`/api/admin/contacts?id=${c.id}`, { method: "DELETE" })
+    if (!r.ok) { const d = await r.json().catch(() => ({})); setError(d?.error || "Delete failed"); return }
+    load()
+  }
+
+  function copy(id: number, value: string) {
+    navigator.clipboard?.writeText(value).then(() => { setCopied(id); setTimeout(() => setCopied(null), 1500) }).catch(() => {})
+  }
+
+  const count = (k: string) => items.filter(i => i.outreach_status === k).length
+  const shown = filter === "all" ? items : items.filter(i => i.outreach_status === filter)
+
+  return (
+    <div className="max-w-4xl">
+      <div className="mb-6 flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-serif text-stone-100">Contacts</h1>
+          <p className="text-stone-500 text-sm">Private outreach list. Business contact points only. Not shown on the public site.</p>
+        </div>
+        <button onClick={() => setAdding(a => !a)} className="text-sm border border-amber-600 text-amber-500 px-3 py-2 hover:bg-amber-600/10">{adding ? "Cancel" : "+ Add contact"}</button>
+      </div>
+
+      {error && <p className="mb-4 text-sm text-red-400 border border-red-900 bg-red-950/30 px-3 py-2">{error}</p>}
+
+      {adding && (
+        <form onSubmit={create} className="mb-6 border border-[#1e1e1e] bg-[#0a0a0a] p-5 space-y-3">
+          <FacilityPicker value={facility} onPick={setFacility} />
+          <input value={form.owner_name} onChange={e => setForm({ ...form, owner_name: e.target.value })} placeholder="Owner or maestro name (as they show it publicly)" className="w-full bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input value={form.facebook_url} onChange={e => setForm({ ...form, facebook_url: e.target.value })} placeholder="Facebook page or profile link" className="bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm" />
+            <input value={form.instagram_handle} onChange={e => setForm({ ...form, instagram_handle: e.target.value })} placeholder="Instagram handle" className="bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm" />
+            <input value={form.contact_email} onChange={e => setForm({ ...form, contact_email: e.target.value })} placeholder="Business email" className="bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm" />
+            <input value={form.whatsapp} onChange={e => setForm({ ...form, whatsapp: e.target.value })} placeholder="WhatsApp (business)" className="bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm" />
+          </div>
+          <select value={form.contact_source} onChange={e => setForm({ ...form, contact_source: e.target.value })} className="w-full bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm">
+            {SOURCES.map(s => <option key={s.key} value={s.key}>Found via: {s.label}</option>)}
+          </select>
+          <textarea value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="Notes (how you connected, what they said)" rows={3} className="w-full bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm" />
+          <button className="bg-amber-600 text-black text-sm px-4 py-2">Save contact</button>
+        </form>
+      )}
+
+      <div className="flex flex-wrap gap-2 mb-5 text-xs">
+        {[{ key: "all", label: `All (${items.length})` }, ...OUTREACH.map(o => ({ key: o.key, label: `${o.label} (${count(o.key)})` }))].map(t => (
+          <button key={t.key} onClick={() => setFilter(t.key)} className={`px-3 py-1 border ${filter === t.key ? "border-amber-500 text-amber-500" : "border-[#2a2a2a] text-stone-500 hover:text-stone-300"}`}>{t.label}</button>
+        ))}
+      </div>
+
+      {loading ? <p className="text-stone-600 text-sm animate-pulse">Loading…</p> : shown.length === 0 ? (
+        <div className="border border-[#1e1e1e] bg-[#0a0a0a] p-8 text-center text-stone-500 text-sm">No contacts here yet.</div>
+      ) : (
+        <div className="space-y-3">
+          {shown.map(c => (
+            <div key={c.id} className="border border-[#1e1e1e] bg-[#0a0a0a] p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-stone-100 font-medium">{c.facility_name}</p>
+                  <p className="text-stone-500 text-xs mt-1">{c.municipality}, {c.state}{c.owner_name && <> · {c.owner_name}</>}</p>
+                </div>
+                <span className={`shrink-0 text-xs px-2 py-1 border ${badge[c.outreach_status] || "border-stone-700 text-stone-500"}`}>{OUTREACH.find(o => o.key === c.outreach_status)?.label || c.outreach_status}</span>
+              </div>
+
+              <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm mt-3">
+                {c.facebook_url && <a href={c.facebook_url} target="_blank" rel="noopener noreferrer" className="text-amber-500 hover:underline">Facebook ↗</a>}
+                {c.instagram_handle && <a href={`https://www.instagram.com/${c.instagram_handle}/`} target="_blank" rel="noopener noreferrer" className="text-amber-500 hover:underline">@{c.instagram_handle} ↗</a>}
+                {c.contact_email && <button onClick={() => copy(c.id, c.contact_email!)} className="text-stone-300 hover:text-amber-500">{c.contact_email} <span className="text-stone-600 text-xs">{copied === c.id ? "copied" : "copy"}</span></button>}
+                {c.whatsapp && <span className="text-stone-400">WhatsApp {c.whatsapp}</span>}
+              </div>
+              <p className="text-stone-600 text-xs mt-2">
+                {SOURCES.find(s => s.key === c.contact_source)?.label || c.contact_source || "source not recorded"}
+                {c.last_contacted_at && <> · last contacted {new Date(c.last_contacted_at).toLocaleDateString("en-US")}</>}
+              </p>
+
+              <textarea defaultValue={c.notes || ""} onBlur={e => { if (e.target.value !== (c.notes || "")) patch(c.id, { notes: e.target.value }) }} placeholder="Notes" rows={2} className="w-full mt-3 bg-[#111] border border-[#2a2a2a] text-stone-300 px-3 py-2 text-sm" />
+
+              <div className="flex flex-wrap items-center gap-2 mt-3 text-xs">
+                <button onClick={() => patch(c.id, { action: "mark_contacted" })} className="border border-amber-600 text-amber-500 px-3 py-1 hover:bg-amber-600/10">Mark contacted today</button>
+                <select value={c.outreach_status} onChange={e => patch(c.id, { outreach_status: e.target.value })} className="bg-[#111] border border-[#2a2a2a] text-stone-300 px-2 py-1">
+                  {OUTREACH.map(o => <option key={o.key} value={o.key}>{o.label}</option>)}
+                </select>
+                <select value={c.consent_status} onChange={e => patch(c.id, { consent_status: e.target.value })} className="bg-[#111] border border-[#2a2a2a] text-stone-300 px-2 py-1">
+                  {CONSENT.map(o => <option key={o.key} value={o.key}>{o.label}</option>)}
+                </select>
+                <button onClick={() => remove(c)} className="ml-auto text-stone-600 hover:text-red-400">Delete</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

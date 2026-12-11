@@ -1,0 +1,136 @@
+"use client"
+import { useCallback, useEffect, useState } from "react"
+import FacilityPicker, { FacilityHit } from "../_components/FacilityPicker"
+
+interface Lead {
+  id: number; facility_id: number | null; title: string; lead_type: string; source_url: string | null
+  note: string | null; status: string; result_note: string | null; checked_at: string | null; updated_at: string
+  facility_name: string | null; municipality: string | null; state: string | null; facility_slug: string | null
+}
+
+const STATUSES: { key: string; label: string }[] = [
+  { key: "new", label: "New" }, { key: "checking", label: "Checking" }, { key: "works", label: "Works" },
+  { key: "dead_end", label: "Dead end" }, { key: "applied", label: "Applied" },
+]
+const TYPES: { key: string; label: string }[] = [
+  { key: "source_check", label: "Source check" }, { key: "spirit_type_check", label: "Spirit type" },
+  { key: "duplicate_check", label: "Duplicate?" }, { key: "dom_check", label: "DOM check" },
+  { key: "data_fix", label: "Data fix" }, { key: "contact_lookup", label: "Contact lookup" }, { key: "other", label: "Other" },
+]
+const typeLabel = (k: string) => TYPES.find(t => t.key === k)?.label || k
+const badge: Record<string, string> = {
+  new: "border-amber-600 text-amber-500", checking: "border-blue-700 text-blue-400",
+  works: "border-green-700 text-green-500", dead_end: "border-stone-700 text-stone-500", applied: "border-purple-700 text-purple-400",
+}
+const safeHref = (u: string | null) => (u && /^https?:\/\//i.test(u) ? u : null)
+
+export default function ResearchLeadsPage() {
+  const [items, setItems] = useState<Lead[]>([])
+  const [filter, setFilter] = useState<string>("open")
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState("")
+  const [adding, setAdding] = useState(false)
+  const [form, setForm] = useState({ title: "", lead_type: "source_check", source_url: "", note: "" })
+  const [facility, setFacility] = useState<FacilityHit | null>(null)
+
+  const load = useCallback(() => {
+    fetch("/api/admin/research-leads")
+      .then(async r => { const d = await r.json(); if (!r.ok) throw new Error(d?.error || "Could not load"); return d })
+      .then((d: Lead[]) => { setItems(d); setError(""); setLoading(false) })
+      .catch(e => { setError(e.message); setLoading(false) })
+  }, [])
+  useEffect(load, [load])
+
+  async function patch(id: number, body: Record<string, unknown>) {
+    const r = await fetch("/api/admin/research-leads", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, ...body }) })
+    if (!r.ok) { const d = await r.json().catch(() => ({})); setError(d?.error || "Update failed"); return }
+    setError(""); load()
+  }
+
+  async function create(e: React.FormEvent) {
+    e.preventDefault()
+    const r = await fetch("/api/admin/research-leads", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...form, facility_id: facility?.id ?? null }),
+    })
+    const d = await r.json().catch(() => ({}))
+    if (!r.ok) { setError(d?.error || "Could not save"); return }
+    setForm({ title: "", lead_type: "source_check", source_url: "", note: "" }); setFacility(null); setAdding(false); setError(""); load()
+  }
+
+  const counts = STATUSES.reduce<Record<string, number>>((m, s) => ({ ...m, [s.key]: items.filter(i => i.status === s.key).length }), {})
+  const shown = items.filter(i => (filter === "all" ? true : filter === "open" ? i.status === "new" || i.status === "checking" || i.status === "works" : i.status === filter))
+
+  return (
+    <div className="max-w-4xl">
+      <div className="mb-6 flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-serif text-stone-100">Research Leads</h1>
+          <p className="text-stone-500 text-sm">Findings to check before they touch the registry. Open the source, then mark whether it works.</p>
+        </div>
+        <button onClick={() => setAdding(a => !a)} className="text-sm border border-amber-600 text-amber-500 px-3 py-2 hover:bg-amber-600/10">{adding ? "Cancel" : "+ Add lead"}</button>
+      </div>
+
+      {error && <p className="mb-4 text-sm text-red-400 border border-red-900 bg-red-950/30 px-3 py-2">{error}</p>}
+
+      {adding && (
+        <form onSubmit={create} className="mb-6 border border-[#1e1e1e] bg-[#0a0a0a] p-5 space-y-3">
+          <input required value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="What needs checking?" className="w-full bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <select value={form.lead_type} onChange={e => setForm({ ...form, lead_type: e.target.value })} className="bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm">
+              {TYPES.map(t => <option key={t.key} value={t.key}>{t.label}</option>)}
+            </select>
+            <input value={form.source_url} onChange={e => setForm({ ...form, source_url: e.target.value })} placeholder="Source URL (https://…)" className="bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm" />
+          </div>
+          <FacilityPicker value={facility} onPick={setFacility} />
+          <textarea value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} placeholder="What did you find, what should be checked?" rows={3} className="w-full bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm" />
+          <button className="bg-amber-600 text-black text-sm px-4 py-2">Save lead</button>
+        </form>
+      )}
+
+      <div className="flex flex-wrap gap-2 mb-5 text-xs">
+        {[{ key: "open", label: `Open (${counts.new + counts.checking + counts.works || 0})` }, ...STATUSES.map(s => ({ key: s.key, label: `${s.label} (${counts[s.key] || 0})` })), { key: "all", label: `All (${items.length})` }].map(t => (
+          <button key={t.key} onClick={() => setFilter(t.key)} className={`px-3 py-1 border ${filter === t.key ? "border-amber-500 text-amber-500" : "border-[#2a2a2a] text-stone-500 hover:text-stone-300"}`}>{t.label}</button>
+        ))}
+      </div>
+
+      {loading ? <p className="text-stone-600 text-sm animate-pulse">Loading…</p> : shown.length === 0 ? (
+        <div className="border border-[#1e1e1e] bg-[#0a0a0a] p-8 text-center text-stone-500 text-sm">No leads here.</div>
+      ) : (
+        <div className="space-y-3">
+          {shown.map(l => {
+            const href = safeHref(l.source_url)
+            return (
+              <div key={l.id} className="border border-[#1e1e1e] bg-[#0a0a0a] p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-stone-100 font-medium">{l.title}</p>
+                    <p className="text-stone-500 text-xs mt-1">
+                      {typeLabel(l.lead_type)}
+                      {l.facility_name && <> · {l.facility_name} ({l.municipality}, {l.state})</>}
+                    </p>
+                  </div>
+                  <span className={`shrink-0 text-xs px-2 py-1 border ${badge[l.status] || "border-stone-700 text-stone-500"}`}>{STATUSES.find(s => s.key === l.status)?.label || l.status}</span>
+                </div>
+                {l.note && <p className="text-stone-400 text-sm mt-3">{l.note}</p>}
+                {href && <a href={href} target="_blank" rel="noopener noreferrer" className="inline-block mt-3 text-sm text-amber-500 hover:underline break-all">Open source ↗ <span className="text-stone-600 text-xs">{href.replace(/^https?:\/\//, "").slice(0, 70)}</span></a>}
+                <textarea
+                  defaultValue={l.result_note || ""}
+                  onBlur={e => { if ((e.target.value || "") !== (l.result_note || "")) patch(l.id, { result_note: e.target.value }) }}
+                  placeholder="What happened when you checked it?"
+                  rows={2}
+                  className="w-full mt-3 bg-[#111] border border-[#2a2a2a] text-stone-300 px-3 py-2 text-sm"
+                />
+                <div className="flex flex-wrap gap-2 mt-3 text-xs">
+                  {STATUSES.filter(s => s.key !== l.status).map(s => (
+                    <button key={s.key} onClick={() => patch(l.id, { status: s.key })} className="border border-[#2a2a2a] text-stone-400 px-3 py-1 hover:border-amber-500 hover:text-amber-500">Mark {s.label.toLowerCase()}</button>
+                  ))}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}

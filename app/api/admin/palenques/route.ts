@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/adminAuth"
 import { NextRequest, NextResponse } from "next/server"
 import { Pool } from "pg"
 
@@ -8,6 +9,8 @@ const pool = new Pool({
 })
 
 export async function GET(req: NextRequest) {
+  const denied = requireAdmin()
+  if (denied) return denied
   const maestra = req.nextUrl.searchParams.get("maestra") === "true"
   const where = maestra ? "WHERE is_maestra = true" : ""
   const result = await pool.query(

@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/adminAuth"
 import { NextRequest, NextResponse } from "next/server"
 import { Pool } from "pg"
 
@@ -8,6 +9,8 @@ const pool = new Pool({
 })
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+  const denied = requireAdmin()
+  if (denied) return denied
   const body = await req.json()
   const allowed = ["is_active", "is_verified", "is_maestra"]
   const updates: string[] = []

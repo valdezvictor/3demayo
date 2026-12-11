@@ -16,3 +16,5 @@ Run on EC2 (the app's `.env.local` holds `DATABASE_URL`; never print or commit i
     psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/001_certification_and_claims.sql
     psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/002_merge_exact_duplicates.sql   # needs 001 first; idempotent
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/003_normalize_production_vocabulary.sql   # backs up originals to facilities_vocab_backup_20261210 first
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/004_research_leads.sql   # admin work queue table (additive)
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/seeds/001_research_leads.sql        # opening leads from the Task C research (idempotent, no contact data)

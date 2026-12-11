@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server"
 import { getPool } from "@/app/lib/db"
-import { cookies } from "next/headers"
+import { isAdminAuthed } from "@/lib/adminAuth"
 
 function isAuthed() {
-  return cookies().get("dm_admin_session")?.value === "authenticated"
+  return isAdminAuthed()
 }
 
 export async function GET(req: Request) {
