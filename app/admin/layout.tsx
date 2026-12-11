@@ -26,7 +26,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <div style={{ minHeight: "100vh", background: "#080808", display: "flex" }}>
-      <aside style={{ width: 220, background: "#0f0f0f", borderRight: "1px solid #1a1a1a", padding: "1.5rem 0", flexShrink: 0, position: "relative" }}>
+      <aside style={{ width: 220, background: "#0f0f0f", borderRight: "1px solid #1a1a1a", padding: "calc(1.5rem + 64px) 0 1.5rem", flexShrink: 0, position: "relative" }}>
         <div style={{ padding: "0 1.25rem 1.5rem", borderBottom: "1px solid #1a1a1a", marginBottom: "1rem" }}>
           <p style={{ color: "#c8832a", fontWeight: 800, fontSize: "0.9rem", letterSpacing: "0.08em", textTransform: "uppercase" }}>3deMayo</p>
           <p style={{ color: "#4a4440", fontSize: "0.72rem", marginTop: "0.1rem" }}>Admin Panel</p>
@@ -53,7 +53,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Link href="/" style={{ color: "#4a4440", fontSize: "0.78rem", textDecoration: "none" }}>← Back to site</Link>
         </div>
       </aside>
-      <main style={{ flex: 1, padding: "2rem", overflowY: "auto" }}>
+      <main style={{ flex: 1, padding: "calc(2rem + 64px) 2rem 2rem", overflowY: "auto" }}>
         {children}
       </main>
     </div>
