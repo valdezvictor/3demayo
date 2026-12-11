@@ -1,4 +1,5 @@
 "use client"
+import { buildInvite, Lang, Channel } from "./invites"
 import { useCallback, useEffect, useState } from "react"
 import FacilityPicker, { FacilityHit } from "../_components/FacilityPicker"
 
@@ -35,6 +36,8 @@ export default function ContactsPage() {
   const [form, setForm] = useState(emptyForm)
   const [facility, setFacility] = useState<FacilityHit | null>(null)
   const [copied, setCopied] = useState<number | null>(null)
+  const [lang, setLang] = useState<Lang>("es")
+  const [channel, setChannel] = useState<Channel>("facebook")
 
   const load = useCallback(() => {
     fetch("/api/admin/contacts")
@@ -68,6 +71,12 @@ export default function ContactsPage() {
 
   function copy(id: number, value: string) {
     navigator.clipboard?.writeText(value).then(() => { setCopied(id); setTimeout(() => setCopied(null), 1500) }).catch(() => {})
+  }
+
+  function copyInvite(c: Contact) {
+    const inv = buildInvite(lang, channel, { facilityName: c.facility_name, slug: c.facility_slug, ownerName: c.owner_name })
+    const text = inv.subject ? `Subject: ${inv.subject}\n\n${inv.body}` : inv.body
+    navigator.clipboard?.writeText(text).then(() => { setCopied(-c.id); setTimeout(() => setCopied(null), 1500) }).catch(() => {})
   }
 
   const count = (k: string) => items.filter(i => i.outreach_status === k).length
@@ -104,6 +113,11 @@ export default function ContactsPage() {
       )}
 
       <div className="flex flex-wrap gap-2 mb-5 text-xs">
+      <div className="flex flex-wrap items-center gap-2 mb-3 text-xs text-stone-400">
+        <span>Invite text:</span>
+        {(["es", "en"] as Lang[]).map(l => <button key={l} onClick={() => setLang(l)} className={`px-2 py-1 border ${lang === l ? "border-amber-600 text-amber-500" : "border-[#2a2a2a] text-stone-500"}`}>{l === "es" ? "Español" : "English"}</button>)}
+        {(["facebook", "email"] as Channel[]).map(ch => <button key={ch} onClick={() => setChannel(ch)} className={`px-2 py-1 border ${channel === ch ? "border-amber-600 text-amber-500" : "border-[#2a2a2a] text-stone-500"}`}>{ch === "facebook" ? "Facebook / DM" : "Email"}</button>)}
+      </div>
         {[{ key: "all", label: `All (${items.length})` }, ...OUTREACH.map(o => ({ key: o.key, label: `${o.label} (${count(o.key)})` }))].map(t => (
           <button key={t.key} onClick={() => setFilter(t.key)} className={`px-3 py-1 border ${filter === t.key ? "border-amber-500 text-amber-500" : "border-[#2a2a2a] text-stone-500 hover:text-stone-300"}`}>{t.label}</button>
         ))}
@@ -137,6 +151,7 @@ export default function ContactsPage() {
               <textarea defaultValue={c.notes || ""} onBlur={e => { if (e.target.value !== (c.notes || "")) patch(c.id, { notes: e.target.value }) }} placeholder="Notes" rows={2} className="w-full mt-3 bg-[#111] border border-[#2a2a2a] text-stone-300 px-3 py-2 text-sm" />
 
               <div className="flex flex-wrap items-center gap-2 mt-3 text-xs">
+                <button onClick={() => copyInvite(c)} disabled={c.outreach_status === "do_not_contact"} title={c.outreach_status === "do_not_contact" ? "Marked do not contact" : "Copy invitation text"} className="border border-stone-600 text-stone-300 px-3 py-1 hover:border-amber-600 hover:text-amber-500 disabled:opacity-40 disabled:cursor-not-allowed">{copied === -c.id ? "Copied" : "Copy invite"}</button>
                 <button onClick={() => patch(c.id, { action: "mark_contacted" })} className="border border-amber-600 text-amber-500 px-3 py-1 hover:bg-amber-600/10">Mark contacted today</button>
                 <select value={c.outreach_status} onChange={e => patch(c.id, { outreach_status: e.target.value })} className="bg-[#111] border border-[#2a2a2a] text-stone-300 px-2 py-1">
                   {OUTREACH.map(o => <option key={o.key} value={o.key}>{o.label}</option>)}
