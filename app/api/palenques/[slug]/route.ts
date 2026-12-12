@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { Pool } from "pg"
+import { pub } from "@/lib/profileMode"
 
 const pool = new Pool({
   host: 'cv-prod-db.cyfiieky5gzb.us-west-1.rds.amazonaws.com',
@@ -19,13 +20,14 @@ export async function GET(
       SELECT
         f.id, f.slug, f.name, f.facility_type,
         f.municipality, f.state, f.country,
-        f.google_maps_url, f.website, f.phone,
-        f.rating, f.review_count,
+        ${pub("google_maps_url")}, ${pub("website")}, ${pub("phone")},
+        ${pub("rating")}, ${pub("review_count")},
         f.crushing_method, f.crushing_method_detail,
         f.fermentation_vessel, f.distillation_vessel,
         f.distillation_apparatus, f.pit_fuel,
-        f.agave_species, f.brand_labels,
-        f.highlight_es, f.highlight_en, f.production_note,
+        f.agave_species, ${pub("brand_labels")},
+        ${pub("highlight_es")}, ${pub("highlight_en")}, ${pub("production_note")},
+        f.profile_mode,
         f.is_verified, f.dom_included, f.dom_eligible_municipality,
         f.created_at, f.duplicate_of
       FROM facilities f
@@ -51,6 +53,7 @@ export async function GET(
 
     let brands: unknown[] = []
     try {
+      if (facility.profile_mode === "basic") throw new Error("basic profile: brands hidden")
       const brandsResult = await pool.query(`
         SELECT
           cb.id, cb.brand_slug, cb.brand_name,
@@ -64,7 +67,7 @@ export async function GET(
       brands = brandsResult.rows
     } catch (e) {
       // brands join is optional, but log so a bad column name can't fail silently again
-      console.error("Palenque brands lookup failed:", e instanceof Error ? e.message : e)
+      if (facility.profile_mode !== "basic") console.error("Palenque brands lookup failed:", e instanceof Error ? e.message : e)
     }
 
     return NextResponse.json({ ...facility, brands })

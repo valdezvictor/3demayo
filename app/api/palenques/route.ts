@@ -4,6 +4,7 @@
 
 import { NextResponse } from "next/server"
 import { Pool } from "pg"
+import { pub } from "@/lib/profileMode"
 
 const pool = new Pool({
   host: 'cv-prod-db.cyfiieky5gzb.us-west-1.rds.amazonaws.com',
@@ -41,10 +42,10 @@ export async function GET(request: Request) {
       f.name        ILIKE $${idx}   OR
       f.municipality ILIKE $${idx}  OR
       f.state        ILIKE $${idx}  OR
-      EXISTS (
+      (f.profile_mode <> 'basic' AND EXISTS (
         SELECT 1 FROM unnest(f.brand_labels) bl
         WHERE bl ILIKE $${idx}
-      ) OR
+      )) OR
       EXISTS (
         SELECT 1 FROM unnest(f.agave_species) sp
         WHERE sp ILIKE $${idx}
@@ -67,20 +68,20 @@ export async function GET(request: Request) {
         f.state,
         f.country,
         f.agave_species,
-        f.brand_labels,
+        ${pub("brand_labels")},
         f.crushing_method,
         f.pit_fuel,
         f.dom_included,
         f.dom_eligible_municipality,
-        f.highlight_es    AS description_es,
-        f.highlight_en    AS description_en,
-        f.production_note AS maestro_name,
-        f.website,
-        f.rating,
-        f.review_count,
+        ${pub("highlight_es", "description_es")},
+        ${pub("highlight_en", "description_en")},
+        ${pub("production_note", "maestro_name")},
+        ${pub("website")},
+        ${pub("rating")},
+        ${pub("review_count")},
         f.is_verified,
         f.is_open         AS is_active,
-        f.google_maps_url,
+        ${pub("google_maps_url")},
         f.created_at
       FROM facilities f
       ${where}

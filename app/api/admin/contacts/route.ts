@@ -50,7 +50,7 @@ export async function GET(req: NextRequest) {
     const { rows } = await getPool().query(
       `SELECT c.id, c.facility_id, c.owner_name, c.contact_email, c.whatsapp, c.instagram_handle, c.facebook_url,
               c.contact_source, c.invite_hook_es, c.invite_hook_en, c.consent_status, c.outreach_status, c.last_contacted_at, c.notes, c.updated_at,
-              f.name AS facility_name, f.municipality, f.state, f.slug AS facility_slug
+              f.name AS facility_name, f.municipality, f.state, f.slug AS facility_slug, f.profile_mode
          FROM facility_contacts c
          JOIN facilities f ON f.id = c.facility_id
          ${where}

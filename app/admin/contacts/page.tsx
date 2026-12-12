@@ -9,7 +9,7 @@ interface Contact {
   instagram_handle: string | null; facebook_url: string | null; contact_source: string | null
   consent_status: string; outreach_status: string; last_contacted_at: string | null; notes: string | null
   facility_name: string; municipality: string; state: string; facility_slug: string
-  invite_hook_es: string | null; invite_hook_en: string | null
+  invite_hook_es: string | null; invite_hook_en: string | null; profile_mode: "full" | "basic"
 }
 
 const OUTREACH = [
@@ -103,6 +103,16 @@ export default function ContactsPage() {
     const d = await r.json().catch(() => ({}))
     if (!r.ok) { setError(d?.error || "Could not save"); return }
     setForm(emptyForm); setFacility(null); setAdding(false); setError(""); setSugg(null); window.history.replaceState(null, "", "/admin/contacts"); load()
+  }
+
+  async function setProfile(c: Contact, mode: "full" | "basic") {
+    const ask = mode === "basic"
+      ? `Limit ${c.facility_name} to a basic profile? The public page will keep its name, place and production facts, and hide the website, phone, map link, brands, ratings and story text. You can restore it any time.`
+      : `Restore the full public profile for ${c.facility_name}?`
+    if (!window.confirm(ask)) return
+    const r = await fetch("/api/admin/facility-profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ facility_id: c.facility_id, profile_mode: mode }) })
+    if (!r.ok) { const d = await r.json().catch(() => ({})); setError(d?.error || "Could not change the profile"); return }
+    setError(""); load()
   }
 
   async function remove(c: Contact) {
@@ -205,7 +215,10 @@ export default function ContactsPage() {
                   <p className="text-stone-100 font-medium">{c.facility_name}</p>
                   <p className="text-stone-500 text-xs mt-1">{c.municipality}, {c.state}{c.owner_name && <> · {c.owner_name}</>}</p>
                 </div>
-                <span className={`shrink-0 text-xs px-2 py-1 border ${badge[c.outreach_status] || "border-stone-700 text-stone-500"}`}>{OUTREACH.find(o => o.key === c.outreach_status)?.label || c.outreach_status}</span>
+                <span className="shrink-0 flex items-center gap-2">
+                  {c.profile_mode === "basic" && <span className="text-xs px-2 py-1 border border-purple-800 text-purple-400" title="Public page shows only name, place and production facts">Basic profile</span>}
+                  <span className={`text-xs px-2 py-1 border ${badge[c.outreach_status] || "border-stone-700 text-stone-500"}`}>{OUTREACH.find(o => o.key === c.outreach_status)?.label || c.outreach_status}</span>
+                </span>
               </div>
 
               <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm mt-3">
@@ -239,6 +252,7 @@ export default function ContactsPage() {
                 <select value={c.consent_status} onChange={e => patch(c.id, { consent_status: e.target.value })} className="bg-[#111] border border-[#2a2a2a] text-stone-300 px-2 py-1">
                   {CONSENT.map(o => <option key={o.key} value={o.key}>{o.label}</option>)}
                 </select>
+                <button onClick={() => setProfile(c, c.profile_mode === "basic" ? "full" : "basic")} className="border border-[#2a2a2a] text-stone-400 px-3 py-1 hover:border-purple-600 hover:text-purple-400">{c.profile_mode === "basic" ? "Restore full profile" : "Limit to basic profile"}</button>
                 <button onClick={() => remove(c)} className="ml-auto text-stone-600 hover:text-red-400">Delete</button>
               </div>
             </div>

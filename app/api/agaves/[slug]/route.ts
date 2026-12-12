@@ -3,6 +3,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { Pool } from 'pg'
+import { pub } from '@/lib/profileMode'
 
 const pool = new Pool({
   host: 'cv-prod-db.cyfiieky5gzb.us-west-1.rds.amazonaws.com',
@@ -72,16 +73,16 @@ export async function GET(
         f.distillation_vessel,
         f.distillation_apparatus,
         f.pit_fuel,
-        f.brand_labels,
-        f.highlight_es,
-        f.highlight_en,
-        f.production_note,
-        f.website,
-        f.phone,
-        f.rating,
-        f.review_count,
+        ${pub("brand_labels")},
+        ${pub("highlight_es")},
+        ${pub("highlight_en")},
+        ${pub("production_note")},
+        ${pub("website")},
+        ${pub("phone")},
+        ${pub("rating")},
+        ${pub("review_count")},
         f.is_verified,
-        f.google_maps_url
+        ${pub("google_maps_url")}
       FROM facilities f
       WHERE f.agave_species @> ARRAY[$1]::text[]
         AND f.duplicate_of IS NULL

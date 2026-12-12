@@ -65,9 +65,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // ── Commercial brand pages (future /marcas/[slug]) ────────────────────
     // Included now so they're indexed when pages go live
     const brandResult = await pool.query<{ brand_slug: string; created_at: Date }>(`
-      SELECT brand_slug, created_at
-      FROM commercial_brands
-      ORDER BY brand_name
+      SELECT cb.brand_slug, cb.created_at
+      FROM commercial_brands cb
+      WHERE NOT EXISTS (
+        SELECT 1 FROM palenque_brand_links pbl JOIN facilities f ON f.id = pbl.palenque_id
+        WHERE pbl.brand_id = cb.id AND f.profile_mode = 'basic'
+      )
+      ORDER BY cb.brand_name
     `)
 
     const brandUrls: MetadataRoute.Sitemap = brandResult.rows.map((row) => ({
