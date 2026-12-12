@@ -27,11 +27,14 @@ export function buildInvite(lang: Lang, channel: Channel, i: InviteInput): { sub
     if (channel === "facebook") {
       return {
         body:
-`Hola${hi ? " " + hi : ""}, mucho gusto en conectarnos.${hook ? " " + hook : ""} Soy Victor de 3deMayo. Estamos armando un registro público de productores de mezcal y destilados de agave, y ya publicamos una ficha de ${i.facilityName}:
+`Hola${hi ? " " + hi : ""}, mucho gusto en conectarnos, espero que se encuentre bien.${hook ? " " + hook : ""} Soy Victor de 3deMayo, estamos armando un registro público de productores de mezcal y destilados de agave, y ya publicamos una ficha de ${i.facilityName}:
 ${url}
 
 Si algo está incorrecto o quiere agregar su historia, fotos o contacto, puede enviarlo aquí: ${reg}
-Es gratis y usted decide qué se muestra. Si prefiere que la quitemos o no le interesa, solo dígamelo y no le escribo más. ¡Gracias!`,
+Es gratis y usted decide qué se muestra. Si prefiere que no le escriba más, solo dígamelo.
+
+Saludos
+Víctor`,
       }
     }
     return {
@@ -45,7 +48,7 @@ ${url}
 Si algo está incorrecto, o si desea agregar su historia, fotos o datos de contacto, puede hacerlo aquí: ${reg}
 Es gratis y usted decide qué información se muestra.
 
-Le escribo personalmente. Si no le interesa o prefiere que retiremos la ficha, responda a este correo y no volveré a escribirle.
+Le escribo personalmente. Si prefiere que no le vuelva a escribir, responda a este correo y no lo haré.
 
 Saludos,
 Victor Valdez
@@ -56,11 +59,14 @@ Victor Valdez
   if (channel === "facebook") {
     return {
       body:
-`Hi${hi ? " " + hi : ""}, great to connect.${hook ? " " + hook : ""} I'm Victor from 3deMayo. We're building a public registry of mezcal and agave-spirit producers, and we've published a listing for ${i.facilityName}:
+`Hi${hi ? " " + hi : ""}, great to connect, I hope you're doing well.${hook ? " " + hook : ""} I'm Victor from 3deMayo, and we're building a public registry of mezcal and agave-spirit producers, and we've published a listing for ${i.facilityName}:
 ${url}
 
 If anything is wrong, or you'd like to add your story, photos or contact info, you can send it here: ${reg}
-It's free and you decide what's shown. If you'd rather we remove it or you're not interested, just tell me and I won't message again. Thank you!`,
+It's free and you decide what's shown. If you'd rather I not message you again, just tell me.
+
+Best,
+Víctor`,
     }
   }
   return {
@@ -74,7 +80,7 @@ ${url}
 If anything is incorrect, or you'd like to add your story, photos or contact details, you can do that here: ${reg}
 It's free, and you decide what information is shown.
 
-I'm writing to you personally. If you're not interested or would like the listing removed, reply to this email and I won't contact you again.
+I'm writing to you personally. If you'd rather I not write again, reply to this email and I won't.
 
 Best,
 Victor Valdez
