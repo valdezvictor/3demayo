@@ -16,7 +16,9 @@ export default function EnrichPanel({ leadId, hasUrl, enrichment, onDone }: { le
   const [err, setErr] = useState("")
   const [copied, setCopied] = useState("")
   const a = enrichment?.anthropic, g = enrichment?.gemini
-  const latest = g || a
+  // Show whichever pass ran most recently, not always Gemini
+  const latest = a && g ? (new Date(a.at).getTime() >= new Date(g.at).getTime() ? a : g) : (g || a)
+  const latestName = latest && latest === g ? "Gemini" : "Claude"
   const missing = latest?.missing || []
 
   async function run(provider: "anthropic" | "gemini") {
@@ -66,7 +68,7 @@ export default function EnrichPanel({ leadId, hasUrl, enrichment, onDone }: { le
             )
           })}
           {missing.length > 0 && <p className="text-stone-500 text-xs">Not found yet: {missing.map(m => MISSING[m] || m).join(", ")}.</p>}
-          <p className="text-stone-600 text-xs">{latest.model} · read {latest.pages.length} page{latest.pages.length === 1 ? "" : "s"}{latest.dropped ? ` · ${latest.dropped} unsupported answer${latest.dropped === 1 ? "" : "s"} discarded` : ""}. Suggestions only; nothing is saved to Contacts or the registry.</p>
+          <p className="text-stone-600 text-xs">{latestName} pass ({latest.model}) · {new Date(latest.at).toLocaleString("en-US")} · read {latest.pages.length} page{latest.pages.length === 1 ? "" : "s"}{latest.dropped ? ` · ${latest.dropped} unsupported answer${latest.dropped === 1 ? "" : "s"} discarded` : ""}. Suggestions only; nothing is saved to Contacts or the registry.</p>
         </div>
       )}
     </div>
