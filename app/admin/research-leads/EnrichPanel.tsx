@@ -94,6 +94,7 @@ export default function EnrichPanel({ leadId, hasUrl, enrichment, onDone }: { le
               </div>
             )
           })}
+          {latest.findings.length > 0 && <a href={`/admin/contacts?from_lead=${leadId}`} className="inline-block text-xs border border-amber-600 text-amber-500 px-3 py-1 hover:bg-amber-600/10">Create contact from these findings →</a>}
           {missing.length > 0 && <p className="text-stone-500 text-xs">Not found yet: {missing.map(m => MISSING[m] || m).join(", ")}.</p>}
           <p className="text-stone-600 text-xs">{latestName} pass ({latest.model}) · {new Date(latest.at).toLocaleString("en-US")} · read {latest.pages.length} page{latest.pages.length === 1 ? "" : "s"}{latest.dropped ? ` · ${latest.dropped} unsupported answer${latest.dropped === 1 ? "" : "s"} discarded` : ""}. Suggestions only; nothing is saved to Contacts or the registry.</p>
         </div>

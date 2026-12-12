@@ -1,5 +1,6 @@
 "use client"
 import { buildInvite, Lang, Channel } from "./invites"
+import { APPLY_FIELDS, applyFinding, buildPrefill, Finding, mergeFindings } from "./prefill"
 import { useCallback, useEffect, useState } from "react"
 import FacilityPicker, { FacilityHit } from "../_components/FacilityPicker"
 
@@ -38,6 +39,7 @@ export default function ContactsPage() {
   const [copied, setCopied] = useState<number | null>(null)
   const [lang, setLang] = useState<Lang>("es")
   const [channel, setChannel] = useState<Channel>("facebook")
+  const [sugg, setSugg] = useState<{ leadId: number; title: string; findings: Finding[] } | null>(null)
 
   const load = useCallback(() => {
     fetch("/api/admin/contacts")
@@ -46,6 +48,24 @@ export default function ContactsPage() {
       .catch(e => { setError(e.message); setLoading(false) })
   }, [])
   useEffect(load, [load])
+  // Arrive from a research lead (?from_lead=ID): pre-fill the add form from its verified findings.
+  useEffect(() => {
+    const id = Number(new URLSearchParams(window.location.search).get("from_lead"))
+    if (!Number.isInteger(id) || id < 1) return
+    fetch("/api/admin/research-leads")
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error("Could not load the research lead"))))
+      .then((leads: any[]) => {
+        const l = leads.find(x => Number(x.id) === id)
+        if (!l) { setError("That research lead was not found"); return }
+        const findings = mergeFindings(l.enrichment)
+        if (!findings.length) { setError("That lead has no findings yet. Run enrichment on it first."); return }
+        setSugg({ leadId: id, title: l.title, findings })
+        if (l.facility_id && l.facility_name) setFacility({ id: l.facility_id, slug: l.facility_slug, name: l.facility_name, municipality: l.municipality, state: l.state })
+        setForm(prev => buildPrefill(findings, id, prev))
+        setAdding(true)
+      })
+      .catch(e => setError(e.message))
+  }, [])
 
   async function patch(id: number, body: Record<string, unknown>) {
     const r = await fetch("/api/admin/contacts", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, ...body }) })
@@ -59,7 +79,7 @@ export default function ContactsPage() {
     const r = await fetch("/api/admin/contacts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, facility_id: facility.id }) })
     const d = await r.json().catch(() => ({}))
     if (!r.ok) { setError(d?.error || "Could not save"); return }
-    setForm(emptyForm); setFacility(null); setAdding(false); setError(""); load()
+    setForm(emptyForm); setFacility(null); setAdding(false); setError(""); setSugg(null); window.history.replaceState(null, "", "/admin/contacts"); load()
   }
 
   async function remove(c: Contact) {
@@ -97,6 +117,19 @@ export default function ContactsPage() {
       {adding && (
         <form onSubmit={create} className="mb-6 border border-[#1e1e1e] bg-[#0a0a0a] p-5 space-y-3">
           <FacilityPicker value={facility} onPick={setFacility} />
+          {sugg && (
+            <div className="border border-[#2a2a2a] bg-[#0f0f0f] p-3 text-xs space-y-2">
+              <p className="text-stone-400">Findings from the lead &ldquo;{sugg.title}&rdquo;. Click a value to put it in the form. Green: its quote was found on the page. Amber: unverified, open the source first.</p>
+              <div className="flex flex-wrap gap-2">
+                {sugg.findings.filter(f => APPLY_FIELDS[f.field]).map((f, i) => (
+                  <span key={i} className="inline-flex items-center gap-1">
+                    <button type="button" onClick={() => setForm(prev => applyFinding(prev, f))} title={f.quote} className={`px-2 py-1 border text-left ${f.verified ? "border-green-800 text-green-400" : "border-yellow-800 text-yellow-500"}`}>{APPLY_FIELDS[f.field]}: {f.value}</button>
+                    {/^https?:\/\//i.test(f.source_url) && <a href={f.source_url} target="_blank" rel="noopener noreferrer" className="text-amber-500" title="Open the source page">↗</a>}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
           <input value={form.owner_name} onChange={e => setForm({ ...form, owner_name: e.target.value })} placeholder="Owner or maestro name (as they show it publicly)" className="w-full bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm" />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input value={form.facebook_url} onChange={e => setForm({ ...form, facebook_url: e.target.value })} placeholder="Facebook page or profile link" className="bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm" />
@@ -112,12 +145,12 @@ export default function ContactsPage() {
         </form>
       )}
 
-      <div className="flex flex-wrap gap-2 mb-5 text-xs">
       <div className="flex flex-wrap items-center gap-2 mb-3 text-xs text-stone-400">
         <span>Invite text:</span>
         {(["es", "en"] as Lang[]).map(l => <button key={l} onClick={() => setLang(l)} className={`px-2 py-1 border ${lang === l ? "border-amber-600 text-amber-500" : "border-[#2a2a2a] text-stone-500"}`}>{l === "es" ? "Español" : "English"}</button>)}
         {(["facebook", "email"] as Channel[]).map(ch => <button key={ch} onClick={() => setChannel(ch)} className={`px-2 py-1 border ${channel === ch ? "border-amber-600 text-amber-500" : "border-[#2a2a2a] text-stone-500"}`}>{ch === "facebook" ? "Facebook / DM" : "Email"}</button>)}
       </div>
+      <div className="flex flex-wrap gap-2 mb-5 text-xs">
         {[{ key: "all", label: `All (${items.length})` }, ...OUTREACH.map(o => ({ key: o.key, label: `${o.label} (${count(o.key)})` }))].map(t => (
           <button key={t.key} onClick={() => setFilter(t.key)} className={`px-3 py-1 border ${filter === t.key ? "border-amber-500 text-amber-500" : "border-[#2a2a2a] text-stone-500 hover:text-stone-300"}`}>{t.label}</button>
         ))}
