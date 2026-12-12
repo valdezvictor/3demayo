@@ -1,6 +1,6 @@
 // Turns a research lead's AI findings into a pre-filled Contacts form. Pure functions, no network.
 export interface Finding { field: string; value: string; quote: string; source_url: string; verified: boolean }
-export interface FormFields { owner_name: string; contact_email: string; whatsapp: string; instagram_handle: string; facebook_url: string; contact_source: string; notes: string }
+export interface FormFields { invite_hook_es: string; invite_hook_en: string; owner_name: string; contact_email: string; whatsapp: string; instagram_handle: string; facebook_url: string; contact_source: string; notes: string }
 
 export const APPLY_FIELDS: Record<string, string> = {
   owner_name: "Person", contact_email: "Email", whatsapp: "WhatsApp", instagram_handle: "Instagram",

@@ -49,7 +49,7 @@ export async function GET(req: NextRequest) {
   try {
     const { rows } = await getPool().query(
       `SELECT c.id, c.facility_id, c.owner_name, c.contact_email, c.whatsapp, c.instagram_handle, c.facebook_url,
-              c.contact_source, c.consent_status, c.outreach_status, c.last_contacted_at, c.notes, c.updated_at,
+              c.contact_source, c.invite_hook_es, c.invite_hook_en, c.consent_status, c.outreach_status, c.last_contacted_at, c.notes, c.updated_at,
               f.name AS facility_name, f.municipality, f.state, f.slug AS facility_slug
          FROM facility_contacts c
          JOIN facilities f ON f.id = c.facility_id
@@ -86,9 +86,9 @@ export async function POST(req: NextRequest) {
   try {
     const { rows } = await getPool().query(
       `INSERT INTO facility_contacts
-         (facility_id, owner_name, contact_email, whatsapp, instagram_handle, facebook_url, contact_source, notes)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
-      [b.facility_id, text(b.owner_name, 200), em, wa, ig, fb, source, text(b.notes, 2000)]
+         (facility_id, owner_name, contact_email, whatsapp, instagram_handle, facebook_url, contact_source, notes, invite_hook_es, invite_hook_en)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
+      [b.facility_id, text(b.owner_name, 200), em, wa, ig, fb, source, text(b.notes, 2000), text(b.invite_hook_es, 400), text(b.invite_hook_en, 400)]
     )
     return adminJson({ ok: true, id: rows[0].id }, { status: 201 })
   } catch (e: any) {
@@ -125,6 +125,8 @@ export async function PATCH(req: NextRequest) {
   }
   if (b.notes !== undefined) add("notes", text(b.notes, 2000))
   if (b.owner_name !== undefined) add("owner_name", text(b.owner_name, 200))
+  if (b.invite_hook_es !== undefined) add("invite_hook_es", text(b.invite_hook_es, 400))
+  if (b.invite_hook_en !== undefined) add("invite_hook_en", text(b.invite_hook_en, 400))
   if (b.contact_email !== undefined) { const v = email(b.contact_email); if (v === undefined) return adminJson({ error: "Invalid email" }, { status: 400 }); add("contact_email", v) }
   if (b.instagram_handle !== undefined) { const v = instagram(b.instagram_handle); if (v === undefined) return adminJson({ error: "Invalid Instagram handle" }, { status: 400 }); add("instagram_handle", v) }
   if (b.facebook_url !== undefined) { const v = facebook(b.facebook_url); if (v === undefined) return adminJson({ error: "Invalid Facebook link" }, { status: 400 }); add("facebook_url", v) }

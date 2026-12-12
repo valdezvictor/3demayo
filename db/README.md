@@ -19,3 +19,4 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/003_normalize_productio
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/004_research_leads.sql   # admin work queue table (additive)
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/seeds/001_research_leads.sql        # opening leads from the Task C research (idempotent, no contact data)
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/005_lead_enrichment.sql   # AI enrichment results on research leads (additive)
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/006_invite_hooks.sql          # per-contact invite hook sentences (additive)

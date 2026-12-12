@@ -7,6 +7,7 @@ export interface InviteInput {
   facilityName: string
   slug: string
   ownerName?: string | null
+  hook?: string | null // one personal sentence in the invite's language
 }
 
 const SITE = "https://3demayo.com"
@@ -20,12 +21,13 @@ export function buildInvite(lang: Lang, channel: Channel, i: InviteInput): { sub
   const url = `${SITE}/palenques/${i.slug}`
   const reg = `${SITE}/register`
   const hi = firstName(i.ownerName)
+  const hook = (i.hook || "").trim()
 
   if (lang === "es") {
     if (channel === "facebook") {
       return {
         body:
-`Hola${hi ? " " + hi : ""}, soy Victor de 3deMayo. Estamos armando un registro público de productores de mezcal y destilados de agave, y ya publicamos una ficha de ${i.facilityName}:
+`Hola${hi ? " " + hi : ""}, mucho gusto en conectarnos.${hook ? " " + hook : ""} Soy Victor de 3deMayo. Estamos armando un registro público de productores de mezcal y destilados de agave, y ya publicamos una ficha de ${i.facilityName}:
 ${url}
 
 Si algo está incorrecto o quiere agregar su historia, fotos o contacto, puede enviarlo aquí: ${reg}
@@ -37,7 +39,7 @@ Es gratis y usted decide qué se muestra. Si prefiere que la quitemos o no le in
       body:
 `Hola${hi ? " " + hi : ""},
 
-Soy Victor Valdez, de 3deMayo.com, un registro público de productores de mezcal y destilados de agave. Ya publicamos una ficha de ${i.facilityName}:
+${hook ? hook + "\n\n" : ""}Soy Victor Valdez, de 3deMayo.com, un registro público de productores de mezcal y destilados de agave. Ya publicamos una ficha de ${i.facilityName}:
 ${url}
 
 Si algo está incorrecto, o si desea agregar su historia, fotos o datos de contacto, puede hacerlo aquí: ${reg}
@@ -54,7 +56,7 @@ Victor Valdez
   if (channel === "facebook") {
     return {
       body:
-`Hi${hi ? " " + hi : ""}, I'm Victor from 3deMayo. We're building a public registry of mezcal and agave-spirit producers, and we've published a listing for ${i.facilityName}:
+`Hi${hi ? " " + hi : ""}, great to connect.${hook ? " " + hook : ""} I'm Victor from 3deMayo. We're building a public registry of mezcal and agave-spirit producers, and we've published a listing for ${i.facilityName}:
 ${url}
 
 If anything is wrong, or you'd like to add your story, photos or contact info, you can send it here: ${reg}
@@ -66,7 +68,7 @@ It's free and you decide what's shown. If you'd rather we remove it or you're no
     body:
 `Hi${hi ? " " + hi : ""},
 
-I'm Victor Valdez from 3deMayo.com, a public registry of mezcal and agave-spirit producers. We've published a listing for ${i.facilityName}:
+${hook ? hook + "\n\n" : ""}I'm Victor Valdez from 3deMayo.com, a public registry of mezcal and agave-spirit producers. We've published a listing for ${i.facilityName}:
 ${url}
 
 If anything is incorrect, or you'd like to add your story, photos or contact details, you can do that here: ${reg}

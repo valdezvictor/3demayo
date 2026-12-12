@@ -9,6 +9,7 @@ interface Contact {
   instagram_handle: string | null; facebook_url: string | null; contact_source: string | null
   consent_status: string; outreach_status: string; last_contacted_at: string | null; notes: string | null
   facility_name: string; municipality: string; state: string; facility_slug: string
+  invite_hook_es: string | null; invite_hook_en: string | null
 }
 
 const OUTREACH = [
@@ -26,7 +27,15 @@ const badge: Record<string, string> = {
   not_contacted: "border-stone-700 text-stone-400", contacted: "border-blue-700 text-blue-400", replied: "border-amber-600 text-amber-500",
   claimed: "border-green-700 text-green-500", declined: "border-stone-700 text-stone-500", do_not_contact: "border-red-800 text-red-400",
 }
-const emptyForm = { owner_name: "", contact_email: "", whatsapp: "", instagram_handle: "", facebook_url: "", contact_source: "business_social_profile", notes: "" }
+const emptyForm = { invite_hook_es: "", invite_hook_en: "", owner_name: "", contact_email: "", whatsapp: "", instagram_handle: "", facebook_url: "", contact_source: "business_social_profile", notes: "" }
+// The verified story hook saved in the notes by the research-lead pre-fill.
+const hookSource = (notes: string | null | undefined) => (notes || "").match(/^Story hook:\s*(.+)$/m)?.[1]?.trim() || ""
+async function draftHook(text: string): Promise<{ es: string; en: string }> {
+  const r = await fetch("/api/admin/contacts/hook", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) })
+  const d = await r.json().catch(() => ({}))
+  if (!r.ok) throw new Error(d?.error || "Could not draft")
+  return d
+}
 
 export default function ContactsPage() {
   const [items, setItems] = useState<Contact[]>([])
@@ -36,6 +45,7 @@ export default function ContactsPage() {
   const [adding, setAdding] = useState(false)
   const [form, setForm] = useState(emptyForm)
   const [facility, setFacility] = useState<FacilityHit | null>(null)
+  const [drafting, setDrafting] = useState<number | null>(null) // 0 = the add form, else a contact id
   const [copied, setCopied] = useState<number | null>(null)
   const [lang, setLang] = useState<Lang>("es")
   const [channel, setChannel] = useState<Channel>("facebook")
@@ -102,12 +112,19 @@ export default function ContactsPage() {
     load()
   }
 
+  async function draftFor(key: number, notes: string | null | undefined, apply: (d: { es: string; en: string }) => void) {
+    const src = hookSource(notes)
+    if (!src) { setError("No story hook saved in the notes yet. Type the hook sentences by hand."); return }
+    setDrafting(key); setError("")
+    try { apply(await draftHook(src)) } catch (e: any) { setError(e.message) } finally { setDrafting(null) }
+  }
+
   function copy(id: number, value: string) {
     navigator.clipboard?.writeText(value).then(() => { setCopied(id); setTimeout(() => setCopied(null), 1500) }).catch(() => {})
   }
 
   function copyInvite(c: Contact) {
-    const inv = buildInvite(lang, channel, { facilityName: c.facility_name, slug: c.facility_slug, ownerName: c.owner_name })
+    const inv = buildInvite(lang, channel, { facilityName: c.facility_name, slug: c.facility_slug, ownerName: c.owner_name, hook: lang === "es" ? c.invite_hook_es : c.invite_hook_en })
     const text = inv.subject ? `Subject: ${inv.subject}\n\n${inv.body}` : inv.body
     navigator.clipboard?.writeText(text).then(() => { setCopied(-c.id); setTimeout(() => setCopied(null), 1500) }).catch(() => {})
   }
@@ -149,6 +166,14 @@ export default function ContactsPage() {
             <input value={form.instagram_handle} onChange={e => setForm({ ...form, instagram_handle: e.target.value })} placeholder="Instagram handle" className="bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm" />
             <input value={form.contact_email} onChange={e => setForm({ ...form, contact_email: e.target.value })} placeholder="Business email" className="bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm" />
             <input value={form.whatsapp} onChange={e => setForm({ ...form, whatsapp: e.target.value })} placeholder="WhatsApp (business)" className="bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm" />
+          </div>
+          <div className="border border-[#2a2a2a] bg-[#0f0f0f] p-3 space-y-2">
+            <div className="flex items-center justify-between gap-3 text-xs text-stone-400">
+              <span>Invite hook: one personal sentence added to the invite text, in each language.</span>
+              <button type="button" disabled={drafting === 0} onClick={() => draftFor(0, form.notes, d => setForm(p => ({ ...p, invite_hook_es: d.es, invite_hook_en: d.en })))} className="shrink-0 border border-[#2a2a2a] text-stone-300 px-3 py-1 hover:border-amber-500 hover:text-amber-500 disabled:opacity-50">{drafting === 0 ? "Drafting…" : "Draft from story hook"}</button>
+            </div>
+            <textarea value={form.invite_hook_es} onChange={e => setForm({ ...form, invite_hook_es: e.target.value })} placeholder="Español: p. ej. Me llamó la atención su historia…" rows={2} className="w-full bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm" />
+            <textarea value={form.invite_hook_en} onChange={e => setForm({ ...form, invite_hook_en: e.target.value })} placeholder="English: e.g. Your story stood out to me…" rows={2} className="w-full bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm" />
           </div>
           <select value={form.contact_source} onChange={e => setForm({ ...form, contact_source: e.target.value })} className="w-full bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm">
             {SOURCES.map(s => <option key={s.key} value={s.key}>Found via: {s.label}</option>)}
@@ -195,6 +220,15 @@ export default function ContactsPage() {
               </p>
 
               <textarea defaultValue={c.notes || ""} onBlur={e => { if (e.target.value !== (c.notes || "")) patch(c.id, { notes: e.target.value }) }} placeholder="Notes" rows={2} className="w-full mt-3 bg-[#111] border border-[#2a2a2a] text-stone-300 px-3 py-2 text-sm" />
+
+              <div className="mt-3 space-y-2">
+                <div className="flex items-center justify-between gap-3 text-xs text-stone-500">
+                  <span>Invite hook (added to the invite text)</span>
+                  <button disabled={drafting === c.id || !hookSource(c.notes)} title={hookSource(c.notes) ? "Draft both sentences from the story hook in the notes" : "No “Story hook:” line in the notes"} onClick={() => draftFor(c.id, c.notes, d => patch(c.id, { invite_hook_es: d.es, invite_hook_en: d.en }))} className="border border-[#2a2a2a] text-stone-300 px-3 py-1 hover:border-amber-500 hover:text-amber-500 disabled:opacity-40">{drafting === c.id ? "Drafting…" : "Draft from story hook"}</button>
+                </div>
+                <textarea key={`es${c.id}${c.invite_hook_es}`} defaultValue={c.invite_hook_es || ""} onBlur={e => { if (e.target.value !== (c.invite_hook_es || "")) patch(c.id, { invite_hook_es: e.target.value }) }} placeholder="Español" rows={2} className="w-full bg-[#111] border border-[#2a2a2a] text-stone-300 px-3 py-2 text-sm" />
+                <textarea key={`en${c.id}${c.invite_hook_en}`} defaultValue={c.invite_hook_en || ""} onBlur={e => { if (e.target.value !== (c.invite_hook_en || "")) patch(c.id, { invite_hook_en: e.target.value }) }} placeholder="English" rows={2} className="w-full bg-[#111] border border-[#2a2a2a] text-stone-300 px-3 py-2 text-sm" />
+              </div>
 
               <div className="flex flex-wrap items-center gap-2 mt-3 text-xs">
                 <button onClick={() => copyInvite(c)} disabled={c.outreach_status === "do_not_contact"} title={c.outreach_status === "do_not_contact" ? "Marked do not contact" : "Copy invitation text"} className="border border-stone-600 text-stone-300 px-3 py-1 hover:border-amber-600 hover:text-amber-500 disabled:opacity-40 disabled:cursor-not-allowed">{copied === -c.id ? "Copied" : "Copy invite"}</button>
