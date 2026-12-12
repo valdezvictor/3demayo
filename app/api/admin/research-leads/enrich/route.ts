@@ -22,11 +22,29 @@ async function loadPages(sourceUrl: string): Promise<PageText[]> {
   const main = await fetchHtml(sourceUrl)
   const first: PageData = extractPage(main.html, main.url)
   const pages: PageText[] = [{ url: main.url, text: first.text }]
-  for (const u of pickAboutLinks(first, 3)) {
-    try { const p = await fetchHtml(u); pages.push({ url: p.url, text: extractPage(p.html, p.url).text }) } catch { /* optional page */ }
+  const seen = new Set<string>([main.url.split("#")[0]])
+  const queue: string[] = []
+  // The site's home page usually names the family and links to the story and contact pages.
+  let rootUrl = ""
+  try { rootUrl = new URL("/", main.url).toString() } catch { /* ignore */ }
+  if (rootUrl && !seen.has(rootUrl)) {
+    try {
+      const r = await fetchHtml(rootUrl)
+      const rp = extractPage(r.html, r.url)
+      seen.add(r.url.split("#")[0]); seen.add(rootUrl)
+      pages.push({ url: r.url, text: rp.text })
+      queue.push(...pickAboutLinks(rp, 3))
+    } catch { /* optional page */ }
   }
-  let budget = 40000
-  return pages.map(p => { const t = p.text.slice(0, Math.max(2000, budget)); budget -= t.length; return { url: p.url, text: t } })
+  queue.push(...pickAboutLinks(first, 3))
+  let extras = 0
+  for (const u of queue) {
+    if (extras >= 3 || seen.has(u.split("#")[0])) continue
+    seen.add(u.split("#")[0])
+    try { const p = await fetchHtml(u); pages.push({ url: p.url, text: extractPage(p.html, p.url).text }); extras++ } catch { /* optional page */ }
+  }
+  let budget = 70000
+  return pages.map(p => { const t = p.text.slice(0, Math.min(25000, Math.max(2000, budget))); budget -= t.length; return { url: p.url, text: t } })
 }
 
 export async function POST(req: NextRequest) {
@@ -60,7 +78,7 @@ export async function POST(req: NextRequest) {
       const have = new Set(pages.map(p => p.url))
       const extra = Array.from(new Set<string>((parsed?.findings || []).map((f: any) => String(f?.source_url || "")).filter((u: string) => /^https?:\/\//i.test(u) && !have.has(u)))).slice(0, 4)
       for (const u of extra) {
-        try { const p = await fetchHtml(u); pages = pages.concat([{ url: u, text: extractPage(p.html, p.url).text.slice(0, 12000) }]) } catch { /* stays unverified */ }
+        try { const p = await fetchHtml(u); pages = pages.concat([{ url: u, text: extractPage(p.html, p.url).text.slice(0, 25000) }]) } catch { /* stays unverified */ }
       }
     }
 

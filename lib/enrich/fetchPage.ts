@@ -120,7 +120,7 @@ export function extractPage(html: string, baseUrl: string): PageData {
     if (SOCIAL.test(u.hostname)) { social.add(u.toString().split("#")[0]); continue }
     internal.push({ url: u.toString().split("#")[0], label })
   }
-  let text = decodeEntities(cleaned.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim().slice(0, 20000)
+  let text = decodeEntities(cleaned.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim().slice(0, 60000)
   const extra: string[] = []
   mail.forEach(x => extra.push(`mailto: ${x}`))
   tel.forEach(x => extra.push(`tel: ${x}`))
