@@ -61,6 +61,19 @@ export default function ContactsPage() {
         if (!findings.length) { setError("That lead has no findings yet. Run enrichment on it first."); return }
         setSugg({ leadId: id, title: l.title, findings })
         if (l.facility_id && l.facility_name) setFacility({ id: l.facility_id, slug: l.facility_slug, name: l.facility_name, municipality: l.municipality, state: l.state })
+        else {
+          // The lead is not linked to a listing: try the name before the colon in its title ("Real Minero: family and contacts").
+          const guess = String(l.title || "").split(":")[0].trim()
+          if (guess.length >= 2) {
+            fetch(`/api/admin/facility-search?q=${encodeURIComponent(guess)}`)
+              .then(r => (r.ok ? r.json() : []))
+              .then((hits: FacilityHit[]) => {
+                if (Array.isArray(hits) && hits.length === 1) setFacility(hits[0])
+                else setError(hits?.length ? `This lead is not linked to a listing and “${guess}” matches ${hits.length}. Pick the right one above, then save.` : `This lead is not linked to a listing and nothing matches “${guess}”. Search for the listing above, then save.`)
+              })
+              .catch(() => setError("This lead is not linked to a listing. Pick one above, then save."))
+          } else setError("This lead is not linked to a listing. Pick one above, then save.")
+        }
         setForm(prev => buildPrefill(findings, id, prev))
         setAdding(true)
       })
@@ -75,7 +88,7 @@ export default function ContactsPage() {
 
   async function create(e: React.FormEvent) {
     e.preventDefault()
-    if (!facility) { setError("Pick a listing first"); return }
+    if (!facility) { setError("Pick the listing this contact belongs to (search box at the top of the form), then save."); return }
     const r = await fetch("/api/admin/contacts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, facility_id: facility.id }) })
     const d = await r.json().catch(() => ({}))
     if (!r.ok) { setError(d?.error || "Could not save"); return }
