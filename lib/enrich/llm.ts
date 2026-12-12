@@ -30,14 +30,14 @@ export async function runLlm(p: Provider, system: string, user: string): Promise
   if (p === "anthropic") {
     const d = await post("https://api.anthropic.com/v1/messages",
       { "x-api-key": process.env.ANTHROPIC_API_KEY!, "anthropic-version": "2023-06-01" },
-      { model: modelName(p), max_tokens: 4000, temperature: 0, system, messages: [{ role: "user", content: user }] })
+      { model: modelName(p), max_tokens: 4000, system, messages: [{ role: "user", content: user }] })
     return (d?.content || []).map((c: any) => (c?.type === "text" ? c.text : "")).join("")
   }
   const d = await post(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName(p))}:generateContent`,
     { "x-goog-api-key": process.env.GEMINI_API_KEY! },
     { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }],
-      tools: [{ google_search: {} }], generationConfig: { temperature: 0 } })
+      tools: [{ google_search: {} }] })
   return (d?.candidates?.[0]?.content?.parts || []).map((x: any) => x?.text || "").join("")
 }
 
