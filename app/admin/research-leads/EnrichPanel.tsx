@@ -15,6 +15,7 @@ export default function EnrichPanel({ leadId, hasUrl, enrichment, onDone }: { le
   const [busy, setBusy] = useState<"" | "anthropic" | "gemini">("")
   const [err, setErr] = useState("")
   const [copied, setCopied] = useState("")
+  const [url, setUrl] = useState("")
   const a = enrichment?.anthropic, g = enrichment?.gemini
   // Show whichever pass ran most recently, not always Gemini
   const latest = a && g ? (new Date(a.at).getTime() >= new Date(g.at).getTime() ? a : g) : (g || a)
@@ -31,11 +32,37 @@ export default function EnrichPanel({ leadId, hasUrl, enrichment, onDone }: { le
     } catch { setErr("Could not reach the server") }
     setBusy("")
   }
+  async function saveUrlAndRun() {
+    const u = url.trim()
+    if (!/^https?:\/\/\S+$/i.test(u)) { setErr("Enter a full web address starting with http:// or https://"); return }
+    setBusy("anthropic"); setErr("")
+    try {
+      const pr = await fetch("/api/admin/research-leads", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: leadId, source_url: u }) })
+      if (!pr.ok) { const d = await pr.json().catch(() => ({})); setErr(d?.error || "Could not save the URL"); setBusy(""); return }
+      const r = await fetch("/api/admin/research-leads/enrich", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: leadId, provider: "anthropic" }) })
+      if (!r.ok) { const d = await r.json().catch(() => ({})); setErr(d?.error || "Enrichment failed") }
+      onDone()
+    } catch { setErr("Could not reach the server") }
+    setBusy("")
+  }
   function copy(key: string, v: string) {
     navigator.clipboard?.writeText(v).then(() => { setCopied(key); setTimeout(() => setCopied(""), 1200) }).catch(() => {})
   }
 
-  if (!hasUrl) return null
+  if (!hasUrl) {
+    return (
+      <div className="mt-4 border-t border-[#1e1e1e] pt-3">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="text-stone-500">AI enrichment</span>
+          <input value={url} onChange={e => setUrl(e.target.value)} placeholder="Paste a source URL to read (https://…)" className="flex-1 min-w-[12rem] bg-[#111] border border-[#2a2a2a] text-stone-300 px-2 py-1" />
+          <button disabled={!!busy || !url.trim()} onClick={saveUrlAndRun} className="border border-[#2a2a2a] text-stone-300 px-3 py-1 hover:border-amber-500 hover:text-amber-500 disabled:opacity-50">
+            {busy ? "Reading the site…" : "Save URL & enrich with Claude"}
+          </button>
+        </div>
+        {err && <p className="mt-2 text-xs text-red-400">{err}</p>}
+      </div>
+    )
+  }
   return (
     <div className="mt-4 border-t border-[#1e1e1e] pt-3">
       <div className="flex flex-wrap items-center gap-2 text-xs">
