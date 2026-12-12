@@ -6,3 +6,4 @@ node_modules/
 *.bak2
 .DS_Store
 *.bak.*
+__pycache__/
