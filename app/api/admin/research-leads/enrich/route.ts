@@ -64,13 +64,19 @@ export async function POST(req: NextRequest) {
   const lead = rows[0]
   if (!lead) return adminJson({ error: "Lead not found" }, { status: 404 })
   if (!lead.source_url) return adminJson({ error: "Add a source URL to this lead first" }, { status: 400 })
+  try {
+    const host = new URL(lead.source_url).hostname.replace(/^www\./, "").toLowerCase()
+    if (/(^|\.)(facebook\.com|fb\.com|instagram\.com|linkedin\.com|tiktok\.com|x\.com|twitter\.com|wa\.me)$/.test(host)) {
+      return adminJson({ error: "Social pages need a login and cannot be read automatically. Copy what the page shows into the Contacts tab or this lead's note, or ask the owner to send details through the register form." }, { status: 422 })
+    }
+  } catch { /* an invalid URL is reported by the fetch below */ }
   if (overLimit()) return adminJson({ error: "Enrichment limit reached for this hour" }, { status: 429 })
 
   try {
     let pages = await loadPages(lead.source_url)
     const known: Finding[] = provider === "gemini" ? (lead.enrichment?.anthropic?.findings || []).filter((f: Finding) => f.verified) : []
     const missing = provider === "gemini" ? missingFields(known) : undefined
-    const answer = await runLlm(provider, SYSTEM_RULES, buildUserPrompt(pages, { leadTitle: lead.title, note: lead.note, missing, known, web: provider === "gemini" }))
+    const answer = await runLlm(provider, SYSTEM_RULES, buildUserPrompt(provider === "gemini" ? pages.map(p => ({ url: p.url, text: p.text.slice(0, 6000) })) : pages, { leadTitle: lead.title, note: lead.note, missing, known, web: provider === "gemini" }))
     const parsed = parseJsonObject(answer)
 
     if (provider === "gemini") {
