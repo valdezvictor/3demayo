@@ -35,6 +35,10 @@ export default function ResearchLeadsPage() {
   const [form, setForm] = useState({ title: "", lead_type: "source_check", source_url: "", note: "" })
   const [facility, setFacility] = useState<FacilityHit | null>(null)
   const [autoEnrich, setAutoEnrich] = useState(true)
+  const [editing, setEditing] = useState<number | null>(null)
+  const [edit, setEdit] = useState({ title: "", lead_type: "source_check", source_url: "", note: "" })
+  const [editFacility, setEditFacility] = useState<FacilityHit | null>(null)
+  const [reRead, setReRead] = useState(true)
 
   const load = useCallback(() => {
     fetch("/api/admin/research-leads")
@@ -48,6 +52,28 @@ export default function ResearchLeadsPage() {
     const r = await fetch("/api/admin/research-leads", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, ...body }) })
     if (!r.ok) { const d = await r.json().catch(() => ({})); setError(d?.error || "Update failed"); return }
     setError(""); load()
+  }
+
+  function startEdit(l: Lead) {
+    setEditing(l.id)
+    setEdit({ title: l.title, lead_type: l.lead_type, source_url: l.source_url || "", note: l.note || "" })
+    setEditFacility(l.facility_id && l.facility_name ? { id: l.facility_id, slug: l.facility_slug || "", name: l.facility_name, municipality: l.municipality || "", state: l.state || "" } : null)
+    setReRead(true); setError("")
+  }
+
+  async function saveEdit(l: Lead) {
+    const urlChanged = edit.source_url.trim() !== (l.source_url || "")
+    const r = await fetch("/api/admin/research-leads", {
+      method: "PATCH", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: l.id, title: edit.title, lead_type: edit.lead_type, source_url: edit.source_url, note: edit.note, facility_id: editFacility?.id ?? null }),
+    })
+    if (!r.ok) { const d = await r.json().catch(() => ({})); setError(d?.error || "Could not save the changes"); return }
+    setEditing(null); setError(""); load()
+    if (urlChanged && reRead && edit.source_url.trim()) {
+      const er = await fetch("/api/admin/research-leads/enrich", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: l.id, provider: "anthropic" }) })
+      if (!er.ok) { const ed = await er.json().catch(() => ({})); setError(`Saved, but reading the new source did not run: ${ed?.error || "unknown error"}`) }
+      load()
+    }
   }
 
   async function create(e: React.FormEvent) {
@@ -122,7 +148,30 @@ export default function ResearchLeadsPage() {
                   </div>
                   <span className={`shrink-0 text-xs px-2 py-1 border ${badge[l.status] || "border-stone-700 text-stone-500"}`}>{STATUSES.find(s => s.key === l.status)?.label || l.status}</span>
                 </div>
-                {l.note && <p className="text-stone-400 text-sm mt-3">{l.note}</p>}
+                {editing === l.id ? (
+                  <div className="mt-3 border border-[#2a2a2a] bg-[#0f0f0f] p-4 space-y-3">
+                    <input value={edit.title} onChange={e => setEdit({ ...edit, title: e.target.value })} placeholder="Title" className="w-full bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm" />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <select value={edit.lead_type} onChange={e => setEdit({ ...edit, lead_type: e.target.value })} className="bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm">
+                        {TYPES.map(t => <option key={t.key} value={t.key}>{t.label}</option>)}
+                      </select>
+                      <input value={edit.source_url} onChange={e => setEdit({ ...edit, source_url: e.target.value })} placeholder="Source URL (https://…)" className="bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm" />
+                    </div>
+                    <FacilityPicker value={editFacility} onPick={setEditFacility} />
+                    <textarea value={edit.note} onChange={e => setEdit({ ...edit, note: e.target.value })} rows={3} placeholder="Note" className="w-full bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm" />
+                    <p className="text-xs text-stone-500">Changing the source URL clears this lead&rsquo;s AI findings, because they came from the old page.</p>
+                    <label className="flex items-center gap-2 text-xs text-stone-400"><input type="checkbox" checked={reRead} onChange={e => setReRead(e.target.checked)} /> Read the new source with Claude after saving (only if the URL changed)</label>
+                    <div className="flex gap-2 text-xs">
+                      <button onClick={() => saveEdit(l)} className="bg-amber-600 text-black px-4 py-2">Save changes</button>
+                      <button onClick={() => setEditing(null)} className="border border-[#2a2a2a] text-stone-400 px-4 py-2 hover:text-stone-200">Cancel</button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {l.note && <p className="text-stone-400 text-sm mt-3">{l.note}</p>}
+                    <button onClick={() => startEdit(l)} className="mt-2 text-xs text-stone-500 hover:text-amber-500">Edit lead</button>
+                  </>
+                )}
                 {href && <a href={href} target="_blank" rel="noopener noreferrer" className="inline-block mt-3 text-sm text-amber-500 hover:underline break-all">Open source ↗ <span className="text-stone-600 text-xs">{href.replace(/^https?:\/\//, "").slice(0, 70)}</span></a>}
                 <textarea
                   defaultValue={l.result_note || ""}

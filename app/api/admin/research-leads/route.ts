@@ -101,6 +101,22 @@ export async function PATCH(req: NextRequest) {
     const u = cleanUrl(b.source_url)
     if (u === undefined) return adminJson({ error: "Source URL must start with http:// or https://" }, { status: 400 })
     add("source_url", u)
+    // A different URL makes the old AI findings stale: clear them so nothing from the wrong page is applied by mistake.
+    const i = vals.length
+    sets.push(`enrichment = CASE WHEN source_url IS DISTINCT FROM $${i} THEN NULL ELSE enrichment END`)
+    sets.push(`enriched_at = CASE WHEN source_url IS DISTINCT FROM $${i} THEN NULL ELSE enriched_at END`)
+  }
+  if (b.lead_type !== undefined) {
+    if (!TYPES.includes(b.lead_type)) return adminJson({ error: "Invalid lead type" }, { status: 400 })
+    add("lead_type", b.lead_type)
+  }
+  if (b.facility_id !== undefined) {
+    if (b.facility_id === null) add("facility_id", null)
+    else {
+      const fid = Number(b.facility_id)
+      if (!Number.isInteger(fid) || fid < 1) return adminJson({ error: "Invalid listing" }, { status: 400 })
+      add("facility_id", fid)
+    }
   }
   if (sets.length === 0) return adminJson({ error: "Nothing to update" }, { status: 400 })
   sets.push("updated_at = now()")
@@ -109,8 +125,8 @@ export async function PATCH(req: NextRequest) {
     const r = await getPool().query(`UPDATE research_leads SET ${sets.join(", ")} WHERE id = $${vals.length}`, vals)
     if (r.rowCount === 0) return adminJson({ error: "Lead not found" }, { status: 404 })
     return adminJson({ ok: true })
-  } catch (e) {
+  } catch (e: any) {
     console.error("research-leads PATCH failed", e)
-    return adminJson({ error: "Could not update the lead" }, { status: 500 })
+    return adminJson({ error: e?.code === "23503" ? "That listing does not exist" : "Could not update the lead" }, { status: e?.code === "23503" ? 400 : 500 })
   }
 }
