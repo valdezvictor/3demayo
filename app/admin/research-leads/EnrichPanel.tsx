@@ -14,12 +14,14 @@ const LABEL: Record<string, string> = {
 const MISSING: Record<string, string> = { owner_name: "owner or family name", contact_point: "a business contact point", location: "location" }
 const safeHref = (u: string) => (/^https?:\/\//i.test(u) ? u : null)
 
-export default function EnrichPanel({ leadId, hasUrl, facilityName, enrichment, onDone }: { leadId: number; hasUrl: boolean; facilityName: string | null; enrichment: { anthropic?: Pass; gemini?: Pass } | null; onDone: () => void }) {
+export default function EnrichPanel({ leadId, hasUrl, facilityName, pastedText, enrichment, onDone }: { leadId: number; hasUrl: boolean; facilityName: string | null; pastedText: string | null; enrichment: { anthropic?: Pass; gemini?: Pass } | null; onDone: () => void }) {
   const [busy, setBusy] = useState<"" | "anthropic" | "gemini">("")
   const [err, setErr] = useState("")
   const [copied, setCopied] = useState("")
   const [url, setUrl] = useState("")
   const [applied, setApplied] = useState<Record<string, string>>({})
+  const [pasteOpen, setPasteOpen] = useState(false)
+  const [paste, setPaste] = useState(pastedText || "")
   const a = enrichment?.anthropic, g = enrichment?.gemini
   // Show whichever pass ran most recently, not always Gemini
   const latest = a && g ? (new Date(a.at).getTime() >= new Date(g.at).getTime() ? a : g) : (g || a)
@@ -63,6 +65,33 @@ export default function EnrichPanel({ leadId, hasUrl, facilityName, enrichment, 
       setApplied(a => ({ ...a, [key]: d.changed ? "applied" : "already set" })); onDone(); return
     }
   }
+  async function savePasteAndRun() {
+    const t = paste.trim()
+    setBusy("anthropic"); setErr("")
+    try {
+      const pr = await fetch("/api/admin/research-leads", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: leadId, pasted_text: t }) })
+      if (!pr.ok) { const d = await pr.json().catch(() => ({})); setErr(d?.error || "Could not save the text"); setBusy(""); return }
+      if (t) {
+        const r = await fetch("/api/admin/research-leads/enrich", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: leadId, provider: "anthropic" }) })
+        if (!r.ok) { const d = await r.json().catch(() => ({})); setErr(d?.error || "Enrichment failed") }
+      }
+      setPasteOpen(false); onDone()
+    } catch { setErr("Could not reach the server") }
+    setBusy("")
+  }
+  const pastePanel = (
+    <div className="mt-2 text-xs">
+      <button onClick={() => setPasteOpen(o => !o)} className="text-stone-500 hover:text-amber-500">{pasteOpen ? "Hide paste box" : pastedText ? "Edit pasted text" : "Paste text instead (e.g. a Facebook About section)"}</button>
+      {pasteOpen && (
+        <div className="mt-2 space-y-2">
+          <textarea value={paste} onChange={e => setPaste(e.target.value)} rows={7} placeholder="Copy the About / contact section of the page and paste it here. Only text the business published about itself." className="w-full bg-[#111] border border-[#2a2a2a] text-stone-300 px-3 py-2 text-sm" />
+          <p className="text-stone-600">Up to 20,000 characters. Stays private in the admin. The AI may only report what this text says, with the exact sentence; the source link points to the page&rsquo;s own URL (set it with Edit lead). Clear the box and save to remove it.</p>
+          <button disabled={!!busy} onClick={savePasteAndRun} className="border border-[#2a2a2a] text-stone-300 px-3 py-1 hover:border-amber-500 hover:text-amber-500 disabled:opacity-50">{busy ? "Reading…" : paste.trim() ? "Save text & enrich with Claude" : "Save (clears the text)"}</button>
+        </div>
+      )}
+    </div>
+  )
+
   function copy(key: string, v: string) {
     navigator.clipboard?.writeText(v).then(() => { setCopied(key); setTimeout(() => setCopied(""), 1200) }).catch(() => {})
   }
@@ -78,6 +107,7 @@ export default function EnrichPanel({ leadId, hasUrl, facilityName, enrichment, 
           </button>
         </div>
         {err && <p className="mt-2 text-xs text-red-400">{err}</p>}
+        {pastePanel}
       </div>
     )
   }
@@ -95,6 +125,7 @@ export default function EnrichPanel({ leadId, hasUrl, facilityName, enrichment, 
         )}
       </div>
       {err && <p className="mt-2 text-xs text-red-400">{err}</p>}
+      {pastePanel}
       {latest && (
         <div className="mt-3 space-y-2">
           {latest.findings.length === 0 && <p className="text-stone-500 text-xs">Nothing could be confirmed on those pages.</p>}

@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
   try {
     const { rows } = await getPool().query(
       `SELECT l.id, l.facility_id, l.title, l.lead_type, l.source_url, l.note, l.status, l.result_note,
-              l.created_by, l.checked_at, l.created_at, l.updated_at, l.enrichment, l.enriched_at,
+              l.created_by, l.checked_at, l.created_at, l.updated_at, l.enrichment, l.enriched_at, l.pasted_text,
               f.name AS facility_name, f.municipality, f.state, f.slug AS facility_slug
          FROM research_leads l
          LEFT JOIN facilities f ON f.id = l.facility_id
@@ -105,6 +105,11 @@ export async function PATCH(req: NextRequest) {
     const i = vals.length
     sets.push(`enrichment = CASE WHEN source_url IS DISTINCT FROM $${i} THEN NULL ELSE enrichment END`)
     sets.push(`enriched_at = CASE WHEN source_url IS DISTINCT FROM $${i} THEN NULL ELSE enriched_at END`)
+  }
+  if (b.pasted_text !== undefined) {
+    const t = typeof b.pasted_text === "string" ? b.pasted_text.replace(/\r\n/g, "\n").trim() : ""
+    if (t.length > 20000) return adminJson({ error: "Pasted text is limited to 20,000 characters. Paste only the About / contact sections." }, { status: 400 })
+    add("pasted_text", t === "" ? null : t)
   }
   if (b.lead_type !== undefined) {
     if (!TYPES.includes(b.lead_type)) return adminJson({ error: "Invalid lead type" }, { status: 400 })

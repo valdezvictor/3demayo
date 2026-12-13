@@ -18,6 +18,8 @@ function overLimit(): boolean {
   return false
 }
 
+const SOCIAL = /(^|\.)(facebook\.com|fb\.com|instagram\.com|linkedin\.com|tiktok\.com|x\.com|twitter\.com|wa\.me)$/
+
 async function loadPages(sourceUrl: string): Promise<PageText[]> {
   const main = await fetchHtml(sourceUrl)
   const first: PageData = extractPage(main.html, main.url)
@@ -60,20 +62,31 @@ export async function POST(req: NextRequest) {
   if (problem) return adminJson({ error: problem }, { status: 503 })
 
   const pool = getPool()
-  const { rows } = await pool.query("SELECT id, title, note, source_url, enrichment FROM research_leads WHERE id = $1", [id])
+  const { rows } = await pool.query("SELECT id, title, note, source_url, enrichment, pasted_text FROM research_leads WHERE id = $1", [id])
   const lead = rows[0]
   if (!lead) return adminJson({ error: "Lead not found" }, { status: 404 })
-  if (!lead.source_url) return adminJson({ error: "Add a source URL to this lead first" }, { status: 400 })
+  const pasted: string = typeof lead.pasted_text === "string" ? lead.pasted_text.trim() : ""
+  if (!lead.source_url && !pasted) return adminJson({ error: "Add a source URL to this lead first, or paste text copied from the page" }, { status: 400 })
+  let isSocial = false
   try {
     const host = new URL(lead.source_url).hostname.replace(/^www\./, "").toLowerCase()
-    if (/(^|\.)(facebook\.com|fb\.com|instagram\.com|linkedin\.com|tiktok\.com|x\.com|twitter\.com|wa\.me)$/.test(host)) {
-      return adminJson({ error: "Social pages need a login and cannot be read automatically. Copy what the page shows into the Contacts tab or this lead's note, or ask the owner to send details through the register form." }, { status: 422 })
-    }
+    isSocial = SOCIAL.test(host)
   } catch { /* an invalid URL is reported by the fetch below */ }
+  if (isSocial && !pasted) {
+    return adminJson({ error: "Social pages need a login and cannot be read automatically. Paste the page's About text into this lead (Paste text), and it will be read from there." }, { status: 422 })
+  }
   if (overLimit()) return adminJson({ error: "Enrichment limit reached for this hour" }, { status: 429 })
 
   try {
-    let pages = await loadPages(lead.source_url)
+    let pages: PageText[] = []
+    if (lead.source_url && !isSocial) {
+      try { pages = await loadPages(lead.source_url) } catch (e) { if (!pasted) throw e } // with pasted text, a page that will not load is not fatal
+    }
+    // Text the admin pasted is read like one more page; quotes are verified against it, and the source link points at the page it came from.
+    if (pasted) {
+      const base = lead.source_url ? String(lead.source_url).split("#")[0] : "https://3demayo.com/admin/research-leads"
+      pages = pages.concat([{ url: isSocial ? base : `${base}#pasted-text`, text: pasted.slice(0, 20000) }])
+    }
     const known: Finding[] = provider === "gemini" ? (lead.enrichment?.anthropic?.findings || []).filter((f: Finding) => f.verified) : []
     const missing = provider === "gemini" ? missingFields(known) : undefined
     const answer = await runLlm(provider, SYSTEM_RULES, buildUserPrompt(provider === "gemini" ? pages.map(p => ({ url: p.url, text: p.text.slice(0, 6000) })) : pages, { leadTitle: lead.title, note: lead.note, missing, known, web: provider === "gemini" }))
