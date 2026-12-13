@@ -22,6 +22,7 @@ distillation_apparatus: alambique | olla-de-barro | campanilla | refrescadera ; 
 pit_fuel (oven fuel): encino | mezquite | otro. agave_species: the Latin name as written (e.g. "Agave cupreata"), one finding per species, only if the quote names it.
 If the page names something that is not on a list (for example a "Filipino still"), report it with the page's own words as the value and the quote; it will be shown but not applied.
 Do not infer a method from a product name or an image caption.
+A producer's production site and its shop or office are often different places (many palenques receive visitors by appointment only and publish no address). Give the palenque's location and any shop or office address as SEPARATE "location" findings, each starting with what it is ("Palenque: ...", "Store: ...") and each with its own quote. Never combine them, and never work out a street address that the page does not state.
 If a field is not present, leave it out.`
 
 export function buildUserPrompt(pages: PageText[], opts: { leadTitle: string; note?: string | null; missing?: string[]; known?: Finding[]; web?: boolean }): string {
