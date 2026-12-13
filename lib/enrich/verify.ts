@@ -14,7 +14,7 @@ Owner/family names: only what the business says about itself on its own pages. G
 Every finding needs the exact sentence or line it came from copied verbatim ("quote") and the URL of the page ("source_url").
 Reply with ONE JSON object and nothing else:
 {"findings":[{"field":"owner_name|contact_email|whatsapp|instagram_handle|facebook_url|linkedin_url|website|location|products_species|story_hook|crushing_method|fermentation_vessel|distillation_apparatus|distillation_vessel|pit_fuel|agave_species","value":"...","quote":"...","source_url":"..."}]}
-"story_hook" is one short sentence (<=200 chars) about the family or palenque's story that a respectful invitation could mention.
+"story_hook" is one short sentence (<=200 chars) about the family or palenque's story that a respectful invitation could mention. It must not state any year, number or generation count that is not in its own quote; if the quote does not give a year or count, leave the number out of the sentence. The same goes for "location" and "products_species".
 Production methods (only when the page states them for THIS producer's own production; never for another brand, a multi-village project, or a single bottling unless the page says that is how the palenque works):
 use these exact tokens as the value, one finding per token, and quote the sentence that says it:
 crushing_method: tahona | mazo | desgarradora | molino ; fermentation_vessel: madera | mamposteria | cuero | acero ;
@@ -87,6 +87,28 @@ function numbersOk(value: string, pageText: string): boolean {
   return nums.every(n => (" " + hay + " ").includes(" " + n + " ") || pageText.includes(n))
 }
 
+// Every number a descriptive value states (a year, a generation count, "20 min") must be in the quote itself,
+// in digits, a number word or an ordinal, English or Spanish. Page-wide presence is not enough: it let
+// "since 1840, six generations" ride on a quote that only named a great-grandfather.
+const NUM_WORDS: Record<string, number> = {
+  two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+  dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, doce: 12,
+  first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10,
+  primer: 1, primero: 1, primera: 1, segundo: 2, segunda: 2, tercer: 3, tercero: 3, tercera: 3, cuarto: 4, cuarta: 4,
+  quinto: 5, quinta: 5, sexto: 6, sexta: 6, septimo: 7, septima: 7, octavo: 8, octava: 8, noveno: 9, novena: 9, decimo: 10, decima: 10,
+}
+function numbersIn(text: string): Set<number> {
+  const out = new Set<number>()
+  const t = text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+  for (const d of t.match(/\d+/g) || []) out.add(parseInt(d, 10))
+  for (const w of t.match(/[a-z]+/g) || []) if (NUM_WORDS[w]) out.add(NUM_WORDS[w])
+  return out
+}
+export function numbersInQuote(value: string, quote: string): boolean {
+  const q = numbersIn(quote)
+  return Array.from(numbersIn(value)).every(n => q.has(n))
+}
+
 function valueOnPages(field: Field, value: string, pages: PageText[]): boolean {
   const hay = pages.map(p => p.text).join("\n")
   const lower = hay.toLowerCase()
@@ -102,7 +124,7 @@ function valueOnPages(field: Field, value: string, pages: PageText[]): boolean {
       } catch { return false }
     }
     case "owner_name": return true // checked with ownerOk against the quote and page
-    default: return numbersOk(value, hay) // location / species / story: quote plus any numbers must be on the page
+    default: return numbersOk(value, hay) // location / species / story: any numbers must at least be on the page (the quote check is below)
   }
 }
 
@@ -123,7 +145,8 @@ export function verifyFindings(raw: unknown, pages: PageText[], allowOffPage: bo
     const valueOk = valueOnPages(field, value, page ? [page] : [])
     const nameOk = field !== "owner_name" || (!!page && ownerOk(value, quote, page.text))
     const methodOk = !field || !isMethodField(field) || methodSupported(field, value || "", quote) !== false
-    const verified = !!page && urls.has(src) && quoteOk && valueOk && nameOk && methodOk
+    const claimOk = field !== "story_hook" && field !== "location" && field !== "products_species" ? true : numbersInQuote(value || "", quote)
+    const verified = !!page && urls.has(src) && quoteOk && valueOk && nameOk && methodOk && claimOk
     if (!verified && !allowOffPage) { dropped++; continue }
     const key = field + "|" + value.toLowerCase()
     if (seen.has(key)) continue
