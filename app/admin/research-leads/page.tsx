@@ -180,7 +180,7 @@ export default function ResearchLeadsPage() {
                   rows={2}
                   className="w-full mt-3 bg-[#111] border border-[#2a2a2a] text-stone-300 px-3 py-2 text-sm"
                 />
-                <EnrichPanel leadId={l.id} hasUrl={!!href} enrichment={l.enrichment} onDone={load} />
+                <EnrichPanel leadId={l.id} hasUrl={!!href} facilityName={l.facility_name} enrichment={l.enrichment} onDone={load} />
                 <div className="flex flex-wrap gap-2 mt-3 text-xs">
                   {STATUSES.filter(s => s.key !== l.status).map(s => (
                     <button key={s.key} onClick={() => patch(l.id, { status: s.key })} className="border border-[#2a2a2a] text-stone-400 px-3 py-1 hover:border-amber-500 hover:text-amber-500">Mark {s.label.toLowerCase()}</button>

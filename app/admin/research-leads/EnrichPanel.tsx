@@ -1,5 +1,6 @@
 "use client"
 import { useState } from "react"
+import { ARRAY_FIELDS, isMethodField, methodSupported, VOCAB } from "@/lib/enrich/methods"
 
 interface Finding { field: string; value: string; quote: string; source_url: string; verified: boolean }
 interface Pass { at: string; model: string; pages: string[]; findings: Finding[]; missing: string[]; dropped: number }
@@ -7,15 +8,18 @@ interface Pass { at: string; model: string; pages: string[]; findings: Finding[]
 const LABEL: Record<string, string> = {
   owner_name: "Owner / family", contact_email: "Email", whatsapp: "WhatsApp", instagram_handle: "Instagram", facebook_url: "Facebook",
   linkedin_url: "LinkedIn", website: "Website", location: "Location", products_species: "Products / species", story_hook: "Story hook",
+  crushing_method: "Crushing", fermentation_vessel: "Fermentation", distillation_apparatus: "Still", distillation_vessel: "Still material",
+  pit_fuel: "Oven fuel", agave_species: "Agave species",
 }
 const MISSING: Record<string, string> = { owner_name: "owner or family name", contact_point: "a business contact point", location: "location" }
 const safeHref = (u: string) => (/^https?:\/\//i.test(u) ? u : null)
 
-export default function EnrichPanel({ leadId, hasUrl, enrichment, onDone }: { leadId: number; hasUrl: boolean; enrichment: { anthropic?: Pass; gemini?: Pass } | null; onDone: () => void }) {
+export default function EnrichPanel({ leadId, hasUrl, facilityName, enrichment, onDone }: { leadId: number; hasUrl: boolean; facilityName: string | null; enrichment: { anthropic?: Pass; gemini?: Pass } | null; onDone: () => void }) {
   const [busy, setBusy] = useState<"" | "anthropic" | "gemini">("")
   const [err, setErr] = useState("")
   const [copied, setCopied] = useState("")
   const [url, setUrl] = useState("")
+  const [applied, setApplied] = useState<Record<string, string>>({})
   const a = enrichment?.anthropic, g = enrichment?.gemini
   // Show whichever pass ran most recently, not always Gemini
   const latest = a && g ? (new Date(a.at).getTime() >= new Date(g.at).getTime() ? a : g) : (g || a)
@@ -44,6 +48,20 @@ export default function EnrichPanel({ leadId, hasUrl, enrichment, onDone }: { le
       onDone()
     } catch { setErr("Could not reach the server") }
     setBusy("")
+  }
+  async function apply(key: string, f: Finding) {
+    setErr("")
+    let overwrite = false
+    for (;;) {
+      const r = await fetch("/api/admin/research-leads/apply", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lead_id: leadId, field: f.field, value: f.value, overwrite }) })
+      const d = await r.json().catch(() => ({}))
+      if (r.status === 409 && !overwrite) {
+        if (!window.confirm(`${facilityName} already has “${d?.current}” for ${LABEL[f.field]}. Replace it with “${f.value}”? The old value is written to this lead's result note.`)) return
+        overwrite = true; continue
+      }
+      if (!r.ok) { setErr(d?.error || "Could not apply"); return }
+      setApplied(a => ({ ...a, [key]: d.changed ? "applied" : "already set" })); onDone(); return
+    }
   }
   function copy(key: string, v: string) {
     navigator.clipboard?.writeText(v).then(() => { setCopied(key); setTimeout(() => setCopied(""), 1200) }).catch(() => {})
@@ -89,6 +107,14 @@ export default function EnrichPanel({ leadId, hasUrl, enrichment, onDone }: { le
                   <span className="text-stone-500 text-xs w-32 shrink-0">{LABEL[f.field] || f.field}</span>
                   <button onClick={() => copy(key, f.value)} className="text-stone-200 hover:text-amber-500 text-left break-all">{f.value} <span className="text-stone-600 text-xs">{copied === key ? "copied" : "copy"}</span></button>
                   <span className={`text-xs px-1.5 border ${f.verified ? "border-green-800 text-green-500" : "border-yellow-800 text-yellow-500"}`}>{f.verified ? "quote found on page" : "unverified: open the source"}</span>
+                  {isMethodField(f.field) && f.verified && (() => {
+                    const inVocab = f.field === "agave_species" || (VOCAB as any)[f.field]?.includes(f.value)
+                    const ok = inVocab && methodSupported(f.field, f.value, f.quote) !== false
+                    if (!ok) return <span className="text-xs text-stone-500" title="Not one of the registry terms, so it cannot be applied. Add the term to the vocabulary first.">not in vocabulary</span>
+                    if (!facilityName) return <span className="text-xs text-stone-500">link a listing to apply</span>
+                    if (applied[key]) return <span className="text-xs text-purple-400">{applied[key]}</span>
+                    return <button onClick={() => apply(key, f)} className="text-xs border border-purple-700 text-purple-400 px-2 py-0.5 hover:bg-purple-900/20" title={ARRAY_FIELDS.includes(f.field as any) ? "Adds this to the listing's list" : "Sets this on the listing"}>Apply to {facilityName}</button>
+                  })()}
                 </div>
                 <p className="text-stone-500 text-xs mt-0.5 ml-0 sm:ml-32 italic">&ldquo;{f.quote}&rdquo; {href && <a href={href} target="_blank" rel="noopener noreferrer" className="not-italic text-amber-500 hover:underline">source ↗</a>}</p>
               </div>
@@ -96,7 +122,7 @@ export default function EnrichPanel({ leadId, hasUrl, enrichment, onDone }: { le
           })}
           {latest.findings.length > 0 && <a href={`/admin/contacts?from_lead=${leadId}`} className="inline-block text-xs border border-amber-600 text-amber-500 px-3 py-1 hover:bg-amber-600/10">Create contact from these findings →</a>}
           {missing.length > 0 && <p className="text-stone-500 text-xs">Not found yet: {missing.map(m => MISSING[m] || m).join(", ")}.</p>}
-          <p className="text-stone-600 text-xs">{latestName} pass ({latest.model}) · {new Date(latest.at).toLocaleString("en-US")} · read {latest.pages.length} page{latest.pages.length === 1 ? "" : "s"}{latest.dropped ? ` · ${latest.dropped} unsupported answer${latest.dropped === 1 ? "" : "s"} discarded` : ""}. Suggestions only; nothing is saved to Contacts or the registry.</p>
+          <p className="text-stone-600 text-xs">{latestName} pass ({latest.model}) · {new Date(latest.at).toLocaleString("en-US")} · read {latest.pages.length} page{latest.pages.length === 1 ? "" : "s"}{latest.dropped ? ` · ${latest.dropped} unsupported answer${latest.dropped === 1 ? "" : "s"} discarded` : ""}. Nothing is saved to the registry unless you click Apply. Check each source is about this palenque, not a different brand.</p>
         </div>
       )}
     </div>

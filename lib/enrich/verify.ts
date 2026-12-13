@@ -1,5 +1,6 @@
 // Prompt + verification. A finding only counts as verified when its quote is really on a fetched page.
-export const FIELDS = ["owner_name", "contact_email", "whatsapp", "instagram_handle", "facebook_url", "linkedin_url", "website", "location", "products_species", "story_hook"] as const
+import { isMethodField, methodSupported, VOCAB } from "./methods"
+export const FIELDS = ["owner_name", "contact_email", "whatsapp", "instagram_handle", "facebook_url", "linkedin_url", "website", "location", "products_species", "story_hook", "crushing_method", "fermentation_vessel", "distillation_apparatus", "distillation_vessel", "pit_fuel", "agave_species"] as const
 export type Field = (typeof FIELDS)[number]
 
 export interface Finding { field: Field; value: string; quote: string; source_url: string; verified: boolean }
@@ -12,8 +13,15 @@ Only business contact points the business itself publishes (business email, busi
 Owner/family names: only what the business says about itself on its own pages. Give ONE finding per person (value = that person's name as written), each with the sentence that names them.
 Every finding needs the exact sentence or line it came from copied verbatim ("quote") and the URL of the page ("source_url").
 Reply with ONE JSON object and nothing else:
-{"findings":[{"field":"owner_name|contact_email|whatsapp|instagram_handle|facebook_url|linkedin_url|website|location|products_species|story_hook","value":"...","quote":"...","source_url":"..."}]}
+{"findings":[{"field":"owner_name|contact_email|whatsapp|instagram_handle|facebook_url|linkedin_url|website|location|products_species|story_hook|crushing_method|fermentation_vessel|distillation_apparatus|distillation_vessel|pit_fuel|agave_species","value":"...","quote":"...","source_url":"..."}]}
 "story_hook" is one short sentence (<=200 chars) about the family or palenque's story that a respectful invitation could mention.
+Production methods (only when the page states them for THIS producer's own production; never for another brand, a multi-village project, or a single bottling unless the page says that is how the palenque works):
+use these exact tokens as the value, one finding per token, and quote the sentence that says it:
+crushing_method: tahona | mazo | desgarradora | molino ; fermentation_vessel: madera | mamposteria | cuero | acero ;
+distillation_apparatus: alambique | olla-de-barro | campanilla | refrescadera ; distillation_vessel: cobre | barro | acero ;
+pit_fuel (oven fuel): encino | mezquite | otro. agave_species: the Latin name as written (e.g. "Agave cupreata"), one finding per species, only if the quote names it.
+If the page names something that is not on a list (for example a "Filipino still"), report it with the page's own words as the value and the quote; it will be shown but not applied.
+Do not infer a method from a product name or an image caption.
 If a field is not present, leave it out.`
 
 export function buildUserPrompt(pages: PageText[], opts: { leadTitle: string; note?: string | null; missing?: string[]; known?: Finding[]; web?: boolean }): string {
@@ -53,6 +61,14 @@ function cleanValue(field: Field, raw: string): string | null {
     }
     default: return v
   }
+}
+
+function cleanMethod(field: string, raw: string): string | null {
+  const v = raw.replace(/\s+/g, " ").trim()
+  if (!v) return null
+  if (field === "agave_species") return /^[A-Za-zÁÉÍÓÚáéíóúñ. ]{4,60}$/.test(v) ? v.replace(/^\w/, c => c.toUpperCase()) : null
+  const low = v.toLowerCase()
+  return (VOCAB as any)[field]?.includes(low) ? low : v.slice(0, 60)
 }
 
 
@@ -98,7 +114,7 @@ export function verifyFindings(raw: unknown, pages: PageText[], allowOffPage: bo
   let dropped = 0
   for (const r of arr.slice(0, 40)) {
     const field = (FIELDS as readonly string[]).includes(r?.field) ? (r.field as Field) : null
-    const value = field ? cleanValue(field, trimTo(r?.value, 300)) : null
+    const value = field ? (isMethodField(field) ? cleanMethod(field, trimTo(r?.value, 100)) : cleanValue(field, trimTo(r?.value, 300))) : null
     const quote = trimTo(r?.quote, 400)
     const src = trimTo(r?.source_url, 1000)
     if (!field || !value || quote.length < 8 || !/^https?:\/\//i.test(src)) { dropped++; continue }
@@ -106,7 +122,8 @@ export function verifyFindings(raw: unknown, pages: PageText[], allowOffPage: bo
     const quoteOk = page ? norm(page.text).includes(norm(quote)) : false
     const valueOk = valueOnPages(field, value, page ? [page] : [])
     const nameOk = field !== "owner_name" || (!!page && ownerOk(value, quote, page.text))
-    const verified = !!page && urls.has(src) && quoteOk && valueOk && nameOk
+    const methodOk = !field || !isMethodField(field) || methodSupported(field, value || "", quote) !== false
+    const verified = !!page && urls.has(src) && quoteOk && valueOk && nameOk && methodOk
     if (!verified && !allowOffPage) { dropped++; continue }
     const key = field + "|" + value.toLowerCase()
     if (seen.has(key)) continue
