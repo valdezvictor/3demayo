@@ -1,6 +1,6 @@
 "use client"
 import { buildInvite, Lang, Channel } from "./invites"
-import { APPLY_FIELDS, applyFinding, buildPrefill, Finding, mergeFindings } from "./prefill"
+import { APPLY_FIELDS, applyFinding, buildPrefill, Finding, mergeFindings, mergeIntoContact } from "./prefill"
 import { useCallback, useEffect, useState } from "react"
 import FacilityPicker, { FacilityHit } from "../_components/FacilityPicker"
 
@@ -42,6 +42,7 @@ export default function ContactsPage() {
   const [filter, setFilter] = useState("all")
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
+  const [notice, setNotice] = useState("")
   const [adding, setAdding] = useState(false)
   const [form, setForm] = useState(emptyForm)
   const [facility, setFacility] = useState<FacilityHit | null>(null)
@@ -96,13 +97,34 @@ export default function ContactsPage() {
     setError(""); load()
   }
 
+  const existingHere = facility ? items.filter(c => Number(c.facility_id) === Number(facility.id)) : []
+
+  function closeForm() {
+    setForm(emptyForm); setFacility(null); setAdding(false); setError(""); setSugg(null); window.history.replaceState(null, "", "/admin/contacts")
+  }
+
+  // Put the form's values into a contact that already exists: blanks are filled, nothing is overwritten.
+  async function updateExisting(c: Contact) {
+    const m = mergeIntoContact(c, form)
+    if (!Object.keys(m.patch).length) {
+      setError(m.kept.length ? `Nothing new to add: ${c.facility_name} already has a different ${m.kept.join(", ")}. Edit the card by hand if you want to replace it.` : "Nothing new to add: that contact already has these values.")
+      return
+    }
+    const r = await fetch("/api/admin/contacts", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: c.id, ...m.patch }) })
+    if (!r.ok) { const d = await r.json().catch(() => ({})); setError(d?.error || "Update failed"); return }
+    closeForm()
+    setNotice(`Updated ${c.facility_name}: added ${m.filled.join(", ")}.` + (m.kept.length ? ` Kept the existing ${m.kept.join(", ")} (the new one differed).` : ""))
+    load()
+  }
+
   async function create(e: React.FormEvent) {
     e.preventDefault()
     if (!facility) { setError("Pick the listing this contact belongs to (search box at the top of the form), then save."); return }
+    if (existingHere.length && !window.confirm(`${facility.name} already has ${existingHere.length === 1 ? "a contact" : existingHere.length + " contacts"}. Create another one anyway? (Cancel, then use "Update this contact" to add to the existing one.)`)) return
     const r = await fetch("/api/admin/contacts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, facility_id: facility.id }) })
     const d = await r.json().catch(() => ({}))
     if (!r.ok) { setError(d?.error || "Could not save"); return }
-    setForm(emptyForm); setFacility(null); setAdding(false); setError(""); setSugg(null); window.history.replaceState(null, "", "/admin/contacts"); load()
+    closeForm(); setNotice(""); load()
   }
 
   async function setProfile(c: Contact, mode: "full" | "basic") {
@@ -152,11 +174,22 @@ export default function ContactsPage() {
         <button onClick={() => setAdding(a => !a)} className="text-sm border border-amber-600 text-amber-500 px-3 py-2 hover:bg-amber-600/10">{adding ? "Cancel" : "+ Add contact"}</button>
       </div>
 
+      {notice && <p className="mb-4 text-sm text-green-400 border border-green-900 bg-green-950/30 px-3 py-2">{notice}</p>}
       {error && <p className="mb-4 text-sm text-red-400 border border-red-900 bg-red-950/30 px-3 py-2">{error}</p>}
 
       {adding && (
         <form onSubmit={create} className="mb-6 border border-[#1e1e1e] bg-[#0a0a0a] p-5 space-y-3">
           <FacilityPicker value={facility} onPick={setFacility} />
+          {existingHere.length > 0 && (
+            <div className="border border-amber-700 bg-amber-950/20 p-3 text-xs space-y-2">
+              <p className="text-amber-400">{facility?.name} already has {existingHere.length === 1 ? "a contact" : `${existingHere.length} contacts`}. Add these values to it instead of making a duplicate. Blanks are filled and nothing existing is overwritten.</p>
+              <div className="flex flex-wrap gap-2">
+                {existingHere.map(c => (
+                  <button key={c.id} type="button" onClick={() => updateExisting(c)} className="border border-amber-600 text-amber-400 px-3 py-1 hover:bg-amber-600/10">Update this contact{c.owner_name ? ` (${c.owner_name.split(",")[0]})` : ` #${c.id}`}</button>
+                ))}
+              </div>
+            </div>
+          )}
           {sugg && (
             <div className="border border-[#2a2a2a] bg-[#0f0f0f] p-3 text-xs space-y-2">
               <p className="text-stone-400">Findings from the lead &ldquo;{sugg.title}&rdquo;. Click a value to put it in the form. Green: its quote was found on the page. Amber: unverified, open the source first.</p>
