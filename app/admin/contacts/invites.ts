@@ -27,7 +27,7 @@ export function buildInvite(lang: Lang, channel: Channel, i: InviteInput): { sub
     if (channel === "facebook") {
       return {
         body:
-`Hola${hi ? " " + hi : ""}, mucho gusto en conectarnos, espero que se encuentre bien.${hook ? " " + hook : ""} Soy Victor de 3deMayo, estamos armando un registro público de productores de mezcal y destilados de agave, y ya publicamos una ficha de ${i.facilityName}:
+`Hola${hi ? " " + hi : ""}, mucho gusto en conectarnos, espero que se encuentre bien.${hook ? " " + hook : ""} Soy Víctor de 3deMayo, estamos armando un registro público de productores de mezcal y destilados de agave, y ya publicamos una ficha de ${i.facilityName}:
 ${url}
 
 Si algo está incorrecto o quiere agregar su historia, fotos o contacto, puede enviarlo aquí: ${reg}
@@ -42,7 +42,7 @@ Víctor`,
       body:
 `Hola${hi ? " " + hi : ""},
 
-${hook ? hook + "\n\n" : ""}Soy Victor Valdez, de 3deMayo.com, un registro público de productores de mezcal y destilados de agave. Ya publicamos una ficha de ${i.facilityName}:
+${hook ? hook + "\n\n" : ""}Soy Víctor Valdez, de 3deMayo.com, un registro público de productores de mezcal y destilados de agave. Ya publicamos una ficha de ${i.facilityName}:
 ${url}
 
 Si algo está incorrecto, o si desea agregar su historia, fotos o datos de contacto, puede hacerlo aquí: ${reg}
