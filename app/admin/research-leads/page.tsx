@@ -1,6 +1,7 @@
 "use client"
 import { useCallback, useEffect, useState } from "react"
 import FacilityPicker, { FacilityHit } from "../_components/FacilityPicker"
+import VerifyControl from "../_components/VerifyControl"
 import EnrichPanel from "./EnrichPanel"
 
 interface Lead {
@@ -8,6 +9,7 @@ interface Lead {
   note: string | null; status: string; result_note: string | null; checked_at: string | null; updated_at: string
   facility_name: string | null; municipality: string | null; state: string | null; facility_slug: string | null
   enrichment: any | null; pasted_text: string | null
+  verified_level: string | null; verified_at: string | null; verified_note: string | null
 }
 
 const STATUSES: { key: string; label: string }[] = [
@@ -181,6 +183,7 @@ export default function ResearchLeadsPage() {
                   className="w-full mt-3 bg-[#111] border border-[#2a2a2a] text-stone-300 px-3 py-2 text-sm"
                 />
                 <EnrichPanel key={`${l.id}-${l.pasted_text ? l.pasted_text.length : 0}`} leadId={l.id} hasUrl={!!href || !!l.pasted_text} facilityName={l.facility_name} pastedText={l.pasted_text} enrichment={l.enrichment} onDone={load} />
+                {l.facility_id && <VerifyControl key={`v${l.id}${l.verified_level}`} facilityId={Number(l.facility_id)} level={l.verified_level} at={l.verified_at} note={l.verified_note} onSaved={load} onError={setError} />}
                 <div className="flex flex-wrap gap-2 mt-3 text-xs">
                   {STATUSES.filter(s => s.key !== l.status).map(s => (
                     <button key={s.key} onClick={() => patch(l.id, { status: s.key })} className="border border-[#2a2a2a] text-stone-400 px-3 py-1 hover:border-amber-500 hover:text-amber-500">Mark {s.label.toLowerCase()}</button>

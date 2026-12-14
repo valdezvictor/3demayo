@@ -6,6 +6,9 @@ import { ARRAY_FIELDS, isMethodField, methodSupported, VOCAB } from "@/lib/enric
 
 export const dynamic = "force-dynamic"
 
+// "Agave Inaequidens" and "inaequidens" are one species: drop a leading "Agave " and lowercase it, like the registry's own names.
+const normSpecies = (v: string) => (/^\s*agave\s+/i.test(v) ? v.replace(/^\s*agave\s+/i, "").trim().toLowerCase() : v.trim())
+
 // Admin-only: copy ONE verified production-method finding from a research lead onto its linked listing.
 // The value is looked up in the lead's stored findings on the server, never trusted from the browser.
 export async function POST(req: NextRequest) {
@@ -34,20 +37,21 @@ export async function POST(req: NextRequest) {
   if (methodSupported(field, value, String(f.quote || "")) === false) return adminJson({ error: "The quote does not support that value" }, { status: 400 })
 
   const isArr = ARRAY_FIELDS.includes(field)
+  const stored = field === "agave_species" ? normSpecies(value) : value
   const cur = await pool.query(`SELECT ${field} AS v FROM facilities WHERE id = $1`, [lead.facility_id])
   const before = cur.rows[0]?.v ?? null
   let changed = true
   if (isArr) {
-    if (Array.isArray(before) && before.map((x: string) => x.toLowerCase()).includes(value.toLowerCase())) changed = false
+    if (Array.isArray(before) && before.map((x: string) => normSpecies(x).toLowerCase()).includes(stored.toLowerCase())) changed = false
   } else if (before === value) changed = false
   else if (before !== null && before !== "" && !b?.overwrite) {
     return adminJson({ error: "conflict", current: before }, { status: 409 })
   }
 
   if (changed) {
-    if (isArr) await pool.query(`UPDATE facilities SET ${field} = array_append(COALESCE(${field}, '{}'), $1) WHERE id = $2`, [value, lead.facility_id])
+    if (isArr) await pool.query(`UPDATE facilities SET ${field} = array_append(COALESCE(${field}, '{}'), $1) WHERE id = $2`, [stored, lead.facility_id])
     else await pool.query(`UPDATE facilities SET ${field} = $1 WHERE id = $2`, [value, lead.facility_id])
-    const line = `${new Date().toISOString().slice(0, 10)} applied ${field}=${value} to ${lead.name} (was ${Array.isArray(before) ? "[" + before.join(",") + "]" : before ?? "empty"}). Source: ${f.source_url}`
+    const line = `${new Date().toISOString().slice(0, 10)} applied ${field}=${stored} to ${lead.name} (was ${Array.isArray(before) ? "[" + before.join(",") + "]" : before ?? "empty"}). Source: ${f.source_url}`
     const note = ((lead.result_note ? lead.result_note + "\n" : "") + line).slice(-2000)
     await pool.query("UPDATE research_leads SET result_note = $1, updated_at = now() WHERE id = $2", [note, leadId])
     for (const p of [`/palenques/${lead.slug}`, `/en/palenques/${lead.slug}`, "/palenques", "/en/palenques", "/maestras", "/en/maestras"]) {

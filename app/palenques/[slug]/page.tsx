@@ -16,7 +16,7 @@ interface FacilityRecord {
   agave_species: string[] | null; brand_labels: string[] | null;
   highlight_es: string | null; highlight_en: string | null;
   production_note: string | null;
-  is_verified: boolean; dom_included: boolean | null;
+  is_verified: boolean; verified_level?: string; verified_on?: string | null; dom_included: boolean | null;
   dom_eligible_municipality: boolean | null;
   brands: CommercialBrand[];
   redirect_to?: string;
@@ -157,7 +157,7 @@ export default async function PalenqueDetailPage({ params }: { params: { slug: s
                 {f.distillation_apparatus && <tr><td>Aparato</td><td>{f.distillation_apparatus}</td></tr>}
                 {f.pit_fuel && f.pit_fuel.length > 0 && <tr><td>Combustible</td><td>{f.pit_fuel.join(', ')}</td></tr>}
                 <tr><td>Municipio</td><td>{f.municipality}, {f.state}</td></tr>
-                <tr><td>Verificado</td><td>{f.is_verified ? '✓ Verificado' : 'No verificado'}</td></tr>
+                <tr><td>Verificado</td><td>{verifiedLabel(f)}</td></tr>
                 {f.dom_included && <tr><td>DOM</td><td>✓ Denominación de Origen</td></tr>}
               </tbody></table>
             </div>
@@ -198,4 +198,13 @@ export default async function PalenqueDetailPage({ params }: { params: { slug: s
       </div>
     </div>
   )
+}
+
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+const VERIFIED_BY: Record<string, string> = { site: 'en su sitio web', producer: 'con el productor', certificate: 'con certificado' }
+function verifiedLabel(f: { is_verified: boolean; verified_level?: string; verified_on?: string | null }): string {
+  const by = VERIFIED_BY[f.verified_level || '']
+  if (!by) return f.is_verified ? '✓ Verificado' : 'No verificado'
+  const m = /^(\d{4})-(\d{2})$/.exec(f.verified_on || '')
+  return `✓ Verificado ${by}` + (m ? ` · ${MESES[Number(m[2]) - 1]} ${m[1]}` : '')
 }

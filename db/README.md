@@ -22,3 +22,4 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/005_lead_enrichment.sql
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/006_invite_hooks.sql          # per-contact invite hook sentences (additive)
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/007_profile_mode.sql          # facilities.profile_mode full/basic (additive; public routes depend on it, apply before deploying)
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/008_lead_pasted_text.sql          # research_leads.pasted_text (additive; apply before deploying)
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/009_verification_level.sql          # facilities.verified_level + species duplicate cleanup (additive; apply before deploying)

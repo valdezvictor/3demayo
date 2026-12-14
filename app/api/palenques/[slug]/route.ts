@@ -28,7 +28,7 @@ export async function GET(
         f.agave_species, ${pub("brand_labels")},
         ${pub("highlight_es")}, ${pub("highlight_en")}, ${pub("production_note")},
         f.profile_mode,
-        f.is_verified, f.dom_included, f.dom_eligible_municipality,
+        f.is_verified, f.verified_level, to_char(f.verified_at, 'YYYY-MM') AS verified_on, f.dom_included, f.dom_eligible_municipality,
         f.created_at, f.duplicate_of
       FROM facilities f
       WHERE f.slug = $1

@@ -31,7 +31,8 @@ export async function GET(req: NextRequest) {
     const { rows } = await getPool().query(
       `SELECT l.id, l.facility_id, l.title, l.lead_type, l.source_url, l.note, l.status, l.result_note,
               l.created_by, l.checked_at, l.created_at, l.updated_at, l.enrichment, l.enriched_at, l.pasted_text,
-              f.name AS facility_name, f.municipality, f.state, f.slug AS facility_slug
+              f.name AS facility_name, f.municipality, f.state, f.slug AS facility_slug,
+              f.verified_level, f.verified_at, f.verified_note
          FROM research_leads l
          LEFT JOIN facilities f ON f.id = l.facility_id
          ${where}

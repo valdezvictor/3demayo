@@ -3,6 +3,7 @@ import { buildInvite, Lang, Channel } from "./invites"
 import { APPLY_FIELDS, applyFinding, buildPrefill, Finding, mergeFindings, mergeIntoContact } from "./prefill"
 import { useCallback, useEffect, useState } from "react"
 import FacilityPicker, { FacilityHit } from "../_components/FacilityPicker"
+import VerifyControl from "../_components/VerifyControl"
 
 interface Contact {
   id: number; facility_id: number; owner_name: string | null; contact_email: string | null; whatsapp: string | null
@@ -10,6 +11,7 @@ interface Contact {
   consent_status: string; outreach_status: string; last_contacted_at: string | null; notes: string | null
   facility_name: string; municipality: string; state: string; facility_slug: string
   invite_hook_es: string | null; invite_hook_en: string | null; profile_mode: "full" | "basic"
+  verified_level: string | null; verified_at: string | null; verified_note: string | null
 }
 
 const OUTREACH = [
@@ -275,6 +277,8 @@ export default function ContactsPage() {
                 <textarea key={`es${c.id}${c.invite_hook_es}`} defaultValue={c.invite_hook_es || ""} onBlur={e => { if (e.target.value !== (c.invite_hook_es || "")) patch(c.id, { invite_hook_es: e.target.value }) }} placeholder="Español" rows={2} className="w-full bg-[#111] border border-[#2a2a2a] text-stone-300 px-3 py-2 text-sm" />
                 <textarea key={`en${c.id}${c.invite_hook_en}`} defaultValue={c.invite_hook_en || ""} onBlur={e => { if (e.target.value !== (c.invite_hook_en || "")) patch(c.id, { invite_hook_en: e.target.value }) }} placeholder="English" rows={2} className="w-full bg-[#111] border border-[#2a2a2a] text-stone-300 px-3 py-2 text-sm" />
               </div>
+
+              <VerifyControl key={`v${c.id}${c.verified_level}`} facilityId={Number(c.facility_id)} level={c.verified_level} at={c.verified_at} note={c.verified_note} onSaved={load} onError={setError} />
 
               <div className="flex flex-wrap items-center gap-2 mt-3 text-xs">
                 <button onClick={() => copyInvite(c)} disabled={c.outreach_status === "do_not_contact"} title={c.outreach_status === "do_not_contact" ? "Marked do not contact" : "Copy invitation text"} className="border border-stone-600 text-stone-300 px-3 py-1 hover:border-amber-600 hover:text-amber-500 disabled:opacity-40 disabled:cursor-not-allowed">{copied === -c.id ? "Copied" : "Copy invite"}</button>
