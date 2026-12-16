@@ -6,7 +6,7 @@ import EnrichPanel from "./EnrichPanel"
 
 interface Lead {
   id: number; facility_id: number | null; title: string; lead_type: string; source_url: string | null
-  note: string | null; status: string; result_note: string | null; checked_at: string | null; updated_at: string
+  note: string | null; status: string; result_note: string | null; checked_at: string | null; created_at: string; updated_at: string
   facility_name: string | null; municipality: string | null; state: string | null; facility_slug: string | null
   enrichment: any | null; pasted_text: string | null
   verified_level: string | null; verified_at: string | null; verified_note: string | null
@@ -41,6 +41,7 @@ export default function ResearchLeadsPage() {
   const [edit, setEdit] = useState({ title: "", lead_type: "source_check", source_url: "", note: "" })
   const [editFacility, setEditFacility] = useState<FacilityHit | null>(null)
   const [reRead, setReRead] = useState(true)
+  const [q, setQ] = useState("")
 
   const load = useCallback(() => {
     fetch("/api/admin/research-leads")
@@ -96,7 +97,17 @@ export default function ResearchLeadsPage() {
   }
 
   const counts = STATUSES.reduce<Record<string, number>>((m, s) => ({ ...m, [s.key]: items.filter(i => i.status === s.key).length }), {})
-  const shown = items.filter(i => (filter === "all" ? true : filter === "open" ? i.status === "new" || i.status === "checking" || i.status === "works" : i.status === filter))
+  // Search ignores the status tabs (a lead you are hunting for may be in any of them).
+  const fold = (t: string | null | undefined) => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+  const words = fold(q).split(/\s+/).filter(Boolean)
+  const hay = (l: Lead) => fold([l.title, l.facility_name, l.municipality, l.state, l.note, l.result_note, l.source_url].join(" "))
+  const searching = words.length > 0
+  const shown = items.filter(i => (searching ? words.every(w => hay(i).includes(w)) : filter === "all" ? true : filter === "open" ? i.status === "new" || i.status === "checking" || i.status === "works" : i.status === filter))
+  // Leads you have actually worked on (changed after they were created), most recent first.
+  const recent = items
+    .filter(l => new Date(l.updated_at).getTime() - new Date(l.created_at).getTime() > 60000)
+    .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
+    .slice(0, 6)
 
   return (
     <div className="max-w-4xl">
@@ -126,6 +137,21 @@ export default function ResearchLeadsPage() {
         </form>
       )}
 
+      <div className="flex items-center gap-2 mb-3">
+        <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search leads: name, town, note, link…" className="flex-1 bg-[#111] border border-[#2a2a2a] text-stone-200 px-3 py-2 text-sm" />
+        {searching && <button onClick={() => setQ("")} className="text-xs border border-[#2a2a2a] text-stone-400 px-3 py-2 hover:text-stone-200">Clear</button>}
+      </div>
+      {searching && <p className="mb-3 text-xs text-stone-500">{shown.length} of {items.length} leads match, across all statuses.</p>}
+      {!searching && recent.length > 0 && (
+        <div className="mb-4 border border-[#1e1e1e] bg-[#0a0a0a] p-3 text-xs">
+          <p className="text-stone-500 mb-2">Recently worked on (click to jump to it)</p>
+          <div className="flex flex-wrap gap-2">
+            {recent.map(l => (
+              <button key={l.id} onClick={() => { setQ(l.title); setFilter("all") }} title={`Last changed ${String(l.updated_at).slice(0, 16).replace("T", " ")}`} className="max-w-full truncate border border-[#2a2a2a] text-stone-300 px-2 py-1 hover:border-amber-500 hover:text-amber-500">{l.title}</button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="flex flex-wrap gap-2 mb-5 text-xs">
         {[{ key: "open", label: `Open (${counts.new + counts.checking + counts.works || 0})` }, ...STATUSES.map(s => ({ key: s.key, label: `${s.label} (${counts[s.key] || 0})` })), { key: "all", label: `All (${items.length})` }].map(t => (
           <button key={t.key} onClick={() => setFilter(t.key)} className={`px-3 py-1 border ${filter === t.key ? "border-amber-500 text-amber-500" : "border-[#2a2a2a] text-stone-500 hover:text-stone-300"}`}>{t.label}</button>
