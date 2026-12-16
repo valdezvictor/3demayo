@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react"
 import FacilityPicker, { FacilityHit } from "../_components/FacilityPicker"
 import VerifyControl from "../_components/VerifyControl"
 import EnrichPanel from "./EnrichPanel"
+import CreateListing from "./CreateListing"
 
 interface Lead {
   id: number; facility_id: number | null; title: string; lead_type: string; source_url: string | null
@@ -209,6 +210,7 @@ export default function ResearchLeadsPage() {
                   className="w-full mt-3 bg-[#111] border border-[#2a2a2a] text-stone-300 px-3 py-2 text-sm"
                 />
                 <EnrichPanel key={`${l.id}-${l.pasted_text ? l.pasted_text.length : 0}`} leadId={l.id} hasUrl={!!href || !!l.pasted_text} facilityName={l.facility_name} pastedText={l.pasted_text} enrichment={l.enrichment} onDone={load} />
+                {!l.facility_id && <CreateListing key={`c${l.id}`} leadId={l.id} title={l.title} onDone={load} onError={setError} />}
                 {l.facility_id && <VerifyControl key={`v${l.id}${l.verified_level}`} facilityId={Number(l.facility_id)} level={l.verified_level} at={l.verified_at} note={l.verified_note} onSaved={load} onError={setError} />}
                 <div className="flex flex-wrap gap-2 mt-3 text-xs">
                   {STATUSES.filter(s => s.key !== l.status).map(s => (
