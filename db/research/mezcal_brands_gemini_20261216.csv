@@ -1,0 +1,262 @@
+state,municipality,brand_model,parent_brand,maestro_or_expression,listing_label,url
+Aguascalientes,Calvillo,single_palenque_brand,Beso de Colibrí,,Beso de Colibrí,https://facebook.com
+Aguascalientes,Calvillo,single_palenque_brand,Caye Chenu,,Caye Chenu,https://liderempresarial.com
+Aguascalientes,Calvillo,single_palenque_brand,Intruso,,Intruso,https://liderempresarial.com
+Aguascalientes,El Llano,single_palenque_brand,La Realenga,César Mateo,La Realenga,https://mezcalreviews.com
+Durango,Durango,multi_village_bottler,Derrumbes,Durango,Derrumbes Durango,https://mezcalderrumbes.mx
+Durango,Mezquital,single_palenque_brand,Juhlik,,Juhlik,https://mezcalistas.com
+Durango,Mezquital,multi_village_bottler,Lamata,Durango,Lamata Durango,https://mezcalreviews.com
+Durango,Mezquital,multi_village_bottler,Vinatero,Mezquital,Vinatero,https://mezcalreviews.com
+Durango,Nombre de Dios,single_palenque_brand,Burrito Fiestero,,Burrito Fiestero,https://mezcalistas.com
+Durango,Nombre de Dios,single_palenque_brand,Celebrante,,Celebrante,https://instagram.com
+Durango,Nombre de Dios,single_palenque_brand,Cuero Viejo,,Cuero Viejo,https://cueroviejomezcal.com
+Durango,Nombre de Dios,single_palenque_brand,Lágrimas de Dolores,,Lágrimas de Dolores,https://mezcalreviews.com
+Durango,Nombre de Dios,multi_village_bottler,Maguey Melate,Juan Carlos Vasquez Luna,Maguey Melate (Juan Carlos Vasquez Luna),https://mezcalreviews.com
+Durango,Nombre de Dios,multi_village_bottler,Mezcales de Leyenda,Durango (Vinata Solar),Mezcales de Leyenda Durango (Vinata Solar),https://mezcaldeleyendas.com
+Durango,Nombre de Dios,single_palenque_brand,Mil Lumbres,Victor Terrones,Mil Lumbres,https://mezcalistas.com
+Durango,Nombre de Dios,single_palenque_brand,Origen Raíz,,Origen Raíz,https://mezcalreviews.com
+Durango,Nombre de Dios,multi_village_bottler,Pal'Alma,Ventura Gallegos,Pal'alma Durango (Ventura Gallegos),https://mezcalreviews.com
+Durango,Nombre de Dios,single_palenque_brand,Rayo Seco,,Rayo Seco,https://mezcalreviews.com
+Durango,Nombre de Dios,single_palenque_brand,Ultramundo,,Ultramundo,https://mezcalreviews.com
+Estado de México,Malinalco,single_palenque_brand,La Cascada,,La Cascada,https://facebook.com
+Estado de México,Tenancingo,single_palenque_brand,El Amigo Simitrio,,El Amigo Simitrio,https://facebook.com
+Estado de México,Zumpahuacán,single_palenque_brand,La Perla,,La Perla,https://facebook.com
+Guanajuato,Dolores Hidalgo,single_palenque_brand,Casa Trece Cielos,,Casa Trece Cielos,https://guanajuato.gob.mx
+Guanajuato,San Felipe,single_palenque_brand,Hacienda Vergel de Guadalupe,,Hacienda Vergel de Guadalupe,https://mezcalreviews.com
+Guanajuato,San Felipe,single_palenque_brand,Lucy Pistolas,,Lucy Pistolas,https://lucypistolas.com
+Guanajuato,San Felipe,single_palenque_brand,Maria Bonita,,Maria Bonita,https://mariabonitaspirits.com
+Guanajuato,San Felipe,single_palenque_brand,Mezcal Don Tarrantas,,Mezcal Don Tarrantas,https://guanajuato.gob.mx
+Guanajuato,San Felipe,single_palenque_brand,Mezcal Marqués,Jaral de Berrio,Mezcal Marqués (Jaral de Berrio),https://luxurylatinamerica.com
+Guanajuato,San Felipe,single_palenque_brand,Penca y Piedra,,Penca y Piedra,https://luxurylatinamerica.com
+Guanajuato,San Felipe,multi_village_bottler,Sin Gusano,Pedro Valdés,Sin Gusano (Pedro Valdés),https://singusano.com
+Guanajuato,San Felipe,single_palenque_brand,Torres Mochas,,Torres Mochas,https://luxurylatinamerica.com
+Guanajuato,San Felipe,single_palenque_brand,Villasuso,,Villasuso,https://mezcalreviews.com
+Guanajuato,San Felipe,single_palenque_brand,Zauco,,Zauco,https://facebook.com
+Guanajuato,San Felipe,single_palenque_brand,Zemcal,,Zemcal,https://facebook.com
+Guanajuato,San Luis de la Paz,single_palenque_brand,Cuanax,,Cuanax,https://cuanaxmezcal.com.mx
+Guanajuato,San Luis de la Paz,single_palenque_brand,Pozo Hondo,,Pozo Hondo,https://facebook.com
+Guanajuato,San Luis de la Paz,single_palenque_brand,Santa Rosa de Ochoa,,Santa Rosa de Ochoa,https://facebook.com
+Guerrero,Acapulco de Juárez,single_palenque_brand,Alta Cuna,,Alta Cuna,http://guerrero.gob.mx
+Guerrero,Acapulco de Juárez,single_palenque_brand,El Ahuate,,El Ahuate,http://guerrero.gob.mx
+Guerrero,Acapulco de Juárez,single_palenque_brand,Héroes de Leyenda,,Héroes de Leyenda,http://guerrero.gob.mx
+Guerrero,Acapulco de Juárez,single_palenque_brand,Punta Manguera,,Punta Manguera,http://guerrero.gob.mx
+Guerrero,Ahuacuotzingo,multi_village_bottler,Aguerrido,Vicencio y Gabina,Aguerrido (Vicencio y Gabina),https://mezcalreviews.com
+Guerrero,Chilapa de Álvarez,multi_village_bottler,Aguerrido,,Aguerrido,https://skurnik.com
+Guerrero,Chilapa de Álvarez,multi_village_bottler,Cinco Sentidos,Pedro García Patricio,Cinco Sentidos (Pedro García Patricio),https://mezcalreviews.com
+Guerrero,Chilapa de Álvarez,multi_village_bottler,Cinco Sentidos,Refugio Calzada Hernández,Cinco Sentidos (Refugio Calzada Hernández),https://mezcalreviews.com
+Guerrero,Chilapa de Álvarez,single_palenque_brand,El Tigre,,El Tigre,https://mezcalreviews.com
+Guerrero,Chilapa de Álvarez,single_palenque_brand,Sanzekan,,Sanzekan,http://guerrero.gob.mx
+Guerrero,Chilpancingo de los Bravo,single_palenque_brand,400 Voces,,400 Voces,http://guerrero.gob.mx
+Guerrero,Chilpancingo de los Bravo,single_palenque_brand,Amores,,Amores,http://guerrero.gob.mx
+Guerrero,Chilpancingo de los Bravo,single_palenque_brand,Avecanor,,Avecanor,http://guerrero.gob.mx
+Guerrero,Chilpancingo de los Bravo,single_palenque_brand,Borgua,,Borgua,http://guerrero.gob.mx
+Guerrero,Chilpancingo de los Bravo,single_palenque_brand,Don Copio,,Don Copio,http://guerrero.gob.mx
+Guerrero,Chilpancingo de los Bravo,single_palenque_brand,Tecuán,,Tecuán,http://guerrero.gob.mx
+Guerrero,Chilpancingo de los Bravo,single_palenque_brand,Xure,,Xure,http://guerrero.gob.mx
+Guerrero,Coyuca de Catalán,single_palenque_brand,El Guache,,El Guache,http://guerrero.gob.mx
+Guerrero,Huitzuco de los Figueroa,single_palenque_brand,Al Centavo,,Al Centavo,http://guerrero.gob.mx
+Guerrero,Leonardo Bravo,multi_village_bottler,Maguey Melate,Margarito López Flores,Maguey Melate (Margarito López Flores),https://magueymelate.com
+Guerrero,Mochitlán,single_palenque_brand,Burero,,Burero,http://guerrero.gob.mx
+Guerrero,Mochitlán,single_palenque_brand,Don Rutilio,,Don Rutilio,http://guerrero.gob.mx
+Guerrero,Mochitlán,single_palenque_brand,Machetazo,,Machetazo,http://guerrero.gob.mx
+Guerrero,Mochitlán,single_palenque_brand,Mayalen,,Mayalen,guerrero.gob.mx
+Guerrero,Pilcaya,single_palenque_brand,Don Conejo,,Don Conejo,guerrero.gob.mx
+Guerrero,Pilcaya,single_palenque_brand,Mz,,Mz,guerrero.gob.mx
+Guerrero,Pilcaya,single_palenque_brand,Nayaá,,Nayaá,mezcalculture.com
+Michoacán,Erongarícuaro,multi_village_bottler,Palomas Mensajeras,Erongarícuaro,Palomas Mensajeras,mezcalistas.com
+Michoacán,Madero,single_palenque_brand,El Etucuareño,,El Etucuareño,tatamezcaleria.com
+Michoacán,Madero,single_palenque_brand,La Luna Mezcal,,La Luna Mezcal,craftshack.com
+Michoacán,Madero,single_palenque_brand,Tumbador,,Tumbador,tatamezcaleria.com
+Michoacán,Morelia,single_palenque_brand,Don Mateo de la Sierra,,Don Mateo de la Sierra,mezcalculture.com
+Michoacán,Morelia,single_palenque_brand,El Gallero,Joel Viera,El Gallero (Joel Viera),tatamezcaleria.com
+Michoacán,Morelia,multi_village_bottler,Siembra Metl,Emilio Vieyra,Siembra Metl (Emilio Vieyra),mezcalreviews.com
+Michoacán,Queréndaro,multi_village_bottler,Lucero,Elias Garcia Soto,Lucero Michoacán (Elias Garcia Soto),instagram.com
+Michoacán,Queréndaro,multi_village_bottler,Mezonte,Jorge Perez,Mezonte Michoacán (Jorge Perez),mezcalreviews.com
+Michoacán,Queréndaro,multi_village_bottler,Siembra Metl,Miguel Pérez / Familia Pérez,Siembra Metl Quiote (Miguel Pérez),mezcalreviews.com
+Michoacán,Tzitzio,single_palenque_brand,Perla de Tzitzio,,Perla de Tzitzio,tatamezcaleria.com
+
+Morelos,Miacatlán,single_palenque_brand,Xonesco,,Xonesco,https://facebook.com
+Morelos,Tepoztlán,single_palenque_brand,Mezcal El Diablito,,Mezcal El Diablito,https://facebook.com
+Morelos,Tlaquiltenango,single_palenque_brand,Cazales,,Cazales,https://facebook.com
+Oaxaca,Heroica Ciudad de Ejutla de Crespo,multi_village_bottler,Cuish,Francisco Gaspar,Cuish (Francisco Gaspar),https://mezcalreviews.com
+Oaxaca,Heroica Ciudad de Ejutla de Crespo,multi_village_bottler,Maguey Melate,Jaime Reyes Morales,Maguey Melate (Jaime Reyes Morales),https://mezcalreviews.com
+Oaxaca,Heroica Ciudad de Ejutla de Crespo,multi_village_bottler,Mal Bien,Félix Ramírez,Mal Bien (Félix Ramírez),https://mezcalreviews.com
+Oaxaca,Heroica Ciudad de Ejutla de Crespo,single_palenque_brand,Paquera,,Paquera,https://mezcalreviews.com
+Oaxaca,Heroica Ciudad de Ejutla de Crespo,multi_village_bottler,Quiote,Gregorio Hernández,Quiote (Gregorio Hernández),https://mezcalreviews.com
+Oaxaca,Heroica Ciudad de Ejutla de Crespo,single_palenque_brand,The Producer,,The Producer,https://mezcalreviews.com
+Oaxaca,Miahuatlán de Porfirio Díaz,single_palenque_brand,Akul,,Akul,https://mezcalreviews.com
+Oaxaca,Miahuatlán de Porfirio Díaz,multi_village_bottler,Caminitos,Gilberto Roldán,Caminitos (Gilberto Roldán),https://mezcalreviews.com
+Oaxaca,Miahuatlán de Porfirio Díaz,single_palenque_brand,Claridad,Onofre Ortíz,Claridad (Onofre Ortíz),https://mezcalreviews.com
+Oaxaca,Miahuatlán de Porfirio Díaz,single_palenque_brand,Gusto Histórico,,Gusto Histórico,https://mezcalreviews.com
+Oaxaca,Miahuatlán de Porfirio Díaz,single_palenque_brand,Macheé,,Macheé,https://mezcalreviews.com
+Oaxaca,Miahuatlán de Porfirio Díaz,multi_village_bottler,Mezcalero,Valente Ángel - Santa María la Pila,Mezcalero No. 26 (Valente Ángel - Santa María la Pila),https://caddellwilliams.com
+Oaxaca,Miahuatlán de Porfirio Díaz,multi_village_bottler,Mezcalosfera,Felipe Cortés,Mezcalosfera (Felipe Cortés),https://mezcalreviews.com
+Oaxaca,Miahuatlán de Porfirio Díaz,multi_village_bottler,Mezonte,Teodoro García,Mezonte (Teodoro García),https://mezcalreviews.com
+Oaxaca,Miahuatlán de Porfirio Díaz,multi_village_bottler,NETA,Celedonio Aquino Gutiérrez,NETA (Celedonio Aquino Gutiérrez),https://mezcalreviews.com
+Oaxaca,Miahuatlán de Porfirio Díaz,multi_village_bottler,NETA,Manuel Aquino García,NETA (Manuel Aquino García),https://mezcalreviews.com
+Oaxaca,Miahuatlán de Porfirio Díaz,single_palenque_brand,Nosotros Mexicano,Octavio Jarquín,Nosotros Mexicano (Octavio Jarquín),https://tipxy.com
+Oaxaca,Miahuatlán de Porfirio Díaz,multi_village_bottler,Nuestra Soledad,Lachiguí (Pedro Vásquez),Nuestra Soledad Lachiguí (Pedro Vásquez),https://caskers.com
+Oaxaca,Miahuatlán de Porfirio Díaz,single_palenque_brand,Pensador,Onofre Ortíz,Pensador (Onofre Ortíz),https://mezcalreviews.com
+Oaxaca,Miahuatlán de Porfirio Díaz,multi_village_bottler,Rambha,Tobalá Orejón,Rambha (Tobalá Orejón),https://mezcalreviews.com
+Oaxaca,Miahuatlán de Porfirio Díaz,single_palenque_brand,Tepanal,,Tepanal,https://mezcalreviews.com
+Oaxaca,San Agustín Amatengo,multi_village_bottler,Caminitos,Simeón Ramírez,Caminitos (Simeón Ramírez),https://mezcalreviews.com
+Oaxaca,San Agustín Amatengo,multi_village_bottler,Cinco Sentidos,Luis Enrique Juárez,Cinco Sentidos (Luis Enrique Juárez),https://mezcalreviews.com
+Oaxaca,San Agustín Amatengo,single_palenque_brand,Gozona,Sergio Juárez Patricio,Gozona (Sergio Juárez Patricio),https://mezcalreviews.com
+Oaxaca,San Agustín Amatengo,single_palenque_brand,Herencia de la Familia,,Herencia de la Familia,https://mezcalreviews.com
+Oaxaca,San Agustín Amatengo,multi_village_bottler,Puntiagudo,Luis Juárez,Puntiagudo (Luis Juárez),https://mezcalreviews.com
+Oaxaca,San Agustín Amatengo,multi_village_bottler,Rezpiral,Simeón Ramírez,Rezpiral (Simeón Ramírez),https://mezcalreviews.com
+Oaxaca,San Baltazar Chichicapam,single_palenque_brand,Agua del Sol,Berta Vásquez,Agua del Sol (Berta Vásquez),https://mezcalreviews.com
+Oaxaca,San Baltazar Chichicapam,single_palenque_brand,Besos de Angélica,,Besos de Angélica,https://mezcalreviews.com
+Oaxaca,San Baltazar Chichicapam,multi_village_bottler,Cinco Sentidos,Berta Vásquez,5 Sentidos (Berta Vásquez),https://mezcalreviews.com
+Oaxaca,San Baltazar Chichicapam,multi_village_bottler,Cuish,Berta Vásquez,Cuish (Berta Vásquez),https://mezcalreviews.com
+Oaxaca,San Baltazar Chichicapam,multi_village_bottler,Del Maguey,Chichicapa (Faustino García Vásquez & Maximino García Chávez),Del Maguey Chichicapa (Faustino García Vásquez & Maximino García Chávez),https://diffordsguide.com
+Oaxaca,San Baltazar Chichicapam,multi_village_bottler,La Medida,Berta Vásquez,La Medida (Berta Vásquez),https://mezcalreviews.com
+Oaxaca,San Baltazar Chichicapam,multi_village_bottler,Luneta,Berta Vásquez,Luneta (Berta Vásquez),https://mezcalreviews.com
+Oaxaca,San Baltazar Chichicapam,multi_village_bottler,Maguey Melate,Berta Vásquez,Maguey Melate (Berta Vásquez),https://mezcalreviews.com
+Oaxaca,San Baltazar Chichicapam,multi_village_bottler,Mal Bien,Sánchez,Mal Bien (Sánchez),https://mezcalreviews.com
+Oaxaca,San Baltazar Chichicapam,multi_village_bottler,Rezpiral,Berta Vásquez,Rezpiral (Berta Vásquez),https://mezcalreviews.com
+Oaxaca,San Dionisio Ocotepec,single_palenque_brand,Bruxo No. 1,,Bruxo No. 1,https://mezcalreviews.com
+Oaxaca,San Dionisio Ocotepec,multi_village_bottler,Del Maguey,San Dionisio Ocotepec (Anastacio Cruz Antonio),Del Maguey San Dionisio Ocotepec (Anastacio Cruz Antonio),https://mezcalreviews.com
+Oaxaca,San Dionisio Ocotepec,single_palenque_brand,Fuego y Humo,José Manuel Méndez,Fuego y Humo (José Manuel Méndez),https://mezcalistas.com
+Oaxaca,San Dionisio Ocotepec,single_palenque_brand,Granalta,,Granalta,https://mezcalreviews.com
+Oaxaca,San Dionisio Ocotepec,single_palenque_brand,Güey,,Güey,https://mezcalreviews.com
+Oaxaca,San Dionisio Ocotepec,single_palenque_brand,Los Ocotales,Adolfo Santiago & Victoria Méndez,Los Ocotales (Adolfo Santiago & Victoria Méndez),https://mezcalistas.com
+Oaxaca,San Dionisio Ocotepec,single_palenque_brand,Los Siete Misterios,,Los Siete Misterios,https://mezcalreviews.com
+Oaxaca,San Dionisio Ocotepec,single_palenque_brand,Noble Fuego,,Noble Fuego,https://mezcalreviews.com
+Oaxaca,San Dionisio Ocotepec,single_palenque_brand,Soluro 1610,Sofía & Roberto,Soluro 1610 (Sofía & Roberto),https://mezcalistas.com
+Oaxaca,San Dionisio Ocotepec,single_palenque_brand,Tres Santos,,Tres Santos,https://mezcalreviews.com
+Oaxaca,San Dionisio Ocotepec,single_palenque_brand,Zancudo,Carlos Alberto Morales,Zancudo (Carlos Alberto Morales),https://theepicureantrader.com
+Oaxaca,San Dionisio Ocotlán,single_palenque_brand,Mezcal Carreño,,Mezcal Carreño,https://mezcalreviews.com
+Oaxaca,San Juan del Río,multi_village_bottler,Alipús,San Juan del Río,Alipús San Juan del Río,https://rarestill.com
+Oaxaca,San Juan del Río,single_palenque_brand,Aprendiz,,Aprendiz,https://mezcalreviews.com
+Oaxaca,San Juan del Río,single_palenque_brand,Pluma Negra,,Pluma Negra,https://mezcalreviews.com
+Oaxaca,San Juan del Río,multi_village_bottler,Quiquiriqui,San Juan del Río,Quiquiriqui San Juan del Río,https://mezcalreviews.com
+Oaxaca,San Juan del Río,single_palenque_brand,Rayú,,Rayú,https://mezcalreviews.com
+Oaxaca,San Juan del Río,single_palenque_brand,Se Busca,,Se Busca,https://mezcalreviews.com
+Oaxaca,San Lorenzo Albarradas,single_palenque_brand,Casa Mesinas,,Casa Mesinas,https://facebook.com
+Oaxaca,San Lorenzo Albarradas,single_palenque_brand,Cinco Elementos,,Cinco Elementos,https://mezcalreviews.com
+Oaxaca,San Lorenzo Albarradas,multi_village_bottler,Maguey Melate,Marta & Isaac García,Maguey Melate (Marta & Isaac García),https://mezcalreviews.com
+Oaxaca,San Lorenzo Albarradas,multi_village_bottler,Maguey Melate,Santo Martínez Cruz,Maguey Melate (Santo Martínez Cruz),https://mezcalreviews.com
+Oaxaca,San Luis Amatlán,single_palenque_brand,Amateco,Sánchez Lucas,Amateco (Sánchez Lucas),https://mezcalreviews.com
+Oaxaca,San Luis Amatlán,multi_village_bottler,Caminitos,Simitrio Aquino García - Logoche,Caminitos (Simitrio Aquino García - Logoche),https://instagram.com
+Oaxaca,San Luis Amatlán,single_palenque_brand,Cántaro Chumpeate,,Cántaro Chumpeate,https://mezcalreviews.com
+Oaxaca,San Luis Amatlán,multi_village_bottler,Cuish,Hermógenes Vásquez,Cuish (Hermógenes Vásquez),https://mezcalreviews.com
+Oaxaca,San Luis Amatlán,multi_village_bottler,Maguey Melate,Felipe Villafañe,Maguey Melate (Felipe Villafañe),https://mezcalreviews.com
+Oaxaca,San Luis Amatlán,multi_village_bottler,MDM,Reina Sánchez,Macurichos / MDM (Reina Sánchez),https://mezcalreviews.com
+Oaxaca,San Luis Amatlán,multi_village_bottler,Mezcalosfera,Felipe Cortés - San Luis Amatlán,Mezcalosfera (Felipe Cortés - San Luis Amatlán),https://mezcalreviews.com
+Oaxaca,San Luis Amatlán,multi_village_bottler,NETA,Logoche,NETA (Logoche),https://siptequila.com
+Oaxaca,San Luis Amatlán,single_palenque_brand,Pájaro Belato,Agustín Guendulain Maya,Pájaro Belato (Agustín Guendulain Maya),https://mezcalreviews.com
+Oaxaca,San Luis Amatlán,multi_village_bottler,Rezpiral,Reina Sánchez,Rezpiral (Reina Sánchez),https://mezcalreviews.com
+Oaxaca,San Luis Amatlán,multi_village_bottler,Sin Gusano,Nicolás García Gutiérrez,Sin Gusano (Nicolás García Gutiérrez),https://mezcalreviews.com
+Oaxaca,San Luis Amatlán,single_palenque_brand,Tr3s Tiempos,Diego Lucas García,Tr3s Tiempos (Diego Lucas García),https://mezcalreviews.com
+Oaxaca,San Miguel Ejutla,single_palenque_brand,Bánhez,Integradora Comercial de Ejutla,Bánhez (Integradora Comercial de Ejutla),https://mezcalistas.com
+Oaxaca,San Pablo Villa de Mitla,single_palenque_brand,Casa Silencio,El Silencio - Xaagá,Casa Silencio (El Silencio - Xaagá),https://michelin.com
+Oaxaca,San Pablo Villa de Mitla,single_palenque_brand,Corte Vetusto,,Corte Vetusto,https://mezcalreviews.com
+
+
+Oaxaca,San Pablo Villa de Mitla,single_palenque_brand,El Discípulo,,El Discípulo,https://mezcalreviews.com
+Oaxaca,San Pablo Villa de Mitla,single_palenque_brand,Fábrica de Mezcal Olla Zapoteca,,Fábrica de Mezcal Olla Zapoteca,https://tripadvisor.com
+Oaxaca,San Pablo Villa de Mitla,single_palenque_brand,Inquebrantable,,Inquebrantable,https://tripadvisor.com
+Oaxaca,San Pablo Villa de Mitla,single_palenque_brand,Mezcalería Sabor a Mitla,,Mezcalería Sabor a Mitla,https://tripadvisor.com
+Oaxaca,San Pedro Mártir Quiechapa,single_palenque_brand,Chiva La,Elizeo Aguilar,Chiva La (Elizeo Aguilar),https://entreagaves.mx
+Oaxaca,San Pedro Mártir Quiechapa,single_palenque_brand,Mezcal Flor de Quiechapa,Miguel Osorio,Mezcal Flor de Quiechapa (Miguel Osorio),https://instagram.com
+Oaxaca,San Pedro Quiatoni,multi_village_bottler,Caminitos,Sergio Cruz Martínez,Caminitos (Sergio Cruz Martínez),https://mezcalreviews.com
+Oaxaca,San Pedro Quiatoni,multi_village_bottler,La Medida,Celso Luis Santiago,La Medida Quiatoni (Celso Luis Santiago),https://leonandsonwine.com
+Oaxaca,San Pedro Quiatoni,single_palenque_brand,Mezcal Quiatoni,,Mezcal Quiatoni,https://mezcalquiatoni.com
+Oaxaca,San Pedro Quiatoni,single_palenque_brand,Vámonos Riendo,,Vámonos Riendo,https://mezcalreviews.com
+Oaxaca,Santa Catarina Minas,single_palenque_brand,Borrosso,Rey Arellanes Ángeles,Borrosso (Rey Arellanes Ángeles),https://mezcalistas.com
+Oaxaca,Santa Catarina Minas,multi_village_bottler,Caminitos,Abelardo Ángeles Mendoza,Caminitos (Abelardo Ángeles Mendoza),https://mezcalreviews.com
+Oaxaca,Santa Catarina Minas,multi_village_bottler,Cinco Sentidos,Tío Pedro / Lalo Ángeles,Cinco Sentidos (Tío Pedro / Lalo Ángeles),https://mezcalreviews.com
+Oaxaca,Santa Catarina Minas,single_palenque_brand,Comunidad,Heladio López,Comunidad (Heladio López),https://mezcalreviews.com
+Oaxaca,Santa Catarina Minas,multi_village_bottler,Del Maguey,Minero (Luis Carlos Vásquez),Del Maguey Minero (Luis Carlos Vásquez),https://delmaguey.com
+Oaxaca,Santa Catarina Minas,single_palenque_brand,El Reysilla,Angelberto,El Reysilla (Angelberto),https://mezcalreviews.com
+Oaxaca,Santa Catarina Minas,single_palenque_brand,Lalocura,,Lalocura,https://mezcalreviews.com
+Oaxaca,Santa Catarina Minas,single_palenque_brand,Los Perditos,,Los Perditos,https://mezcalreviews.com
+Oaxaca,Santa Catarina Minas,multi_village_bottler,Maguey Melate,Rolando Ángeles Cruz,Maguey Melate (Rolando Ángeles Cruz),https://mezcalreviews.com
+Oaxaca,Santa Catarina Minas,multi_village_bottler,Mal Bien,Isidro,Mal Bien (Isidro),https://mezcalreviews.com
+Oaxaca,Santa Catarina Minas,multi_village_bottler,Mezcalosfera,Felipe Cortés,Mezcalosfera (Felipe Cortés),https://mezcalreviews.com
+Oaxaca,Santa Catarina Minas,multi_village_bottler,Palomas Mensajeras,Santa Catarina Minas,Palomas Mensajeras (Santa Catarina Minas),https://mezcalreviews.com
+Oaxaca,Santa Catarina Minas,single_palenque_brand,Pasión Ancestral,,Pasión Ancestral,https://mezcalreviews.com
+Oaxaca,Santa Catarina Minas,multi_village_bottler,Puntiagudo,Rolando & Ángel Ángeles,Puntiagudo (Rolando & Ángel Ángeles),https://mezcalreviews.com
+Oaxaca,Santa Catarina Minas,multi_village_bottler,Rambha,,Rambha,https://mezcalreviews.com
+Oaxaca,Santa Catarina Minas,single_palenque_brand,Real Minero,,Real Minero,https://diffordsguide.com
+Oaxaca,Santa María Quiegolani,single_palenque_brand,CLAN55,,CLAN55,https://mezcalreviews.com
+Oaxaca,Santa María Sola,single_palenque_brand,Tepanal,Rafael García Aragón,Tepanal Ancestral (Rafael García Aragón),https://mezcalreviews.com
+Oaxaca,Santa María Zoquitlán,multi_village_bottler,Nuestra Soledad,Santa María Zoquitlán (Ignacio Parada & José Parada Valera),Nuestra Soledad Santa María Zoquitlán (Ignacio Parada & José Parada Valera),https://mezcalreviews.com
+Oaxaca,Tlacolula de Matamoros,multi_village_bottler,Alipús,San Luis (Baltazar Cruz Gómez),Alipús San Luis (Baltazar Cruz Gómez),https://mezcalreviews.com
+Oaxaca,Tlacolula de Matamoros,multi_village_bottler,Del Maguey,San Luis del Río (Marcos Cruz Méndez & Paciano Cruz Nolasco),Del Maguey San Luis del Río (Marcos Cruz Méndez & Paciano Cruz Nolasco),https://mezcalreviews.com
+Oaxaca,Tlacolula de Matamoros,single_palenque_brand,El Rey de Matatlán,Tlacolula,El Rey de Matatlán (Tlacolula),https://tripadvisor.com
+Oaxaca,Tlacolula de Matamoros,single_palenque_brand,Los Amantes Destilería,,Los Amantes Destilería,https://tripadvisor.es
+Oaxaca,Tlacolula de Matamoros,multi_village_bottler,Nuestra Soledad,San Luis del Río (Francisco Méndez & Javier Nolasco Díaz),Nuestra Soledad San Luis del Río (Francisco Méndez & Javier Nolasco Díaz),https://mezcalreviews.com
+Oaxaca,Tlacolula de Matamoros,single_palenque_brand,Xicala,Destilería Tlacolula,Xicala (Destilería Tlacolula),https://mezcalreviews.com
+Oaxaca,Villa Sola de Vega,single_palenque_brand,3000 Noches,Ángel Cruz Robles,3000 Noches (Ángel Cruz Robles),https://mezcalreviews.com
+Oaxaca,Villa Sola de Vega,single_palenque_brand,Bonito Vicio,Armando Rodríguez,Bonito Vicio (Armando Rodríguez),https://mezcalreviews.com
+Oaxaca,Villa Sola de Vega,single_palenque_brand,Cuentacuentos,Miguel Ángel Cruz Ríos,Cuentacuentos (Miguel Ángel Cruz Ríos),https://mezcalreviews.com
+Oaxaca,Villa Sola de Vega,multi_village_bottler,El Jolgorio,Justina Ruiz Pérez,El Jolgorio Ancestral (Justina Ruiz Pérez),https://mezcalreviews.com
+Oaxaca,Villa Sola de Vega,multi_village_bottler,MDM,Eleuterio Ogarrio,MDM (Eleuterio Ogarrio),https://mezcalreviews.com
+Oaxaca,Villa Sola de Vega,multi_village_bottler,Mezcal Koch,Ancestral,Mezcal Koch Ancestral,https://facebook.com
+Oaxaca,Villa Sola de Vega,multi_village_bottler,Pescador de Sueños,Sola de Vega,Pescador de Sueños (Sola de Vega),https://mezcal.report
+Oaxaca,Villa Sola de Vega,single_palenque_brand,Rincón de Dios,,Rincón de Dios,https://mezcalreviews.com
+Oaxaca,Villa Sola de Vega,multi_village_bottler,Sin Gusano,Gilberto Vásquez,Sin Gusano (Gilberto Vásquez),https://mezcalreviews.com
+Oaxaca,Villa Sola de Vega,multi_village_bottler,Vago,Tobalá en Barro,Vago Tobalá en Barro,https://mezcal.report
+Oaxaca,Villa Sola de Vega,single_palenque_brand,Wild Common,Isidro Damián,Wild Common (Isidro Damián),https://mezcalreviews.com
+Oaxaca,Villa Sola de Vega,single_palenque_brand,Yaha-Yahui,,Yaha-Yahui,https://mezcalreviews.com
+Puebla,Atlixco,multi_village_bottler,Del Maguey,Vida Puebla,Del Maguey Vida Puebla,https://delmaguey.com
+Puebla,Caltepec,multi_village_bottler,Caminitos,Juan Meza,Caminitos (Juan Meza),https://caminitos.com
+Puebla,Caltepec,multi_village_bottler,Maguey Melate,Noel Negrellos Ortega,Maguey Melate (Noel Negrellos Ortega),https://mezcalreviews.com
+Puebla,Caltepec,single_palenque_brand,Mezcal 60 Fierros,,Mezcal 60 Fierros,https://themezcalguide.com
+Puebla,Caltepec,single_palenque_brand,Yuku Savi,,Yuku Savi,https://mezcalreviews.com
+Puebla,Huehuetlán el Grande,single_palenque_brand,Arráncame la Vida,Nazario Salas,Arráncame la Vida (Nazario Salas),https://mezcalreviews.com
+Puebla,Huehuetlán el Grande,single_palenque_brand,Fósforo,,Fósforo,https://siptequila.com
+Puebla,Huehuetlán el Grande,single_palenque_brand,Gran Agustín,,Gran Agustín,https://isu.edu.mx
+Puebla,Huehuetlán el Grande,multi_village_bottler,Maguey Melate,Federico Valentín Alva,Maguey Melate (Federico Valentín Alva),https://magueymelate.com
+Puebla,Huehuetlán el Grande,single_palenque_brand,Mezcal Orgullo Poblano,,Mezcal Orgullo Poblano,https://isu.edu.mx
+Puebla,Huehuetlán el Grande,multi_village_bottler,Puntiagudo,Nazario Salas,Puntiagudo (Nazario Salas),puntiagudo.com
+Puebla,Tepeojuma,multi_village_bottler,Pal'Alma,Asunción Matilde Vargas,Pal'alma (Asunción Matilde Vargas),https://skurnik.com
+San Luis Potosí,Ahualulco,single_palenque_brand,Casa Cabalgadura,,Casa Cabalgadura,https://cabalgadura.com
+San Luis Potosí,Ahualulco,multi_village_bottler,Clase Azul,San Luis Potosí,Clase Azul San Luis Potosí,https://foodandwineespanol.com
+San Luis Potosí,Ahualulco,single_palenque_brand,De Matachines,,De Matachines,https://mezcalreviews.com
+San Luis Potosí,Ahualulco,single_palenque_brand,La Penca Imperial,,La Penca Imperial,https://autenticosanluis.com
+San Luis Potosí,Ahualulco,single_palenque_brand,Mezcal Júrame,,Mezcal Júrame,https://jurame.mx
+San Luis Potosí,Charcas,single_palenque_brand,Laguna Seca,,Laguna Seca,https://lagunaseca.mx
+San Luis Potosí,Charcas,single_palenque_brand,Metiche,,Metiche,https://mezcalreviews.com
+San Luis Potosí,Mexquitic de Carmona,multi_village_bottler,Lucero,Navarro Brothers,Lucero (Navarro Brothers),tahonamercado.com
+San Luis Potosí,Mexquitic de Carmona,single_palenque_brand,Mezcal Campanilla,,Mezcal Campanilla,https://mezcaldecampanilla.com
+San Luis Potosí,San Luis Potosí,multi_village_bottler,Derrumbes,San Luis Potosí,Derrumbes San Luis Potosí,https://mezcalreviews.com
+San Luis Potosí,San Luis Potosí,single_palenque_brand,Las Marías,,Las Marías,https://agaveproductores.com
+San Luis Potosí,San Luis Potosí,single_palenque_brand,Mezcal Patatús,,Mezcal Patatús,https://mezcalpatatus.com
+San Luis Potosí,San Luis Potosí,multi_village_bottler,Pal'Alma,Patricio Hernández,Pal'Alma (Patricio Hernández),https://chipsliquor.com
+San Luis Potosí,Villa de Guadalupe,single_palenque_brand,Legendario Domingo San Luis Potosí,,Legendario Domingo San Luis Potosí,https://mezcalreviews.com
+San Luis Potosí,Villa de Guadalupe,single_palenque_brand,Mezcal Mil Horas,,Mezcal Mil Horas,https://instagram.com
+San Luis Potosí,Villa de Guadalupe,multi_village_bottler,Mezcales de Leyenda,San Luis Potosí,Mezcales de Leyenda (San Luis Potosí),https://mezcalesdeleyenda.com
+Tamaulipas,Jaumave,single_palenque_brand,Janambres,,Janambres,https://oem.com.mx
+Tamaulipas,Jiménez,single_palenque_brand,El Tinieblo,,El Tinieblo,https://oem.com.mx
+Tamaulipas,Miquihuana,single_palenque_brand,Marcela,,Marcela,https://elmercurio.com.mx
+Tamaulipas,Miquihuana,single_palenque_brand,Miquihuanensis,,Miquihuanensis,https://oem.com.mx
+Tamaulipas,San Carlos,multi_village_bottler,Derrumbes,Tamaulipas,Derrumbes Tamaulipas,https://agavera.org
+Tamaulipas,San Carlos,single_palenque_brand,El Abuelo,,El Abuelo,https://oem.com.mx
+Tamaulipas,San Carlos,single_palenque_brand,Incondicional,,Incondicional,https://mezcalia.com
+Tamaulipas,San Carlos,multi_village_bottler,Lamata,Ensamble Tamaulipas,Lamata Ensamble Tamaulipas,https://mezcalreviews.com
+Tamaulipas,San Carlos,multi_village_bottler,Maguey Melate,José Rosario Lozoya,Maguey Melate (José Rosario Lozoya),https://mezcalreviews.com
+Tamaulipas,San Carlos,multi_village_bottler,Mezcales de Leyenda,Mezcales Únicos,Mezcales de Leyenda (Mezcales Únicos),https://mezcalreviews.com
+Tamaulipas,San Carlos,single_palenque_brand,Sierra Chiquita,,Sierra Chiquita,https://oem.com.mx
+Tamaulipas,San Carlos,single_palenque_brand,Tambora,,Tambora,https://facebook.com
+Tamaulipas,San Nicolás,single_palenque_brand,D' Marcel,,D' Marcel,https://oem.com.mx
+Tamaulipas,San Nicolás,single_palenque_brand,Mezcal 3 Elenas,,Mezcal 3 Elenas,https://mundomezcal.mx
+Tamaulipas,San Nicolás,single_palenque_brand,Ojo de Agua,,Ojo de Agua,https://oem.com.mx
+Tamaulipas,Tula,single_palenque_brand,Pecado Artesanal,,Pecado Artesanal,https://oem.com.mx
+Zacatecas,Jalpa,single_palenque_brand,Aztecali,,Aztecali,https://realdejalpa.com
+Zacatecas,Jalpa,single_palenque_brand,Don Antonio Aguilar,,Don Antonio Aguilar,https://realdejalpa.com
+Zacatecas,Jalpa,single_palenque_brand,La Esclava,,La Esclava,https://oem.com.mx
+Zacatecas,Jalpa,single_palenque_brand,Miel de Tierra,,Miel de Tierra,https://mezcalreviews.com
+Zacatecas,Jalpa,single_palenque_brand,Real de Jalpa,,Real de Jalpa,https://realdejalpa.com
+Zacatecas,Pinos,single_palenque_brand,La Pendencia,,La Pendencia,https://concursoespirituosos.com
+Zacatecas,Teúl de González Ortega,multi_village_bottler,Derrumbes,Zacatecas,Derrumbes Zacatecas,https://mezcalreviews.com
+Zacatecas,Teúl de González Ortega,single_palenque_brand,Don Aurelio,,Don Aurelio,https://mezcaldonaurelio.com
+Zacatecas,Teúl de González Ortega,single_palenque_brand,El Zacatecano,,El Zacatecano,https://elzacatecano.com.mx
+Zacatecas,Teúl de González Ortega,single_palenque_brand,Hacienda de Bañuelos,,Hacienda de Bañuelos,https://facebook.com
+Zacatecas,Teúl de González Ortega,single_palenque_brand,Huitzila,,Huitzila,wikipedia.org
+Zacatecas,Teúl de González Ortega,single_palenque_brand,La Llave Astillada,,La Llave Astillada,https://instagram.com
+Zacatecas,Teúl de González Ortega,single_palenque_brand,Los Potrillos,,Los Potrillos,https://facebook.com
+Zacatecas,Trinidad García de la Cadena,single_palenque_brand,Mezcal 3 Pueblos,,Mezcal 3 Pueblos,https://facebook.com
+Zacatecas,Trinidad García de la Cadena,single_palenque_brand,Sangre del Pueblo,,Sangre del Pueblo,https://youtube.com
