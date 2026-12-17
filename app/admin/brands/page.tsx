@@ -2,11 +2,12 @@
 import { useCallback, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import FacilityPicker, { FacilityHit } from "../_components/FacilityPicker"
+import Expressions, { Expr } from "./Expressions"
 
 interface Link { palenque_id: number; facility_name: string; facility_slug: string; municipality: string; state: string; profile_mode: string
   maestro_name: string | null; expressions: string[] | null; source_url: string | null; link_level: string; link_verified_at: string | null; link_note: string | null }
 interface Brand { id: number; brand_slug: string; brand_name: string; brand_type: string | null; website_url: string | null; facebook_url: string | null
-  instagram_url: string | null; is_women_led: boolean | null; source_url: string | null; note: string | null; links: Link[] }
+  instagram_url: string | null; is_women_led: boolean | null; source_url: string | null; note: string | null; links: Link[]; expressions: Expr[] }
 
 const TYPES = [{ k: "", l: "(not set)" }, { k: "single_palenque", l: "One palenque" }, { k: "multi_village_bottler", l: "Bottles from several palenques" }, { k: "house", l: "House blend" }]
 const LEVELS = [{ k: "lead", l: "Lead (hidden)" }, { k: "site", l: "Seen on their site" }, { k: "producer", l: "Confirmed with the producer" }, { k: "certificate", l: "Certificate seen" }]
@@ -139,7 +140,7 @@ function BrandCard({ b, all, open, setOpen, reload, onError, prefill, autoAdd }:
     <div className="border border-[#2a2a2a] bg-[#0d0d0d] p-4">
       <button onClick={() => setOpen(!open)} className="w-full text-left flex flex-wrap justify-between gap-2">
         <span className="text-stone-100">{b.brand_name} <span className="text-stone-600 text-xs">/{b.brand_slug}</span></span>
-        <span className="text-xs text-stone-500">{TYPES.find(t => t.k === (b.brand_type || ""))?.l} · {b.links.length} {b.links.length === 1 ? "link" : "links"} · <span className={pub ? "text-green-500" : "text-stone-600"}>{pub ? `${pub} public` : "not public"}</span></span>
+        <span className="text-xs text-stone-500">{TYPES.find(t => t.k === (b.brand_type || ""))?.l} · {b.links.length} {b.links.length === 1 ? "link" : "links"} · {b.expressions.length} expr. · <span className={pub ? "text-green-500" : "text-stone-600"}>{pub ? `${pub} public` : "not public"}</span></span>
       </button>
       {open && (
         <div className="mt-3">
@@ -159,6 +160,8 @@ function BrandCard({ b, all, open, setOpen, reload, onError, prefill, autoAdd }:
           {b.links.map(l => <LinkRow key={`${l.palenque_id}${l.link_level}${l.maestro_name}${l.source_url}`} brand={b} l={l} onDone={reload} onError={onError} />)}
           {adding ? <LinkForm brand={b} initial={prefill ? { fac: prefill.fac, maestro: prefill.maestro, src: prefill.src } : undefined} onDone={() => { setAdding(false); reload() }} onError={onError} />
             : <button onClick={() => setAdding(true)} className="mt-3 text-xs border border-[#2a2a2a] text-stone-400 px-3 py-1 hover:border-amber-500 hover:text-amber-500">+ Link to a palenque</button>}
+
+          <Expressions brandId={b.id} links={b.links.map(l => ({ palenque_id: l.palenque_id, facility_name: l.facility_name }))} items={b.expressions} reload={reload} onError={onError} />
 
           <div className="mt-5 pt-3 border-t border-[#1f1f1f] flex flex-wrap items-center gap-2 text-xs text-stone-500">
             <span>Same brand as another entry?</span>

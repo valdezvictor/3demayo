@@ -54,7 +54,32 @@ export default async function MarcaPage({ params }: { params: { slug: string } }
             </div>
           )
         })}
-      </section></main>
+      </section>
+      {b.expressions && b.expressions.length > 0 && (
+        <section className="sec">
+          <h2>{b.expressions.length === 1 ? "Expresión" : "Expresiones"}</h2>
+          <div className="grid" style={{ padding: 0 }}>
+            {b.expressions.map(x => {
+              const age = x.age_min != null && x.age_max != null ? (x.age_min === x.age_max ? `${x.age_min} años` : `${x.age_min}–${x.age_max} años`) : x.age_min != null ? `${x.age_min}+ años` : null
+              const facts = [x.species && x.species.length ? x.species.join(", ") : null, age ? `agave de ${age}` : null, x.abv != null ? `${x.abv}% alc. vol.` : null].filter(Boolean)
+              const src = safeUrl(x.source_url)
+              return (
+                <div className="card" key={x.id}>
+                  {x.image_url
+                    ? <img src={x.image_url} alt={x.image_alt || x.name} loading="lazy" width={300} height={380} style={{ width: "100%", height: "auto", maxHeight: 380, objectFit: "contain", background: "#0d0c09", borderRadius: 6 }} />
+                    : <div className="ph" aria-hidden="true">{x.name.slice(0, 1)}</div>}
+                  <p style={{ fontSize: "1.05rem", marginTop: ".75rem" }}>{x.name}</p>
+                  {facts.length > 0 && <p className="muted">{facts.join(" · ")}</p>}
+                  {x.palenque_slug && <p className="muted">Palenque: <Link href={`/palenques/${x.palenque_slug}`} style={{ color: "var(--gold-m)" }}>{x.palenque_name}</Link></p>}
+                  {x.image_url && <p className="muted" style={{ fontSize: ".72rem" }}>Foto: cortesía de {b.brand_name}</p>}
+                  {src && <p className="muted"><a href={src} target="_blank" rel="noopener noreferrer" style={{ color: "var(--gold-m)", fontSize: ".8rem" }}>Fuente ↗</a></p>}
+                </div>
+              )
+            })}
+          </div>
+        </section>
+      )}
+      </main>
     </div>
   )
 }

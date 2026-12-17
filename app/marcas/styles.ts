@@ -22,6 +22,7 @@ body{background:var(--black);color:var(--fg);font-family:'Inter',system-ui,sans-
 .row a{color:var(--fg);text-decoration:none;font-size:1.05rem}.row a:hover{color:var(--gold-m)}
 .lvl{font-size:.78rem;color:var(--green)}
 .ext a{color:var(--gold-m);text-decoration:none;margin-right:1rem;font-size:.9rem}
+.ph{height:180px;display:flex;align-items:center;justify-content:center;background:#0d0c09;border:1px dashed var(--border);border-radius:6px;color:var(--gold);font-size:3rem;font-weight:300}
 .empty{color:var(--fg-muted);padding:3rem 0}
 `
 export const TYPE_ES: Record<string, string> = {

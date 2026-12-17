@@ -4,6 +4,8 @@ import { getPool } from "@/app/lib/db"
 import { adminJson, requireAdmin } from "@/lib/adminAuth"
 import { N, normQ } from "@/lib/brandsPublic"
 import { FACILITY_TYPES, cleanName, createBasicListing } from "@/lib/createListing"
+import { promises as fs } from "fs"
+import { filePath } from "@/lib/mediaPaths"
 
 export const dynamic = "force-dynamic"
 
@@ -52,14 +54,20 @@ export async function GET(req: NextRequest) {
         WHERE l.brand_id = ANY($1::int[]) ORDER BY f.name`, [ids]) : { rows: [] as any[] }
     const by = new Map<number, any[]>()
     for (const l of links.rows) { if (!by.has(l.brand_id)) by.set(l.brand_id, []); by.get(l.brand_id)!.push(l) }
-    return adminJson(brands.rows.map(b => ({ ...b, links: by.get(b.id) || [] })))
+    const exs = ids.length ? await getPool().query(
+      `SELECT id, brand_id, name, species, age_min, age_max, abv::float AS abv, palenque_id, source_url, sort_order, is_public,
+              image_file, image_alt, image_permission_by, to_char(image_permission_on,'YYYY-MM-DD') AS image_permission_on, image_permission_note
+         FROM brand_expressions WHERE brand_id = ANY($1::int[]) ORDER BY sort_order, lower(name)`, [ids]) : { rows: [] as any[] }
+    const ex = new Map<number, any[]>()
+    for (const e of exs.rows) { if (!ex.has(e.brand_id)) ex.set(e.brand_id, []); ex.get(e.brand_id)!.push(e) }
+    return adminJson(brands.rows.map(b => ({ ...b, links: by.get(b.id) || [], expressions: ex.get(b.id) || [] })))
   } catch (e) {
     console.error("admin brands GET failed", e)
     return adminJson({ error: "Could not load brands (has migration 010 been run?)" }, { status: 500 })
   }
 }
 
-// action: create | update | link | unlink | merge
+// action: create | update | link | unlink | merge | new_listing | expr_save | expr_delete | expr_image_remove
 export async function POST(req: NextRequest) {
   const denied = requireAdmin()
   if (denied) return denied
@@ -93,6 +101,42 @@ export async function POST(req: NextRequest) {
         for (const p of ["/palenques", "/en/palenques", "/sitemap.xml"]) { try { revalidatePath(p) } catch { /* ignore */ } }
         return adminJson({ ok: true, facility: made.facility }, { status: 201 })
       } catch (e) { try { await c.query("ROLLBACK") } catch { /* ignore */ } throw e } finally { c.release() }
+    }
+
+    if (b?.action === "expr_save") {
+      const brandId = Number(b.brand_id)
+      const name = text(b.name, 120)
+      if (!Number.isInteger(brandId) || !name) return adminJson({ error: "Brand and expression name are required" }, { status: 400 })
+      const num = (v: unknown) => (v === "" || v == null ? null : Number(v))
+      const ageMin = num(b.age_min), ageMax = num(b.age_max), abv = num(b.abv)
+      for (const [k, v] of [["age_min", ageMin], ["age_max", ageMax], ["abv", abv]] as const) if (v !== null && !Number.isFinite(v)) return adminJson({ error: `${k} must be a number` }, { status: 400 })
+      const src = url(b.source_url); if (src === undefined) return adminJson({ error: "Source must start with http:// or https://" }, { status: 400 })
+      const sp: string[] = (typeof b.species === "string" ? b.species.split(/[;,]/) : Array.isArray(b.species) ? b.species : [])
+        .map((x: unknown) => String(x).trim().replace(/^agave\s+/i, "").toLowerCase()).filter(Boolean).filter((x: string, i: number, a: string[]) => a.indexOf(x) === i).slice(0, 8)
+      const pal = b.palenque_id ? Number(b.palenque_id) : null
+      const vals = [brandId, name, sp.length ? sp : null, ageMin, ageMax, abv, pal, src, Number(b.sort_order) || 0, b.is_public !== false]
+      try {
+        if (Number.isInteger(Number(b.id)) && Number(b.id) > 0) {
+          const r = await pool.query(`UPDATE brand_expressions SET name=$2, species=$3, age_min=$4, age_max=$5, abv=$6, palenque_id=$7, source_url=$8, sort_order=$9, is_public=$10, updated_at=now() WHERE id=$11 AND brand_id=$1 RETURNING id`, [...vals, Number(b.id)])
+          if (!r.rows[0]) return adminJson({ error: "Expression not found" }, { status: 404 })
+          refresh(); return adminJson({ ok: true, id: r.rows[0].id })
+        }
+        const r = await pool.query(`INSERT INTO brand_expressions (brand_id, name, species, age_min, age_max, abv, palenque_id, source_url, sort_order, is_public) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`, vals)
+        refresh(); return adminJson({ ok: true, id: r.rows[0].id }, { status: 201 })
+      } catch (e: any) {
+        if (e?.code === "23505") return adminJson({ error: "This brand already has an expression with that name" }, { status: 409 })
+        if (e?.code === "23514") return adminJson({ error: "Check the numbers: age 0–60 with min not above max, ABV 20–70" }, { status: 400 })
+        throw e
+      }
+    }
+    if (b?.action === "expr_delete" || b?.action === "expr_image_remove") {
+      const id = Number(b.id); if (!Number.isInteger(id)) return adminJson({ error: "id required" }, { status: 400 })
+      const cur = await pool.query(`SELECT image_file FROM brand_expressions WHERE id = $1`, [id])
+      if (!cur.rows[0]) return adminJson({ error: "Expression not found" }, { status: 404 })
+      if (b.action === "expr_delete") await pool.query(`DELETE FROM brand_expressions WHERE id = $1`, [id])
+      else await pool.query(`UPDATE brand_expressions SET image_file=NULL, image_alt=NULL, image_permission_by=NULL, image_permission_on=NULL, image_permission_note=NULL, updated_at=now() WHERE id=$1`, [id])
+      if (cur.rows[0].image_file) { try { await fs.unlink(filePath(cur.rows[0].image_file)) } catch { /* ignore */ } }
+      refresh(); return adminJson({ ok: true })
     }
 
     if (b?.action === "update") {
@@ -143,6 +187,7 @@ export async function POST(req: NextRequest) {
         const moved = await c.query(`INSERT INTO palenque_brand_links (palenque_id, brand_id, relationship_type, maestro_name, expressions, source_url, link_level, link_verified_at, link_note)
             SELECT palenque_id, $2, relationship_type, maestro_name, expressions, source_url, link_level, link_verified_at, link_note FROM palenque_brand_links WHERE brand_id = $1
             ON CONFLICT (palenque_id, brand_id) DO NOTHING`, [from, into])
+        await c.query(`UPDATE brand_expressions SET brand_id = $2 WHERE brand_id = $1 AND lower(name) NOT IN (SELECT lower(name) FROM brand_expressions WHERE brand_id = $2)`, [from, into])
         await c.query(`DELETE FROM commercial_brands WHERE id = $1`, [from]) // links of the retired brand go with it (ON DELETE CASCADE)
         await c.query(`UPDATE commercial_brands SET brand_type = CASE WHEN (SELECT count(*) FROM palenque_brand_links WHERE brand_id = $1) > 1 AND coalesce(brand_type,'') <> 'house' THEN 'multi_village_bottler' ELSE brand_type END, updated_at = now() WHERE id = $1`, [into])
         await c.query("COMMIT")

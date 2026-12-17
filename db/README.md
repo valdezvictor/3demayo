@@ -24,3 +24,4 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/007_profile_mode.sql   
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/008_lead_pasted_text.sql          # research_leads.pasted_text (additive; apply before deploying)
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/009_verification_level.sql          # facilities.verified_level + species duplicate cleanup (additive; apply before deploying)
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/010_brands.sql          # brand_type, link levels (additive; apply before deploying: scripts/rollout_brands.sh does it)
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/011_brand_expressions.sql   # brand expressions + permissioned bottle images (additive; scripts/rollout_expressions.sh also creates the uploads folder)

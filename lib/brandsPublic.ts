@@ -9,7 +9,9 @@ export interface BrandPublic {
   brand_slug: string; brand_name: string; brand_type: string | null; website_url: string | null
   facebook_url: string | null; instagram_url: string | null; is_women_led: boolean | null
   palenques: BrandPalenque[]
+  expressions?: BrandExpression[]
 }
+export interface BrandExpression { id: number; name: string; species: string[] | null; age_min: number | null; age_max: number | null; abv: number | null; palenque_slug: string | null; palenque_name: string | null; source_url: string | null; image_url: string | null; image_alt: string | null }
 export const BRAND_COLS = `cb.brand_slug, cb.brand_name, cb.brand_type, cb.website_url, cb.facebook_url, cb.instagram_url, cb.is_women_led,
   f.slug AS f_slug, f.name AS f_name, f.municipality, f.state, l.maestro_name, l.expressions, l.link_level, l.source_url AS link_source`
 
