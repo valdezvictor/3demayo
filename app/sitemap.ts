@@ -67,9 +67,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const brandResult = await pool.query<{ brand_slug: string; created_at: Date }>(`
       SELECT cb.brand_slug, cb.created_at
       FROM commercial_brands cb
-      WHERE NOT EXISTS (
+      WHERE EXISTS (
         SELECT 1 FROM palenque_brand_links pbl JOIN facilities f ON f.id = pbl.palenque_id
-        WHERE pbl.brand_id = cb.id AND f.profile_mode = 'basic'
+        WHERE pbl.brand_id = cb.id AND pbl.link_level <> 'lead' AND f.profile_mode <> 'basic' AND f.duplicate_of IS NULL
       )
       ORDER BY cb.brand_name
     `)

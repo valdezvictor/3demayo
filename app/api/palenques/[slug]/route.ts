@@ -61,7 +61,7 @@ export async function GET(
           pbl.relationship_type
         FROM palenque_brand_links pbl
         JOIN commercial_brands cb ON cb.id = pbl.brand_id
-        WHERE pbl.palenque_id = $1
+        WHERE pbl.palenque_id = $1 AND pbl.link_level <> 'lead'
         ORDER BY cb.brand_name
       `, [facility.id])
       brands = brandsResult.rows

@@ -171,7 +171,7 @@ export default async function PalenqueDetailPage({ params }: { params: { slug: s
               <div className="card"><p className="c-label">Marcas Comerciales</p>
               {f.brands.map((b: CommercialBrand) => (
                 <div className="b-row" key={b.id}>
-                  <span className="b-name">{b.website_url ? <a href={b.website_url} target="_blank" rel="noopener noreferrer" style={{color:'inherit',textDecoration:'none'}}>{b.brand_name}</a> : b.brand_name}</span>
+                  <span className="b-name"><a href={`/marcas/${b.brand_slug}`} style={{color:'inherit',textDecoration:'none'}}>{b.brand_name}</a></span>
                   {b.is_women_led && <span style={{width:'8px',height:'8px',borderRadius:'50%',background:'var(--gold)',display:'inline-block'}} />}
                 </div>
               ))}</div>
