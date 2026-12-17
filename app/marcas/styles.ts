@@ -23,6 +23,16 @@ body{background:var(--black);color:var(--fg);font-family:'Inter',system-ui,sans-
 .lvl{font-size:.78rem;color:var(--green)}
 .ext a{color:var(--gold-m);text-decoration:none;margin-right:1rem;font-size:.9rem}
 .ph{height:180px;display:flex;align-items:center;justify-content:center;background:#0d0c09;border:1px dashed var(--border);border-radius:6px;color:var(--gold);font-size:3rem;font-weight:300}
+.ext a,.gl{color:var(--gold-m);text-decoration:none;margin-right:1rem;font-size:.9rem}
+.gl{background:none;border:0;padding:0;font-family:inherit;cursor:pointer}.gl:hover{text-decoration:underline}
+.gate-back{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:100}
+.gate-box{background:#14110d;border:1px solid var(--border);border-radius:12px;padding:1.5rem;max-width:26rem;width:100%;display:flex;flex-direction:column;gap:.8rem}
+.gate-box h3{font-weight:400;font-size:1.25rem}.gate-box p{color:var(--fg-mid);font-size:.9rem;line-height:1.5}
+.gate-box input[type=email]{background:#0b0a08;border:1px solid var(--border);color:var(--fg);padding:.7rem .8rem;font-size:1rem;width:100%}
+.gate-chk{display:flex;gap:.5rem;align-items:flex-start;font-size:.85rem;color:var(--fg-mid)}
+.gate-row{display:flex;gap:.75rem;align-items:center}.gate-go{background:var(--gold);color:#000;border:0;padding:.65rem 1.2rem;font-weight:600;cursor:pointer}.gate-go:disabled{opacity:.5}
+.gate-no{background:none;border:0;color:var(--fg-muted);cursor:pointer}.gate-err{color:#e07070!important}.gate-fine{font-size:.75rem!important;color:var(--fg-muted)!important}.gate-fine a{color:var(--gold-m)}
+.gate-toast{position:fixed;bottom:1.25rem;left:50%;transform:translateX(-50%);background:#1c2a1f;border:1px solid var(--green);color:var(--fg);padding:.7rem 1.1rem;border-radius:8px;z-index:100;font-size:.9rem}
 .empty{color:var(--fg-muted);padding:3rem 0}
 `
 export const TYPE_ES: Record<string, string> = {

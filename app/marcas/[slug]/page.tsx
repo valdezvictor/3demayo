@@ -3,6 +3,8 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { BRAND_CSS, TYPE_ES, TYPE_LEAD, LEVEL_ES, safeUrl } from "../styles"
 import type { BrandPublic } from "@/lib/brandsPublic"
+import { isMember } from "@/lib/member"
+import { GatedLink, JoinedNote } from "../Gate"
 
 async function load(slug: string): Promise<BrandPublic | null> {
   try {
@@ -22,19 +24,21 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function MarcaPage({ params }: { params: { slug: string } }) {
   const b = await load(params.slug)
   if (!b) notFound()
+  const member = isMember()
   const site = safeUrl(b.website_url), fb = safeUrl(b.facebook_url), ig = safeUrl(b.instagram_url)
   return (
     <div suppressHydrationWarning>
       <style>{BRAND_CSS}</style>
+      <JoinedNote />
       <header className="hero"><div className="wrap">
         <p className="bc"><Link href="/">3deMayo</Link> / <Link href="/marcas">Marcas</Link> / {b.brand_name}</p>
         <h1>{b.brand_name}</h1>
         {b.brand_type && TYPE_ES[b.brand_type] && <div><span className="tag">{TYPE_ES[b.brand_type]}</span>{b.is_women_led ? <span className="tag" style={{ marginLeft: ".4rem" }}>Liderada por mujeres</span> : null}</div>}
         {b.brand_type && TYPE_LEAD[b.brand_type] && <p className="lead">{TYPE_LEAD[b.brand_type]}</p>}
         {(site || fb || ig) && <p className="ext" style={{ marginTop: "1rem" }}>
-          {site && <a href={site} target="_blank" rel="noopener noreferrer">Sitio de la marca ↗</a>}
-          {fb && <a href={fb} target="_blank" rel="noopener noreferrer">Facebook ↗</a>}
-          {ig && <a href={ig} target="_blank" rel="noopener noreferrer">Instagram ↗</a>}
+          {site && <GatedLink member={member} href={member ? site : null} label="Sitio de la marca ↗" />}
+          {fb && <GatedLink member={member} href={member ? fb : null} label="Facebook ↗" />}
+          {ig && <GatedLink member={member} href={member ? ig : null} label="Instagram ↗" />}
         </p>}
       </div></header>
       <main className="wrap"><section className="sec">
@@ -49,7 +53,7 @@ export default async function MarcaPage({ params }: { params: { slug: string } }
               </div>
               <div style={{ textAlign: "right" }}>
                 {LEVEL_ES[p.link_level] && <span className="lvl">{LEVEL_ES[p.link_level]}</span>}
-                {src && <p className="muted"><a href={src} target="_blank" rel="noopener noreferrer" style={{ color: "var(--gold-m)", fontSize: ".8rem" }}>Fuente ↗</a></p>}
+                {src && <p className="muted"><GatedLink member={member} href={member ? src : null} label="Fuente ↗" style={{ fontSize: ".8rem" }} /></p>}
               </div>
             </div>
           )
@@ -72,7 +76,7 @@ export default async function MarcaPage({ params }: { params: { slug: string } }
                   {facts.length > 0 && <p className="muted">{facts.join(" · ")}</p>}
                   {x.palenque_slug && <p className="muted">Palenque: <Link href={`/palenques/${x.palenque_slug}`} style={{ color: "var(--gold-m)" }}>{x.palenque_name}</Link></p>}
                   {x.image_url && <p className="muted" style={{ fontSize: ".72rem" }}>Foto: cortesía de {b.brand_name}</p>}
-                  {src && <p className="muted"><a href={src} target="_blank" rel="noopener noreferrer" style={{ color: "var(--gold-m)", fontSize: ".8rem" }}>Fuente ↗</a></p>}
+                  {src && <p className="muted"><GatedLink member={member} href={member ? src : null} label="Fuente ↗" style={{ fontSize: ".8rem" }} /></p>}
                 </div>
               )
             })}

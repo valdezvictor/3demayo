@@ -135,6 +135,7 @@ function LinkRow({ brand, l, onDone, onError }: { brand: Brand; l: Link; onDone:
 
 function BrandCard({ b, all, open, setOpen, reload, onError, prefill, autoAdd }: { b: Brand; all: Brand[]; open: boolean; setOpen: (v: boolean) => void; reload: () => void; onError: (m: string) => void; prefill?: { fac: FacilityHit | null; maestro: string; src: string } | null; autoAdd: boolean }) {
   const [name, setName] = useState(b.brand_name)
+  const [slug, setSlug] = useState(b.brand_slug)
   const [type, setType] = useState(b.brand_type || "")
   const [site, setSite] = useState(b.website_url || "")
   const [fb, setFb] = useState(b.facebook_url || "")
@@ -145,7 +146,7 @@ function BrandCard({ b, all, open, setOpen, reload, onError, prefill, autoAdd }:
   const [mergeInto, setMergeInto] = useState("")
   const [sure, setSure] = useState(false)
   const pub = b.links.filter(l => l.link_level !== "lead" && l.profile_mode !== "basic").length
-  async function save() { try { onError(""); await call({ action: "update", id: b.id, brand_name: name, brand_type: type, website_url: site, facebook_url: fb, instagram_url: ig, is_women_led: women, note }); reload() } catch (e: any) { onError(e.message) } }
+  async function save() { try { onError(""); await call({ action: "update", id: b.id, brand_name: name, brand_slug: slug, brand_type: type, website_url: site, facebook_url: fb, instagram_url: ig, is_women_led: women, note }); reload() } catch (e: any) { onError(e.message) } }
   async function merge() { try { onError(""); await call({ action: "merge", from_id: b.id, into_id: Number(mergeInto) }); reload() } catch (e: any) { onError(e.message) } }
   return (
     <div className="border border-[#2a2a2a] bg-[#0d0d0d] p-4">
@@ -157,6 +158,7 @@ function BrandCard({ b, all, open, setOpen, reload, onError, prefill, autoAdd }:
         <div className="mt-3">
           <div className="grid gap-2 sm:grid-cols-2">
             <input className={inp} value={name} onChange={e => setName(e.target.value)} placeholder="Brand name" />
+            <label className="text-xs text-stone-500">Web address: /marcas/<input className={`${inp} mt-1`} value={slug} onChange={e => setSlug(e.target.value)} /><span className="text-stone-600">Changing it breaks the old link.</span></label>
             <select className={inp} value={type} onChange={e => setType(e.target.value)}>{TYPES.map(t => <option key={t.k} value={t.k}>{t.l}</option>)}</select>
             <input className={inp} value={site} onChange={e => setSite(e.target.value)} placeholder="Website (https://…)" />
             <input className={inp} value={fb} onChange={e => setFb(e.target.value)} placeholder="Facebook URL" />

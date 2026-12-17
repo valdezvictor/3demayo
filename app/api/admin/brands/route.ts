@@ -144,13 +144,20 @@ export async function POST(req: NextRequest) {
       const sets: string[] = [], vals: unknown[] = []
       const add = (col: string, v: unknown) => { vals.push(v); sets.push(`${col} = $${vals.length}`) }
       if ("brand_name" in b) { const n = text(b.brand_name, 120); if (!n) return adminJson({ error: "Brand name cannot be empty" }, { status: 400 }); add("brand_name", n) }
+      if ("brand_slug" in b) {
+        const sl = typeof b.brand_slug === "string" ? b.brand_slug.trim().toLowerCase() : ""
+        if (!/^[a-z0-9][a-z0-9-]{0,58}$/.test(sl)) return adminJson({ error: "URL name: lowercase letters, numbers and hyphens only (for example mezcal-codigo-70470)" }, { status: 400 })
+        add("brand_slug", sl)
+      }
       if ("brand_type" in b) { if (b.brand_type && !TYPES.includes(b.brand_type)) return adminJson({ error: "Bad type" }, { status: 400 }); add("brand_type", b.brand_type || null) }
       for (const k of ["website_url", "facebook_url", "instagram_url", "source_url"]) if (k in b) { const u = url(b[k]); if (u === undefined) return adminJson({ error: `${k} must start with http:// or https://` }, { status: 400 }); add(k, u) }
       if ("is_women_led" in b) add("is_women_led", b.is_women_led === true)
       if ("note" in b) add("note", text(b.note, 1000))
       if (!sets.length) return adminJson({ error: "Nothing to change" }, { status: 400 })
       vals.push(id)
-      const r = await pool.query(`UPDATE commercial_brands SET ${sets.join(", ")}, updated_at = now() WHERE id = $${vals.length} RETURNING id`, vals)
+      let r
+      try { r = await pool.query(`UPDATE commercial_brands SET ${sets.join(", ")}, updated_at = now() WHERE id = $${vals.length} RETURNING id`, vals) }
+      catch (e: any) { if (e?.code === "23505") return adminJson({ error: "Another brand already uses that URL name" }, { status: 409 }); throw e }
       if (!r.rows[0]) return adminJson({ error: "Brand not found" }, { status: 404 })
       refresh(); return adminJson({ ok: true })
     }
