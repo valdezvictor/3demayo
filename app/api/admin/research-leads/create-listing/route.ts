@@ -2,23 +2,10 @@ import { NextRequest } from "next/server"
 import { revalidatePath } from "next/cache"
 import { getPool } from "@/app/lib/db"
 import { adminJson, requireAdmin } from "@/lib/adminAuth"
+import { FACILITY_TYPES, cleanName as clean, createBasicListing } from "@/lib/createListing"
 
 export const dynamic = "force-dynamic"
 
-const FACILITY_TYPES = ["palenque", "fabrica", "vinata"]
-
-function clean(v: unknown, max: number): string | null {
-  if (typeof v !== "string") return null
-  const t = v.trim().replace(/\s+/g, " ").slice(0, max)
-  return t === "" ? null : t
-}
-
-function slugify(s: string): string {
-  return s
-    .normalize("NFD").replace(/[̀-ͯ]/g, "")
-    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
-    .slice(0, 80)
-}
 
 // Admin-only: turn a research lead into a new listing and link the lead to it.
 // New listings start as a BASIC profile (name, place, species only: no contact info,
@@ -47,37 +34,12 @@ export async function POST(req: NextRequest) {
     if (!lead.rows[0]) { await client.query("ROLLBACK"); return adminJson({ error: "Lead not found" }, { status: 404 }) }
     if (lead.rows[0].facility_id) { await client.query("ROLLBACK"); return adminJson({ error: "This lead is already linked to a listing" }, { status: 409 }) }
 
-    // Duplicate guard: same name (accent/case-insensitive) in the same state, or same name anywhere in the same municipality
-    if (b?.force !== true) {
-      const dup = await client.query(
-        `SELECT id, name, municipality, state, slug FROM facilities
-          WHERE duplicate_of IS NULL
-            AND translate(lower(name),'áéíóúüñ','aeiouun') = translate(lower($1),'áéíóúüñ','aeiouun')
-            AND (state = $2 OR municipality = $3)
-          LIMIT 5`,
-        [name, state, municipality]
-      )
-      if (dup.rows.length) {
-        await client.query("ROLLBACK")
-        return adminJson({ error: "A listing with that name already exists", duplicates: dup.rows }, { status: 409 })
-      }
+    const made = await createBasicListing(client, { name, state, municipality, type, force: b?.force === true })
+    if (!made.ok) {
+      await client.query("ROLLBACK")
+      return adminJson({ error: "A listing with that name already exists", duplicates: made.duplicates }, { status: 409 })
     }
-
-    const base = slugify(name) || "palenque"
-    let slug = base
-    for (let i = 2; i < 50; i++) {
-      const hit = await client.query(`SELECT 1 FROM facilities WHERE slug = $1`, [slug])
-      if (!hit.rows.length) break
-      slug = `${base}-${i}`
-    }
-
-    const ins = await client.query(
-      `INSERT INTO facilities (name, slug, state, municipality, country, facility_type, profile_mode, profile_limited_at, verified_level)
-       VALUES ($1,$2,$3,$4,'México',$5,'basic',now(),'none')
-       RETURNING id, slug, name`,
-      [name, slug, state, municipality, type]
-    )
-    const f = ins.rows[0]
+    const f = made.facility
     await client.query(
       `UPDATE research_leads SET facility_id = $1, status = CASE WHEN status = 'new' THEN 'checking' ELSE status END, updated_at = now() WHERE id = $2`,
       [f.id, leadId]

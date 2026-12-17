@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache"
 import { getPool } from "@/app/lib/db"
 import { adminJson, requireAdmin } from "@/lib/adminAuth"
 import { N, normQ } from "@/lib/brandsPublic"
+import { FACILITY_TYPES, cleanName, createBasicListing } from "@/lib/createListing"
 
 export const dynamic = "force-dynamic"
 
@@ -77,6 +78,21 @@ export async function POST(req: NextRequest) {
       for (let i = 2; i < 50; i++) { if (!(await pool.query(`SELECT 1 FROM commercial_brands WHERE brand_slug = $1`, [slug])).rows.length) break; slug = `${base}-${i}` }
       const r = await pool.query(`INSERT INTO commercial_brands (brand_slug, brand_name, brand_type, website_url) VALUES ($1,$2,$3,$4) RETURNING id, brand_slug`, [slug, name, type, u])
       return adminJson({ ok: true, ...r.rows[0] }, { status: 201 })
+    }
+
+    if (b?.action === "new_listing") {
+      const name = cleanName(b.name, 120), state = cleanName(b.state, 60), municipality = cleanName(b.municipality, 100)
+      const type = FACILITY_TYPES.includes(b.facility_type) ? b.facility_type : "palenque"
+      if (!name || !state || !municipality) return adminJson({ error: "Name, state and municipality are required (use the place the producer names)" }, { status: 400 })
+      const c = await pool.connect()
+      try {
+        await c.query("BEGIN")
+        const made = await createBasicListing(c, { name, state, municipality, type, force: b.force === true })
+        if (!made.ok) { await c.query("ROLLBACK"); return adminJson({ error: "A listing with that name already exists", duplicates: made.duplicates }, { status: 409 }) }
+        await c.query("COMMIT")
+        for (const p of ["/palenques", "/en/palenques", "/sitemap.xml"]) { try { revalidatePath(p) } catch { /* ignore */ } }
+        return adminJson({ ok: true, facility: made.facility }, { status: 201 })
+      } catch (e) { try { await c.query("ROLLBACK") } catch { /* ignore */ } throw e } finally { c.release() }
     }
 
     if (b?.action === "update") {

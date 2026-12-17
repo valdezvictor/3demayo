@@ -19,6 +19,46 @@ async function call(body: Record<string, unknown>) {
   return d
 }
 
+const STATES = ["Aguascalientes", "Durango", "Estado de México", "Guanajuato", "Guerrero", "Michoacán", "Morelos", "Oaxaca", "Puebla", "San Luis Potosí", "Tamaulipas", "Zacatecas"]
+
+// For a palenque or distiller the brand names that is not in the registry yet: creates a basic, not-verified listing and picks it.
+function NewPalenque({ onCreated, onError }: { onCreated: (f: FacilityHit) => void; onError: (m: string) => void }) {
+  const [open, setOpen] = useState(false)
+  const [name, setName] = useState("")
+  const [type, setType] = useState("palenque")
+  const [state, setState] = useState("Oaxaca")
+  const [muni, setMuni] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [dups, setDups] = useState<{ id: number; name: string; municipality: string; state: string; slug: string }[]>([])
+  async function create(force: boolean) {
+    setBusy(true); onError("")
+    try {
+      const r = await fetch("/api/admin/brands", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "new_listing", name, facility_type: type, state, municipality: muni, force }) })
+      const d = await r.json().catch(() => ({}))
+      if (r.status === 409 && d?.duplicates?.length) { setDups(d.duplicates); return }
+      if (!r.ok) { onError(d?.error || "Could not create the palenque"); return }
+      onCreated(d.facility)
+    } finally { setBusy(false) }
+  }
+  if (!open) return <button type="button" onClick={() => setOpen(true)} className="text-xs text-amber-500 hover:underline">Not in the list? Create a new palenque</button>
+  return (
+    <div className="border border-[#2a2a2a] p-3 text-sm">
+      <p className="text-xs text-stone-500 mb-2">Use the name the producer publishes (for example the distiller named on the brand’s About page) and the municipality where it is made, not where the brand has its shop. It is created as a basic profile, not verified.</p>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <input className={inp} value={name} onChange={e => setName(e.target.value)} placeholder="Palenque or distiller name" />
+        <select className={inp} value={type} onChange={e => setType(e.target.value)}><option value="palenque">Palenque</option><option value="fabrica">Fábrica</option><option value="vinata">Vinata</option></select>
+        <select className={inp} value={state} onChange={e => setState(e.target.value)}>{STATES.map(x => <option key={x}>{x}</option>)}</select>
+        <input className={inp} value={muni} onChange={e => setMuni(e.target.value)} placeholder="Municipality" />
+      </div>
+      {dups.length > 0 && <div className="mt-2 border border-amber-700 text-amber-400 text-xs p-2">Already in the registry: {dups.map(d => `${d.name} (${d.municipality}, ${d.state})`).join("; ")}. Search for it above, or <button type="button" disabled={busy} onClick={() => create(true)} className="underline">create anyway</button>.</div>}
+      <div className="flex gap-3 mt-2 text-xs">
+        <button type="button" disabled={busy || !name.trim() || !muni.trim()} onClick={() => create(false)} className="bg-amber-600 text-black px-3 py-1 disabled:opacity-40">{busy ? "Creating…" : "Create and select"}</button>
+        <button type="button" onClick={() => { setOpen(false); setDups([]) }} className="text-stone-500">Cancel</button>
+      </div>
+    </div>
+  )
+}
+
 function LinkForm({ brand, initial, onDone, onError }: { brand: Brand; initial?: { fac?: FacilityHit | null; maestro?: string; src?: string }; onDone: () => void; onError: (m: string) => void }) {
   const [fac, setFac] = useState<FacilityHit | null>(initial?.fac ?? null)
   const [maestro, setMaestro] = useState(initial?.maestro ?? "")
@@ -37,6 +77,7 @@ function LinkForm({ brand, initial, onDone, onError }: { brand: Brand; initial?:
     <div className="border border-[#2a2a2a] p-3 mt-3 space-y-2">
       <p className="text-xs text-stone-500">Link {brand.brand_name} to a palenque. Links stay hidden from the public at “Lead” until you raise the level.</p>
       <FacilityPicker value={fac} onPick={setFac} />
+      {!fac && <NewPalenque onCreated={setFac} onError={onError} />}
       <div className="grid gap-2 sm:grid-cols-2">
         <input className={inp} value={maestro} onChange={e => setMaestro(e.target.value)} placeholder="Maestro / maestra" />
         <input className={inp} value={expr} onChange={e => setExpr(e.target.value)} placeholder="Expressions (separate with ;)" />
