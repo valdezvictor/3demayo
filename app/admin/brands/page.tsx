@@ -99,14 +99,25 @@ function LinkRow({ brand, l, onDone, onError }: { brand: Brand; l: Link; onDone:
   const [note, setNote] = useState(l.link_note || "")
   const dirty = level !== l.link_level || maestro !== (l.maestro_name || "") || expr !== (l.expressions || []).join("; ") || src !== (l.source_url || "") || note !== (l.link_note || "")
   async function save() { try { onError(""); await call({ action: "link", brand_id: brand.id, facility_id: l.palenque_id, maestro_name: maestro, expressions: expr, source_url: src, link_level: level, link_note: note }); onDone() } catch (e: any) { onError(e.message) } }
+  async function setFull() {
+    try {
+      onError("")
+      const r = await fetch("/api/admin/facility-profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ facility_id: l.palenque_id, profile_mode: "full" }) })
+      if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d?.error || "Could not change the profile") }
+      onDone()
+    } catch (e: any) { onError(e.message) }
+  }
   async function unlink() { try { onError(""); await call({ action: "unlink", brand_id: brand.id, facility_id: l.palenque_id }); onDone() } catch (e: any) { onError(e.message) } }
   const [sure, setSure] = useState(false)
   return (
     <div className="border-t border-[#1f1f1f] py-3 text-sm">
       <div className="flex flex-wrap justify-between gap-2">
         <a href={`/palenques/${l.facility_slug}`} target="_blank" rel="noopener noreferrer" className="text-stone-200 hover:text-amber-500">{l.facility_name} <span className="text-stone-500">· {l.municipality}, {l.state}</span></a>
-        <span className={level === "lead" ? "text-stone-500 text-xs" : "text-green-500 text-xs"}>{l.profile_mode === "basic" && level !== "lead" ? "hidden: basic profile" : level === "lead" ? "hidden" : "public"}</span>
+        <span className={level === "lead" ? "text-stone-500 text-xs" : l.profile_mode === "basic" ? "text-amber-500 text-xs" : "text-green-500 text-xs"}>{level === "lead" ? "hidden: level is Lead" : l.profile_mode === "basic" ? "hidden: listing is a basic profile" : "public on the site"}</span>
       </div>
+      {l.profile_mode === "basic" && (
+        <p className="text-xs text-stone-500 mt-1">This listing is a <b>basic profile</b> (brands, contact info and story text are hidden). To show this brand, switch the listing to a full profile. <button onClick={setFull} className="text-amber-500 hover:underline">Show full profile</button></p>
+      )}
       <div className="grid gap-2 sm:grid-cols-2 mt-2">
         <input className={inp} value={maestro} onChange={e => setMaestro(e.target.value)} placeholder="Maestro / maestra" />
         <input className={inp} value={expr} onChange={e => setExpr(e.target.value)} placeholder="Expressions (;)" />
