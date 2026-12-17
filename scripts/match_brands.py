@@ -142,9 +142,12 @@ def main():
             m = match_brand(b, g["municipality"], g["state"], facilities)
             if m and (hit is None or m[0] > hit[0]):
                 hit = m
-        tag = f"~ #{hit[2]['id']} {hit[2]['name'][:26]}" if hit else ""
+        # A multi-village brand's label sitting on some listing proves nothing about THIS maestro: only a same-municipality
+        # match suppresses the lead; a looser one is shown as a hint but the lead is still queued.
+        strong = bool(hit and hit[1] == "likely")
+        tag = (f"~ #{hit[2]['id']} {hit[2]['name'][:26]}" + ("" if strong else " (weak, still queued)")) if hit else ""
         print(f"  {g['person'][:34]:34} | {g['municipality'][:22]:22} | {', '.join(brands)[:46]} {tag}")
-        if not hit:
+        if not strong:
             queue.append(("maestro", g))
         out_rows.append([g["state"], g["municipality"], "maestro_group", ", ".join(brands), g["person"], "possible" if hit else "none", hit[2]["id"] if hit else "", hit[2]["name"] if hit else ""])
     print("skipped rows (no person):")
