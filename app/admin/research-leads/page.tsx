@@ -211,6 +211,11 @@ export default function ResearchLeadsPage() {
                 />
                 <EnrichPanel key={`${l.id}-${l.pasted_text ? l.pasted_text.length : 0}`} leadId={l.id} hasUrl={!!href || !!l.pasted_text} facilityName={l.facility_name} pastedText={l.pasted_text} enrichment={l.enrichment} onDone={load} />
                 {!l.facility_id && <CreateListing key={`c${l.id}`} leadId={l.id} title={l.title} onDone={load} onError={setError} />}
+                {l.facility_id && (() => {
+                  const mm = l.title.match(/^Maestro (.+?) \(/); const bn = l.title.match(/^New brand: (.+?) \(/)
+                  const qs = new URLSearchParams({ facility_id: String(l.facility_id), facility_name: l.facility_name || "", municipality: l.municipality || "", state: l.state || "", q: bn ? bn[1] : "", maestro: mm ? mm[1] : "", src: href || "" })
+                  return <a href={`/admin/brands?${qs}`} className="inline-block mt-3 mr-3 text-xs border border-[#2a2a2a] text-stone-400 px-3 py-1 hover:border-amber-500 hover:text-amber-500">Link to a brand →</a>
+                })()}
                 {l.facility_id && <VerifyControl key={`v${l.id}${l.verified_level}`} facilityId={Number(l.facility_id)} level={l.verified_level} at={l.verified_at} note={l.verified_note} onSaved={load} onError={setError} />}
                 <div className="flex flex-wrap gap-2 mt-3 text-xs">
                   {STATUSES.filter(s => s.key !== l.status).map(s => (

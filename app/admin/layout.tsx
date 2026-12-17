@@ -37,6 +37,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             { href: "/admin/productores", label: "Productores", icon: "🌵" },
             { href: "/admin/contacts", label: "Contacts", icon: "✉️" },
             { href: "/admin/research-leads", label: "Research Leads", icon: "🔎" },
+            { href: "/admin/brands", label: "Brands", icon: "🏷️" },
             { href: "/admin/seo", label: "SEO Overview", icon: "📊" },
           ].map((item) => (
             <Link key={item.href} href={item.href} style={{

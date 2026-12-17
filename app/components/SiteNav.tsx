@@ -15,6 +15,7 @@ export function SiteNav() {
   const navLinks = [
     { href: lang === 'en' ? '/en/regiones' : '/regiones',    label: t('Regiones', 'Regions') },
     { href: lang === 'en' ? '/en/palenques' : '/palenques',  label: t('Palenques', 'Palenques') },
+    { href: lang === 'en' ? '/en/marcas' : '/marcas',        label: t('Marcas', 'Brands') },
     { href: lang === 'en' ? '/en/maestras' : '/maestras',    label: t('Maestras', 'Maestras') },
     { href: lang === 'en' ? '/en/gastronomy' : '/gastronomy',label: t('Gastronomía', 'Gastronomy') },
     { href: lang === 'en' ? '/en/documental' : '/documental',label: t('Documental', 'Documentary') },
@@ -49,7 +50,7 @@ export function SiteNav() {
         </Link>
 
         {/* Desktop nav */}
-        <div className="hidden md:flex items-center gap-6">
+        <div className="hidden lg:flex items-center gap-5 xl:gap-6">
 
           {/* Silvestre dropdown */}
           <div className="relative" onMouseEnter={() => { if (closeTimer.current) clearTimeout(closeTimer.current); setSilvestreOpen(true) }} onMouseLeave={() => { closeTimer.current = setTimeout(() => setSilvestreOpen(false), 300) }}>
@@ -117,7 +118,7 @@ export function SiteNav() {
           </button>
 
           <button
-            className="md:hidden text-stone-400 hover:text-stone-200 transition-colors"
+            className="lg:hidden text-stone-400 hover:text-stone-200 transition-colors"
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Menu"
           >
@@ -136,7 +137,7 @@ export function SiteNav() {
 
       {/* Mobile menu */}
       {menuOpen && (
-        <div className="md:hidden border-t border-stone-900 bg-[#080808]">
+        <div className="lg:hidden border-t border-stone-900 bg-[#080808]">
           <div className="px-6 py-4 flex flex-col gap-1">
 
             {/* Silvestre section in mobile */}

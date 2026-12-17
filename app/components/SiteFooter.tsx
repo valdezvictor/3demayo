@@ -33,6 +33,7 @@ export default function SiteFooter() {
           <p className="text-stone-400 text-xs uppercase tracking-widest mb-4">{t('Explorar','Explore')}</p>
           <ul className="space-y-2.5 text-sm">
             <li><Link href={`${base}/palenques`} className="text-stone-400 hover:text-amber-400 transition-colors">{t('Palenques','Palenques')}</Link></li>
+            <li><Link href={`${base}/marcas`} className="text-stone-400 hover:text-amber-400 transition-colors">{t('Marcas','Brands')}</Link></li>
             <li><Link href={`${base}/maestras`} className="text-stone-400 hover:text-amber-400 transition-colors">{t('Maestras','Maestras')}</Link></li>
             <li><Link href={`${base}/regiones`} className="text-stone-400 hover:text-amber-400 transition-colors">{t('Regiones','Regions')}</Link></li>
             <li><Link href={`${base}/gastronomy`} className="text-stone-400 hover:text-amber-400 transition-colors">{t('Gastronomía','Gastronomy')}</Link></li>

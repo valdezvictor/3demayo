@@ -4,6 +4,7 @@ export const BRAND_CSS = `
 body{background:var(--black);color:var(--fg);font-family:'Inter',system-ui,sans-serif}
 .wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,1rem)}
 .hero{background:linear-gradient(180deg,#1a1510 0%,var(--black) 100%);border-bottom:1px solid var(--border);padding:3rem 0 2rem}
+.hero .wrap{padding-top:2rem}
 .hero h1{font-size:clamp(1.8rem,5vw,2.8rem);font-weight:300;letter-spacing:.01em;text-wrap:balance}
 .bc{font-size:.8rem;color:var(--fg-muted);margin-bottom:1rem}.bc a{color:var(--gold);text-decoration:none}
 .lead{color:var(--fg-mid);margin-top:.75rem;max-width:62ch;line-height:1.6}
