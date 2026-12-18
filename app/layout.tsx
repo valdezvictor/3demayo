@@ -1,4 +1,5 @@
 import dynamic from "next/dynamic"
+import Script from "next/script"
 import type { Metadata } from 'next'
 import './globals.css'
 import { ClientShell } from './components/ClientShell'
@@ -38,21 +39,6 @@ export default function RootLayout({
         <link rel="alternate" hrefLang="es" href="https://www.3demayo.com/" />
         <link rel="alternate" hrefLang="en" href="https://www.3demayo.com/en" />
         <link rel="alternate" hrefLang="x-default" href="https://www.3demayo.com/" />
-      <script type="text/javascript" dangerouslySetInnerHTML={{__html: `
-        (function(c,l,a,r,i,t,y){
-          c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-          t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-          y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-        })(window, document, "clarity", "script", "z5xsssn5fn");
-      `}} />
-      {/* Google Analytics GA4 */}
-      <script async src="https://www.googletagmanager.com/gtag/js?id=G-QMF0X6JYTS" />
-      <script dangerouslySetInnerHTML={{__html: `
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'G-QMF0X6JYTS');
-      `}} />
       </head>
       <body className="bg-[#080808] text-stone-100 font-sans antialiased">
         {/* ClientShell wraps client-only providers (LangContext) + SiteNav */}
@@ -62,6 +48,21 @@ export default function RootLayout({
           <ExitIntentPopup />
           <StickyRegisterBar />
         </ClientShell>
+        {/* Analytics load after hydration through next/script. Injecting them by hand into <head> shifted React's head nodes and caused hydration errors #418/#423/#425. */}
+        <Script id="clarity" strategy="afterInteractive">{`
+          (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+          })(window, document, "clarity", "script", "z5xsssn5fn");
+        `}</Script>
+        <Script src="https://www.googletagmanager.com/gtag/js?id=G-QMF0X6JYTS" strategy="afterInteractive" />
+        <Script id="ga4" strategy="afterInteractive">{`
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-QMF0X6JYTS');
+        `}</Script>
       </body>
     </html>
   )

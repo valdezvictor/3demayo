@@ -1,6 +1,9 @@
 // Public brand queries. Only an explicit column list leaves the server: never contact_*, us_importer, certification, notes.
 // A link is public when its level is above 'lead' AND the listing is a full (not basic), non-duplicate profile.
 export const PUBLIC_LINK = `l.link_level <> 'lead' AND f.profile_mode <> 'basic' AND f.duplicate_of IS NULL`
+// Joined public links. A brand is public when it has one of these OR the admin switched "show publicly" on.
+export const PUBLIC_JOIN = `LEFT JOIN (palenque_brand_links l JOIN facilities f ON f.id = l.palenque_id AND ${PUBLIC_LINK}) ON l.brand_id = cb.id`
+export const BRAND_PUBLIC = `(cb.show_publicly OR l.palenque_id IS NOT NULL)`
 export const N = (col: string) => `translate(lower(${col}),'áéíóúüñ','aeiouun')`
 export const normQ = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ñ/g, "n").trim()
 
@@ -23,7 +26,7 @@ export function groupBrands(rows: any[]): BrandPublic[] {
       b = { brand_slug: r.brand_slug, brand_name: r.brand_name, brand_type: r.brand_type, website_url: r.website_url, facebook_url: r.facebook_url, instagram_url: r.instagram_url, is_women_led: r.is_women_led, palenques: [] }
       out.set(r.brand_slug, b)
     }
-    b.palenques.push({ slug: r.f_slug, name: r.f_name, municipality: r.municipality, state: r.state, maestro_name: r.maestro_name, expressions: r.expressions, link_level: r.link_level, source_url: r.link_source })
+    if (r.f_slug) b.palenques.push({ slug: r.f_slug, name: r.f_name, municipality: r.municipality, state: r.state, maestro_name: r.maestro_name, expressions: r.expressions, link_level: r.link_level, source_url: r.link_source })
   }
   return Array.from(out.values())
 }

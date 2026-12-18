@@ -8,7 +8,7 @@ import FromUrl from "./FromUrl"
 interface Link { palenque_id: number; facility_name: string; facility_slug: string; municipality: string; state: string; profile_mode: string
   maestro_name: string | null; expressions: string[] | null; source_url: string | null; link_level: string; link_verified_at: string | null; link_note: string | null }
 interface Brand { id: number; brand_slug: string; brand_name: string; brand_type: string | null; website_url: string | null; facebook_url: string | null
-  instagram_url: string | null; is_women_led: boolean | null; source_url: string | null; note: string | null; links: Link[]; expressions: Expr[] }
+  instagram_url: string | null; is_women_led: boolean | null; source_url: string | null; note: string | null; show_publicly: boolean; links: Link[]; expressions: Expr[] }
 
 const TYPES = [{ k: "", l: "(not set)" }, { k: "single_palenque", l: "One palenque" }, { k: "multi_village_bottler", l: "Bottles from several palenques" }, { k: "house", l: "House blend" }]
 const LEVELS = [{ k: "lead", l: "Lead (hidden)" }, { k: "site", l: "Seen on their site" }, { k: "producer", l: "Confirmed with the producer" }, { k: "certificate", l: "Certificate seen" }]
@@ -137,6 +137,7 @@ function LinkRow({ brand, l, onDone, onError }: { brand: Brand; l: Link; onDone:
 function BrandCard({ b, all, open, setOpen, reload, onError, prefill, autoAdd }: { b: Brand; all: Brand[]; open: boolean; setOpen: (v: boolean) => void; reload: () => void; onError: (m: string) => void; prefill?: { fac: FacilityHit | null; maestro: string; src: string } | null; autoAdd: boolean }) {
   const [name, setName] = useState(b.brand_name)
   const [slug, setSlug] = useState(b.brand_slug)
+  const [showPub, setShowPub] = useState(!!b.show_publicly)
   const [type, setType] = useState(b.brand_type || "")
   const [site, setSite] = useState(b.website_url || "")
   const [fb, setFb] = useState(b.facebook_url || "")
@@ -147,13 +148,13 @@ function BrandCard({ b, all, open, setOpen, reload, onError, prefill, autoAdd }:
   const [mergeInto, setMergeInto] = useState("")
   const [sure, setSure] = useState(false)
   const pub = b.links.filter(l => l.link_level !== "lead" && l.profile_mode !== "basic").length
-  async function save() { try { onError(""); await call({ action: "update", id: b.id, brand_name: name, brand_slug: slug, brand_type: type, website_url: site, facebook_url: fb, instagram_url: ig, is_women_led: women, note }); reload() } catch (e: any) { onError(e.message) } }
+  async function save() { try { onError(""); await call({ action: "update", id: b.id, brand_name: name, brand_slug: slug, brand_type: type, website_url: site, facebook_url: fb, instagram_url: ig, is_women_led: women, note, show_publicly: showPub }); reload() } catch (e: any) { onError(e.message) } }
   async function merge() { try { onError(""); await call({ action: "merge", from_id: b.id, into_id: Number(mergeInto) }); reload() } catch (e: any) { onError(e.message) } }
   return (
     <div className="border border-[#2a2a2a] bg-[#0d0d0d] p-4">
       <button onClick={() => setOpen(!open)} className="w-full text-left flex flex-wrap justify-between gap-2">
         <span className="text-stone-100">{b.brand_name} <span className="text-stone-600 text-xs">/{b.brand_slug}</span></span>
-        <span className="text-xs text-stone-500">{TYPES.find(t => t.k === (b.brand_type || ""))?.l} · {b.links.length} {b.links.length === 1 ? "link" : "links"} · {b.expressions.length} expr. · <span className={pub ? "text-green-500" : "text-stone-600"}>{pub ? `${pub} public` : "not public"}</span></span>
+        <span className="text-xs text-stone-500">{TYPES.find(t => t.k === (b.brand_type || ""))?.l} · {b.links.length} {b.links.length === 1 ? "link" : "links"} · {b.expressions.length} expr. · <span className={pub || b.show_publicly ? "text-green-500" : "text-stone-600"}>{pub ? `${pub} public` : b.show_publicly ? "public, no palenque" : "not public"}</span></span>
       </button>
       {open && (
         <div className="mt-3">
@@ -165,12 +166,13 @@ function BrandCard({ b, all, open, setOpen, reload, onError, prefill, autoAdd }:
             <input className={inp} value={fb} onChange={e => setFb(e.target.value)} placeholder="Facebook URL" />
             <input className={inp} value={ig} onChange={e => setIg(e.target.value)} placeholder="Instagram URL" />
             <label className="text-xs text-stone-400 flex items-center gap-2"><input type="checkbox" checked={women} onChange={e => setWomen(e.target.checked)} /> Women-led</label>
+            <label className="text-xs text-stone-400 flex items-start gap-2 sm:col-span-2"><input type="checkbox" className="mt-0.5" checked={showPub} onChange={e => setShowPub(e.target.checked)} /> <span>Show publicly even without a confirmed palenque. The page says “Productor aún no confirmado” and never appears on a palenque page. Its website and social links stay members-only.</span></label>
           </div>
           <input className={`${inp} mt-2`} value={note} onChange={e => setNote(e.target.value)} placeholder="Private note about this brand" maxLength={1000} />
           <button onClick={save} className="mt-2 border border-amber-600 text-amber-500 px-3 py-1 text-xs">Save brand</button>
 
           <p className="text-xs uppercase tracking-widest text-stone-600 mt-5">Palenques behind this brand</p>
-          {b.links.length === 0 && <p className="text-stone-500 text-sm mt-1">None yet. A brand with no public link does not appear on the site.</p>}
+          {b.links.length === 0 && <p className="text-stone-500 text-sm mt-1">None yet. A brand with no public link stays hidden unless “Show publicly” is ticked above.</p>}
           {b.links.map(l => <LinkRow key={`${l.palenque_id}${l.link_level}${l.maestro_name}${l.source_url}`} brand={b} l={l} onDone={reload} onError={onError} />)}
           {adding ? <LinkForm brand={b} initial={prefill ? { fac: prefill.fac, maestro: prefill.maestro, src: prefill.src } : undefined} onDone={() => { setAdding(false); reload() }} onError={onError} />
             : <button onClick={() => setAdding(true)} className="mt-3 text-xs border border-[#2a2a2a] text-stone-400 px-3 py-1 hover:border-amber-500 hover:text-amber-500">+ Link to a palenque</button>}

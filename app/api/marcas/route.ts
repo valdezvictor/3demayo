@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getPool } from "@/app/lib/db"
-import { BRAND_COLS, PUBLIC_LINK, N, normQ, groupBrands } from "@/lib/brandsPublic"
+import { BRAND_COLS, PUBLIC_LINK, PUBLIC_JOIN, BRAND_PUBLIC, N, normQ, groupBrands } from "@/lib/brandsPublic"
 
 export const dynamic = "force-dynamic"
 
@@ -17,16 +17,22 @@ export async function GET(req: NextRequest) {
   if (state) { params.push(state); inner.push(`f2.state = $${params.length}`) }
   if (type) { params.push(type); inner.push(`cb2.brand_type = $${params.length}`) }
   try {
+    // Brands found through a public palenque link, plus brands the admin switched on that have no confirmed palenque (only matched by brand name; they have no state).
+    const nameParams = [...params]
+    let own = `cb.show_publicly`
+    if (q) { own += ` AND ${N("cb.brand_name")} LIKE $${nameParams.indexOf(`%${q}%`) + 1}` }
+    if (state) own += ` AND false`
+    if (type) own += ` AND cb.brand_type = $${nameParams.indexOf(type) + 1}`
     const { rows } = await getPool().query(
       `SELECT ${BRAND_COLS}
          FROM commercial_brands cb
-         JOIN palenque_brand_links l ON l.brand_id = cb.id
-         JOIN facilities f ON f.id = l.palenque_id
-        WHERE ${PUBLIC_LINK}
-          AND cb.id IN (SELECT cb2.id FROM commercial_brands cb2
+         ${PUBLIC_JOIN}
+        WHERE ${BRAND_PUBLIC}
+          AND (cb.id IN (SELECT cb2.id FROM commercial_brands cb2
                           JOIN palenque_brand_links l2 ON l2.brand_id = cb2.id
                           JOIN facilities f2 ON f2.id = l2.palenque_id
                          WHERE ${inner.join(" AND ")})
+               OR (${own}))
         ORDER BY lower(cb.brand_name), f.name`,
       params
     )

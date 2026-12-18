@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { getPool } from "@/app/lib/db"
-import { BRAND_COLS, PUBLIC_LINK, groupBrands } from "@/lib/brandsPublic"
+import { BRAND_COLS, PUBLIC_JOIN, BRAND_PUBLIC, groupBrands } from "@/lib/brandsPublic"
 
 export const dynamic = "force-dynamic"
 
@@ -9,9 +9,8 @@ export async function GET(_req: Request, { params }: { params: { slug: string } 
     const { rows } = await getPool().query(
       `SELECT ${BRAND_COLS}
          FROM commercial_brands cb
-         JOIN palenque_brand_links l ON l.brand_id = cb.id
-         JOIN facilities f ON f.id = l.palenque_id
-        WHERE cb.brand_slug = $1 AND ${PUBLIC_LINK}
+         ${PUBLIC_JOIN}
+        WHERE cb.brand_slug = $1 AND ${BRAND_PUBLIC}
         ORDER BY f.name`,
       [params.slug]
     )

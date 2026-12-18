@@ -52,7 +52,7 @@ export default async function MarcasPage({ searchParams }: { searchParams: { q?:
                   <div className="card" key={b.brand_slug}>
                     <Link className="t" href={`/marcas/${b.brand_slug}`}>{b.brand_name}</Link>
                     {b.brand_type && TYPE_ES[b.brand_type] && <div><span className="tag">{TYPE_ES[b.brand_type]}</span></div>}
-                    <p className="muted">{b.palenques.slice(0, 3).map(p => `${p.name} · ${p.municipality}, ${p.state}`).join(" — ")}{b.palenques.length > 3 ? ` y ${b.palenques.length - 3} más` : ""}</p>
+                    <p className="muted">{b.palenques.length === 0 ? "Productor aún no confirmado" : null}{b.palenques.slice(0, 3).map(p => `${p.name} · ${p.municipality}, ${p.state}`).join(" — ")}{b.palenques.length > 3 ? ` y ${b.palenques.length - 3} más` : ""}</p>
                   </div>
                 ))}
               </div>

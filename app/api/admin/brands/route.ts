@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
   if (only === "hidden") where.push(`NOT EXISTS (SELECT 1 FROM palenque_brand_links l WHERE l.brand_id = cb.id AND l.link_level <> 'lead')`)
   try {
     const brands = await getPool().query(
-      `SELECT cb.id, cb.brand_slug, cb.brand_name, cb.brand_type, cb.website_url, cb.facebook_url, cb.instagram_url, cb.is_women_led, cb.source_url, cb.note
+      `SELECT cb.id, cb.brand_slug, cb.brand_name, cb.brand_type, cb.website_url, cb.facebook_url, cb.instagram_url, cb.is_women_led, cb.source_url, cb.note, cb.show_publicly
          FROM commercial_brands cb ${where.length ? "WHERE " + where.join(" AND ") : ""}
         ORDER BY lower(cb.brand_name) LIMIT 400`, params)
     const ids = brands.rows.map(b => b.id)
@@ -151,6 +151,7 @@ export async function POST(req: NextRequest) {
       }
       if ("brand_type" in b) { if (b.brand_type && !TYPES.includes(b.brand_type)) return adminJson({ error: "Bad type" }, { status: 400 }); add("brand_type", b.brand_type || null) }
       for (const k of ["website_url", "facebook_url", "instagram_url", "source_url"]) if (k in b) { const u = url(b[k]); if (u === undefined) return adminJson({ error: `${k} must start with http:// or https://` }, { status: 400 }); add(k, u) }
+      if ("show_publicly" in b) add("show_publicly", b.show_publicly === true)
       if ("is_women_led" in b) add("is_women_led", b.is_women_led === true)
       if ("note" in b) add("note", text(b.note, 1000))
       if (!sets.length) return adminJson({ error: "Nothing to change" }, { status: 400 })
