@@ -6,6 +6,8 @@ cd /opt/3demayo/web || exit 1
 export DATABASE_URL=$(grep '^DATABASE_URL=' .env.local | head -1 | cut -d= -f2- | tr -d "\"'")
 echo "== migration 013 =="
 psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f db/migrations/013_login_tokens.sql 2>&1 | grep -v NOTICE || { echo "MIGRATION FAILED, nothing built"; exit 1; }
+echo "== installing dependencies (new: @aws-sdk/client-ses) =="
+npm ci --no-audit --no-fund 2>&1 | tail -3 || { echo "NPM CI FAILED, nothing built"; exit 1; }
 bash scripts/rebuild.sh
 echo "== email sign-in settings (names only) =="
 for k in MAIL_FROM ADMIN_EMAILS SITE_URL; do
