@@ -12,6 +12,9 @@ RULES = {
     "GEMINI_API_KEY": r"[A-Za-z0-9_\-\.]{20,}",
     "ANTHROPIC_MODEL": r"[A-Za-z0-9_.\-:]{3,80}",
     "GEMINI_MODEL": r"[A-Za-z0-9_.\-:]{3,80}",
+    "ADMIN_EMAILS": r"[^@\s,]+@[^@\s,]+\.[^@\s,]+(,[^@\s,]+@[^@\s,]+\.[^@\s,]+)*",
+    "MAIL_FROM": r"([^<>@\n]{1,60} <)?[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+>?",
+    "SITE_URL": r"https://[A-Za-z0-9.\-]+",
 }
 if NAME not in RULES: sys.exit("Allowed names: " + " ".join(RULES))
 

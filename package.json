@@ -8,6 +8,7 @@
     "start": "next start -p 3003"
   },
   "dependencies": {
+    "@aws-sdk/client-ses": "^3.1193.0",
     "@types/pg": "^8.23.1",
     "next": "14.2.5",
     "pg": "^8.23.1",

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation"
 import { BRAND_CSS, TYPE_ES, TYPE_LEAD, LEVEL_ES, safeUrl } from "../styles"
 import type { BrandPublic } from "@/lib/brandsPublic"
 import { isMember } from "@/lib/member"
-import { GatedLink, JoinedNote } from "../Gate"
+import { GatedLink } from "../Gate"
 
 async function load(slug: string): Promise<BrandPublic | null> {
   try {
@@ -29,7 +29,6 @@ export default async function MarcaPage({ params }: { params: { slug: string } }
   return (
     <div suppressHydrationWarning>
       <style>{BRAND_CSS}</style>
-      <JoinedNote />
       <header className="hero"><div className="wrap">
         <p className="bc"><Link href="/">3deMayo</Link> / <Link href="/marcas">Marcas</Link> / {b.brand_name}</p>
         <h1>{b.brand_name}</h1>
