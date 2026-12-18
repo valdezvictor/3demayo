@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import FacilityPicker, { FacilityHit } from "../_components/FacilityPicker"
 import Expressions, { Expr } from "./Expressions"
+import FromUrl from "./FromUrl"
 
 interface Link { palenque_id: number; facility_name: string; facility_slug: string; municipality: string; state: string; profile_mode: string
   maestro_name: string | null; expressions: string[] | null; source_url: string | null; link_level: string; link_verified_at: string | null; link_note: string | null }
@@ -231,6 +232,7 @@ export default function BrandsAdminPage() {
         <select className="bg-[#111] border border-[#2a2a2a] text-stone-300 px-2 py-1 text-sm" value={newType} onChange={e => setNewType(e.target.value)}>{TYPES.filter(t => t.k).map(t => <option key={t.k} value={t.k}>{t.l}</option>)}</select>
         <button disabled={!newName.trim()} onClick={create} className="bg-amber-600 text-black px-3 py-1 text-sm disabled:opacity-40">Add brand</button>
       </div>
+      <FromUrl onError={setError} onDone={id => { setQ(""); setOpen(id); load() }} />
       <div className="mt-5 space-y-2">
         {loading ? <p className="text-stone-500">Loading…</p> : items.length === 0 ? <p className="text-stone-500">No brands match.</p>
           : items.map(b => <BrandCard key={b.id} b={b} all={items} open={open === b.id} setOpen={v => setOpen(v ? b.id : null)} reload={load} onError={setError} prefill={prefill} autoAdd={prefillFor === b.id} />)}
