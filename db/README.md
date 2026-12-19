@@ -27,3 +27,4 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/010_brands.sql         
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/011_brand_expressions.sql   # brand expressions + permissioned bottle images (additive; scripts/rollout_expressions.sh also creates the uploads folder)
 - 012 members (free accounts); 013 login_tokens (hashed one-time sign-in links)
 - 014 commercial_brands.show_publicly (brand listed without a confirmed palenque)
+- 015 brand_contacts (private brand-owner pipeline, CSV import)
