@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import FacilityPicker, { FacilityHit } from "../_components/FacilityPicker"
 import Expressions, { Expr } from "./Expressions"
+import Owners from "./Owners"
 import FromUrl from "./FromUrl"
 
 interface Link { palenque_id: number; facility_name: string; facility_slug: string; municipality: string; state: string; profile_mode: string
@@ -178,6 +179,7 @@ function BrandCard({ b, all, open, setOpen, reload, onError, prefill, autoAdd }:
             : <button onClick={() => setAdding(true)} className="mt-3 text-xs border border-[#2a2a2a] text-stone-400 px-3 py-1 hover:border-amber-500 hover:text-amber-500">+ Link to a palenque</button>}
 
           <Expressions brandId={b.id} links={b.links.map(l => ({ palenque_id: l.palenque_id, facility_name: l.facility_name }))} items={b.expressions} reload={reload} onError={onError} />
+          <Owners brandId={b.id} onError={onError} />
 
           <div className="mt-5 pt-3 border-t border-[#1f1f1f] flex flex-wrap items-center gap-2 text-xs text-stone-500">
             <span>Same brand as another entry?</span>

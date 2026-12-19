@@ -15,7 +15,7 @@ export function safeNext(n: unknown): string | null {
 }
 
 /** Creates a token and emails the link. Max 3 links per address per 15 minutes (silently stops after that). */
-export async function sendLoginLink(email: string, purpose: "member" | "admin", opts: { newsletter?: boolean; next?: string | null } = {}) {
+export async function sendLoginLink(email: string, purpose: "member" | "admin" | "owner", opts: { newsletter?: boolean; next?: string | null } = {}) {
   const pool = getPool()
   const recent = await pool.query(`SELECT count(*)::int n FROM login_tokens WHERE email=$1 AND created_at > now() - interval '15 minutes'`, [email])
   if (recent.rows[0].n >= 3) return
@@ -24,8 +24,8 @@ export async function sendLoginLink(email: string, purpose: "member" | "admin", 
     `INSERT INTO login_tokens (token_hash,email,purpose,newsletter,next_path,expires_at) VALUES ($1,$2,$3,$4,$5, now() + ($6 || ' minutes')::interval)`,
     [hash(token), email, purpose, opts.newsletter === true, opts.next || null, String(LINK_MINUTES)])
   const link = `${siteUrl()}/auth/verify?token=${token}`
-  const who = purpose === "admin" ? "el panel de administración de 3deMayo" : "3deMayo"
-  await sendMail(email, purpose === "admin" ? "Tu enlace de acceso al panel de 3deMayo" : "Tu enlace de acceso a 3deMayo",
+  const who = purpose === "admin" ? "el panel de administración de 3deMayo" : purpose === "owner" ? "tu página de marca en 3deMayo" : "3deMayo"
+  await sendMail(email, purpose === "admin" ? "Tu enlace de acceso al panel de 3deMayo" : purpose === "owner" ? "Tu enlace para administrar tu marca en 3deMayo" : "Tu enlace de acceso a 3deMayo",
     `<div style="font-family:Georgia,serif;max-width:520px;margin:0 auto;padding:32px 20px">
 <h2 style="color:#1a1a1a;font-weight:400">Tu enlace de acceso</h2>
 <p style="color:#444;font-size:16px;line-height:1.6">Entra a ${who}. El enlace funciona una sola vez y vence en ${LINK_MINUTES} minutos.</p>
@@ -40,7 +40,7 @@ export async function consumeToken(token: string) {
   const r = await getPool().query(
     `UPDATE login_tokens SET used_at = now() WHERE token_hash=$1 AND used_at IS NULL AND expires_at > now()
      RETURNING email, purpose, newsletter, next_path`, [hash(token)])
-  return (r.rows[0] ?? null) as { email: string; purpose: "member" | "admin"; newsletter: boolean; next_path: string | null } | null
+  return (r.rows[0] ?? null) as { email: string; purpose: "member" | "admin" | "owner"; newsletter: boolean; next_path: string | null } | null
 }
 export async function tokenLooksValid(token: string): Promise<boolean> {
   if (!/^[A-Za-z0-9_-]{30,80}$/.test(token)) return false

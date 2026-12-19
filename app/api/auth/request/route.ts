@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { adminEmails, safeNext, sendLoginLink } from "@/lib/loginLinks"
 import { mailConfigured } from "@/lib/email"
+import { getPool } from "@/app/lib/db"
 
 export const dynamic = "force-dynamic"
 
@@ -20,11 +21,13 @@ export async function POST(req: NextRequest) {
   if (typeof b?.website === "string" && b.website.trim()) return NextResponse.json({ ok: true })
   const email = typeof b?.email === "string" ? b.email.trim().toLowerCase() : ""
   if (email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return NextResponse.json({ error: "Escribe un correo válido" }, { status: 400 })
-  const purpose = b?.purpose === "admin" ? "admin" : "member"
+  const purpose: "admin" | "owner" | "member" = b?.purpose === "admin" ? "admin" : b?.purpose === "owner" ? "owner" : "member"
   if (!mailConfigured()) return NextResponse.json({ error: "El envío de correos no está configurado todavía." }, { status: 503 })
   try {
-    if (purpose === "member" || adminEmails().includes(email)) {
-      await sendLoginLink(email, purpose, { newsletter: b?.newsletter === true, next: safeNext(b?.next) })
+    let allowed = purpose === "member" || (purpose === "admin" && adminEmails().includes(email))
+    if (purpose === "owner") allowed = (await getPool().query(`SELECT 1 FROM brand_owners WHERE email = $1 LIMIT 1`, [email])).rows.length > 0
+    if (allowed) {
+      await sendLoginLink(email, purpose, { newsletter: purpose === "member" && b?.newsletter === true, next: safeNext(b?.next) })
     }
   } catch (e) {
     console.error("login link failed", e instanceof Error ? e.name : "error") // no address, no link

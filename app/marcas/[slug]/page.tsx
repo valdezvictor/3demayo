@@ -40,7 +40,9 @@ export default async function MarcaPage({ params }: { params: { slug: string } }
           {ig && <GatedLink member={member} href={member ? ig : null} label="Instagram ↗" />}
         </p>}
       </div></header>
-      <main className="wrap"><section className="sec">
+      <main className="wrap">
+        {b.description_es && <section className="sec"><p style={{ whiteSpace: "pre-line" }}>{b.description_es}</p><p className="muted">Texto enviado por la marca y revisado por 3deMayo.</p></section>}
+        <section className="sec">
         <h2>{b.palenques.length === 1 ? "Palenque" : "Palenques"}</h2>
         {b.palenques.length === 0 && <p className="muted">Productor aún no confirmado. Todavía no hay una fuente que nombre el palenque donde se elabora esta marca; lo publicaremos cuando se verifique.</p>}
         {b.palenques.map(p => {

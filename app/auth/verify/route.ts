@@ -3,6 +3,7 @@ import { consumeToken, safeNext, siteUrl, tokenLooksValid } from "@/lib/loginLin
 import { getPool } from "@/app/lib/db"
 import { ADMIN_COOKIE, ADMIN_SESSION_SECONDS, createSessionToken } from "@/lib/adminAuth"
 import { MEMBER_COOKIE, MEMBER_SECONDS, createMemberToken } from "@/lib/member"
+import { OWNER_COOKIE, OWNER_SECONDS, createOwnerToken } from "@/lib/owner"
 
 export const dynamic = "force-dynamic"
 const page = (body: string, status = 200) => new NextResponse(
@@ -28,6 +29,14 @@ export async function POST(req: NextRequest) {
     if (!t) return page(`<p>El acceso de administración no está configurado.</p>`, 503)
     const res = NextResponse.redirect(`${base}/admin`, 303)
     res.cookies.set(ADMIN_COOKIE, t, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", maxAge: ADMIN_SESSION_SECONDS, path: "/" })
+    return res
+  }
+  if (row.purpose === "owner") {
+    const t = createOwnerToken(row.email)
+    if (!t) return page(`<p>El acceso de marcas no está configurado.</p>`, 503)
+    await getPool().query(`UPDATE brand_owners SET last_login_at = now() WHERE email = $1`, [row.email])
+    const res = NextResponse.redirect(`${base}/mi-marca`, 303)
+    res.cookies.set(OWNER_COOKIE, t, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: OWNER_SECONDS, path: "/" })
     return res
   }
   const m = await getPool().query(
