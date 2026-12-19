@@ -28,7 +28,7 @@ export default async function MarcaPage({ params }: { params: { slug: string } }
   const site = safeUrl(b.website_url), fb = safeUrl(b.facebook_url), ig = safeUrl(b.instagram_url)
   return (
     <div suppressHydrationWarning>
-      <style>{BRAND_CSS}</style>
+      <style dangerouslySetInnerHTML={{ __html: BRAND_CSS }} />
       <header className="hero"><div className="wrap">
         <p className="bc"><Link href="/">3deMayo</Link> / <Link href="/marcas">Marcas</Link> / {b.brand_name}</p>
         <h1>{b.brand_name}</h1>

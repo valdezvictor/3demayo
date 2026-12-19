@@ -15,7 +15,7 @@ export default function PalenquesPoblanosPage() {
   if (!mounted) return null
   return (
     <>
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         :root {
           --bg: #0a0a08; --bg-raised: #111009; --bg-card: #161410;
           --border: #2a2720; --border-soft: #1e1c17;
@@ -227,7 +227,7 @@ export default function PalenquesPoblanosPage() {
           .pp-dim { flex-direction: column; gap: 8px; }
           .pp-stat { flex: 1 1 120px; padding: 14px 16px; }
         }
-      `}</style>
+      ` }} />
 
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

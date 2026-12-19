@@ -12,7 +12,7 @@ export default function SilvestrePage() {
   if (!mounted) return null
   return (
     <>
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         :root {
           --bg: #0a0a08;
           --bg-raised: #121210;
@@ -204,7 +204,7 @@ export default function SilvestrePage() {
           .s-hero-visual { display: none; }
           .s-section { padding: 40px 0 0; }
         }
-      `}</style>
+      ` }} />
 
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

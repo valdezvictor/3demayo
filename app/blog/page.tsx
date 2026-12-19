@@ -41,7 +41,7 @@ export default function BlogPage() {
 
   return (
     <main style={{ maxWidth: 1100, margin: "0 auto", padding: "6rem 1.5rem 4rem" }}>
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         .blog-card { background: #1a1916; border: 1px solid #2a2720; border-radius: 12px; overflow: hidden; transition: border-color 0.2s, transform 0.2s; }
         .blog-card:hover { border-color: #c8832a; transform: translateY(-2px); }
         .blog-card-img { background: linear-gradient(135deg,#1e1c16,#2a2518); height: 140px; display: flex; align-items: center; justify-content: center; font-size: 3rem; }
@@ -50,7 +50,7 @@ export default function BlogPage() {
         .blog-cat-chip.active { background: #c8832a; border-color: #c8832a; color: #0a0a08; }
         .blog-cat-chip.inactive { background: transparent; border-color: #3a3530; color: #9a9080; }
         .blog-cat-chip.inactive:hover { border-color: #c8832a; color: #e8e2d6; }
-      `}</style>
+      ` }} />
 
       <h1 style={{ fontFamily: "var(--font-playfair, serif)", fontSize: "2.4rem", fontWeight: 700, color: "#e8e2d6", marginBottom: "0.5rem" }}>
         {t("Blog & Editorial", "Blog & Editorial")}

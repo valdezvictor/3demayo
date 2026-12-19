@@ -11,7 +11,7 @@ export default function GuardianesPage() {
   if (!mounted) return null
   return (
     <>
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         :root {
           --bg: #0e0d0b; --bg-raised: #161410; --bg-card: #1c1a16;
           --border: #2e2b24; --border-soft: #232017;
@@ -174,7 +174,7 @@ export default function GuardianesPage() {
           .g-facts { grid-template-columns: 1fr; }
           .g-profile-card { padding: 24px; }
         }
-      `}</style>
+      ` }} />
 
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

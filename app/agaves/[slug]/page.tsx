@@ -597,7 +597,7 @@ function LoadingState() {
         <div style={{ width: '48px', height: '48px', border: '2px solid var(--color-border)', borderTopColor: 'var(--color-gold)', borderRadius: '50%', animation: 'spin 0.8s linear infinite', margin: '0 auto 16px' }} />
         <p style={{ color: 'var(--color-text-muted)', fontFamily: 'Inter, sans-serif' }}>Cargando…</p>
       </div>
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+      <style dangerouslySetInnerHTML={{ __html: `@keyframes spin { to { transform: rotate(360deg); } }` }} />
     </div>
   )
 }

@@ -89,7 +89,7 @@ export default function PalenquesPage() {
   if (!mounted) return null
   return (
     <>
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         :root {
           --bg: #0d0d0a; --bg-alt: #161410; --bg-card: #1a1714;
           --fg: #f0ebe0; --fg-mid: #c8bfaa; --fg-muted: #8a7f6e;
@@ -219,7 +219,7 @@ export default function PalenquesPage() {
         .loading { text-align: center; padding: 4rem; color: var(--fg-muted); }
         .error-msg { color: var(--accent-clay); padding: 1rem; text-align: center; }
         .empty { text-align: center; padding: 4rem; color: var(--fg-muted); }
-      `}</style>
+      ` }} />
 
       <div className="page-wrap">
         <div className="page-header" style={{ paddingTop: "3.5rem" }}>

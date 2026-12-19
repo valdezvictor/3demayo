@@ -17,7 +17,7 @@ export default function CocktailsPage() {
 
   return (
     <main style={{ maxWidth: 1100, margin: "0 auto", padding: "6rem 1.5rem 4rem" }}>
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         .cktl-list-item { padding: 1rem 1.25rem; border: 1px solid #2a2720; border-radius: 10px; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
         .cktl-list-item:hover { border-color: #c8832a; }
         .cktl-list-item.active { border-color: #c8832a; background: #1e1810; }
@@ -28,7 +28,7 @@ export default function CocktailsPage() {
         .cktl-meta { margin-top: 1.5rem; padding: 1rem 1.25rem; background: #121210; border-radius: 8px; display: flex; gap: 1.5rem; flex-wrap: wrap; font-size: 0.9rem; color: #9a9080; border: 1px solid #2a2720; }
         .cktl-meta strong { color: #e8e2d6; }
         @media (max-width: 680px) { .cktl-grid { grid-template-columns: 1fr !important; } }
-      `}</style>
+      ` }} />
 
       <h1 style={{ fontFamily: "var(--font-playfair, serif)", fontSize: "2.4rem", fontWeight: 700, color: "#e8e2d6", marginBottom: "0.5rem" }}>
         {t("Coctelería con Mezcal", "Mezcal Cocktails")}

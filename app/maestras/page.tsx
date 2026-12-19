@@ -44,7 +44,7 @@ export default async function MaestrasPage() {
 
   return (
     <div suppressHydrationWarning>
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         :root{--black:#080808;--bg-card:#141210;--fg:#f0ebe0;--fg-mid:#c8bfaa;--fg-muted:#8a7f6e;--gold:#c29418;--gold-m:#f59e0b;--green:#5a9e6e;--border:#2a2520;color-scheme:dark}
         *{box-sizing:border-box;margin:0;padding:0}
         body{background:var(--black);color:var(--fg);font-family:'Inter',system-ui,sans-serif}
@@ -87,7 +87,7 @@ export default async function MaestrasPage() {
         .btn-learn:hover{border-color:var(--gold);color:var(--gold)}
         .claim-trust{font-size:.72rem;color:var(--fg-muted);margin-top:.3rem;text-align:right}
         @media(max-width:640px){.claim-trust{text-align:center}}
-      `}</style>
+      ` }} />
 
       {/* HERO */}
       <div className="hero">

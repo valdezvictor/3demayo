@@ -353,13 +353,13 @@ export default function AgavesPage() {
         </div>
       </section>
 
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         @keyframes spin { to { transform: rotate(360deg); } }
         @media (max-width: 768px) {
           .agave-card-grid { grid-template-columns: 1fr !important; }
           .body-grid { grid-template-columns: 1fr !important; }
         }
-      `}</style>
+      ` }} />
     </main>
   )
 }

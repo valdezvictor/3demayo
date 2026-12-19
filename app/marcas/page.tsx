@@ -29,7 +29,7 @@ export default async function MarcasPage({ searchParams }: { searchParams: { q?:
   const data = await load(q, state, type)
   return (
     <div suppressHydrationWarning>
-      <style>{BRAND_CSS}</style>
+      <style dangerouslySetInnerHTML={{ __html: BRAND_CSS }} />
       <header className="hero"><div className="wrap">
         <p className="bc"><Link href="/">3deMayo</Link> / Marcas</p>
         <h1>Marcas de mezcal</h1>
