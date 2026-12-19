@@ -6,7 +6,7 @@ interface Brand { id: number; brand_slug: string; brand_name: string; descriptio
 interface Rq { id: number; brand_id: number; kind: string; payload: any; status: string; admin_note: string | null; created_at: string }
 
 const css = `
-.mm{background:#faf6ef;color:#2a2118;min-height:100vh;font-family:'Inter',system-ui,sans-serif;padding:2rem max(16px,env(safe-area-inset-right,0px)) 4rem max(16px,env(safe-area-inset-left,0px))}
+.mm{background:#faf6ef;color:#2a2118;min-height:100vh;font-family:'Inter',system-ui,sans-serif;padding:6rem max(16px,env(safe-area-inset-right,0px)) 4rem max(16px,env(safe-area-inset-left,0px))}
 .mm .w{max-width:46rem;margin:0 auto}.mm h1{font-family:Georgia,serif;font-size:1.9rem;margin:0 0 .3rem}.mm h2{font-family:Georgia,serif;font-size:1.25rem;margin:0}
 .mm p{line-height:1.55}.mm .m{color:#6b5d4d;font-size:.9rem}.mm .c{background:#fff;border:1px solid #e3d9c8;padding:1rem;margin-top:1rem}
 .mm label{display:block;font-size:.8rem;color:#6b5d4d;margin-top:.7rem}.mm input[type=text],.mm input[type=email],.mm input[type=number],.mm textarea{width:100%;box-sizing:border-box;border:1px solid #cfc3ae;padding:.5rem;font:inherit;background:#fff;color:#2a2118}
