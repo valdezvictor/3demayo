@@ -4,6 +4,7 @@ import { promises as fs } from "fs"
 import { getPool } from "@/app/lib/db"
 import { adminJson, requireAdmin } from "@/lib/adminAuth"
 import { filePath } from "@/lib/mediaPaths"
+import { palenqueNotes } from "@/lib/claimCheck"
 
 export const dynamic = "force-dynamic"
 const refresh = () => { for (const p of ["/marcas", "/en/marcas"]) { try { revalidatePath(p) } catch { /* */ } } for (const p of ["/marcas/[slug]", "/en/marcas/[slug]"]) { try { revalidatePath(p, "page") } catch { /* */ } } }
@@ -19,7 +20,9 @@ export async function GET(req: NextRequest) {
        JOIN commercial_brands cb ON cb.id = r.brand_id
        LEFT JOIN brand_expressions e ON e.id = NULLIF(r.payload->>'expression_id','')::int
       WHERE ($1::text IS NULL OR r.status = 'pending') ORDER BY r.created_at DESC LIMIT 200`, [status])
-  return adminJson(rows.rows.map(r => ({ ...r, payload: r.kind === "image" ? { ...r.payload, file: undefined, image_url: `/api/admin/brand-claims/preview?id=${r.id}` } : r.payload })))
+  const pal = new Map<number, string[]>()
+  for (const r of rows.rows) if (r.kind === "brand" && r.status === "pending" && r.payload?.palenque_name) pal.set(r.id, (await palenqueNotes(getPool(), r.brand_id, r.payload.palenque_name)).notes)
+  return adminJson(rows.rows.map(r => ({ palenque_notes: pal.get(r.id) || [], ...r, payload: r.kind === "image" ? { ...r.payload, file: undefined, image_url: `/api/admin/brand-claims/preview?id=${r.id}` } : r.payload })))
 }
 
 // action: approve | reject  (id, note?)

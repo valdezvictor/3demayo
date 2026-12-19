@@ -24,7 +24,7 @@ export default function Form({ slug }: { slug: string }) {
           <label>Correo (el que usarás para entrar)<input required type="email" maxLength={254} value={v.email} onChange={set("email")} autoComplete="email" /></label>
           <label>Teléfono o WhatsApp (opcional)<input maxLength={40} value={v.phone} onChange={set("phone")} /></label>
           <label>Tu relación con la marca<select value={v.role} onChange={set("role")}><option value="">Elige…</option><option>Dueño/a</option><option>Maestro/a mezcalero/a</option><option>Representante o equipo de la marca</option><option>Otro</option></select></label>
-          <label>Palenque donde se elabora, si lo sabes<input maxLength={150} value={v.palenque_name} onChange={set("palenque_name")} /></label>
+          <label>¿En qué palenque se destila esta marca? (nombre y lugar; si no lo sabes, escribe “No sé”)<input required maxLength={150} value={v.palenque_name} onChange={set("palenque_name")} /></label>
           <label>Enlace que nos ayude a confirmar (sitio, Facebook o Instagram de la marca)<input maxLength={300} placeholder="https://" value={v.proof_url} onChange={set("proof_url")} /></label>
           <label>Algo más que quieras decirnos<textarea rows={3} maxLength={1000} value={v.message} onChange={set("message")} /></label>
           <input type="text" name="website" value={v.website} onChange={set("website")} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />

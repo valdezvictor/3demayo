@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
   if (b.action === "brand_edit") {
     const w = url(b.website_url), f = url(b.facebook_url), i = url(b.instagram_url)
     if (w === undefined || f === undefined || i === undefined) return json({ error: "Links must start with https://" }, 400)
-    const payload = { description_es: text(b.description_es, 1500), description_en: text(b.description_en, 1500), website_url: w, facebook_url: f, instagram_url: i }
+    const payload = { description_es: text(b.description_es, 1500), description_en: text(b.description_en, 1500), website_url: w, facebook_url: f, instagram_url: i, palenque_name: text(b.palenque_name, 150) }
     await pool.query(`UPDATE brand_edit_requests SET status='withdrawn', reviewed_at=now() WHERE brand_id=$1 AND owner_email=$2 AND kind='brand' AND status='pending'`, [brandId, email])
     const r = await pool.query(`INSERT INTO brand_edit_requests (brand_id, owner_email, kind, payload) VALUES ($1,$2,'brand',$3) RETURNING id`, [brandId, email, JSON.stringify(payload)])
     return json({ ok: true, id: r.rows[0].id })

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react"
 
 interface Req { id: number; brand_id: number; brand_name: string; brand_slug: string; owner_email: string; kind: "brand" | "expression" | "image"; payload: any; status: string; admin_note: string | null; created_at: string
   cur_description_es: string | null; cur_description_en: string | null; cur_website_url: string | null; cur_facebook_url: string | null; cur_instagram_url: string | null
-  cur_expr_name: string | null; cur_species: string[] | null; cur_age_min: number | null; cur_age_max: number | null; cur_abv: number | null; cur_image: string | null }
+  palenque_notes: string[]; cur_expr_name: string | null; cur_species: string[] | null; cur_age_min: number | null; cur_age_max: number | null; cur_abv: number | null; cur_image: string | null }
 const inp = "bg-[#111] border border-[#2a2a2a] text-stone-200 px-2 py-1 text-sm w-full"
 const show = (v: unknown) => (v === null || v === undefined || v === "" ? "—" : Array.isArray(v) ? v.join(", ") || "—" : String(v))
 
@@ -73,6 +73,7 @@ export default function ClaimsPage() {
               {r.kind === "brand" && <>
                 <Row label="Description (ES)" was={r.cur_description_es} now={r.payload.description_es} />
                 <Row label="Description (EN)" was={r.cur_description_en} now={r.payload.description_en} />
+                <Row label="Palenque (not applied automatically)" was="—" now={r.payload.palenque_name} />
                 <Row label="Website" was={r.cur_website_url} now={r.payload.website_url} />
                 <Row label="Facebook" was={r.cur_facebook_url} now={r.payload.facebook_url} />
                 <Row label="Instagram" was={r.cur_instagram_url} now={r.payload.instagram_url} />
@@ -85,6 +86,7 @@ export default function ClaimsPage() {
                 <Row label="ABV" was={r.cur_abv} now={r.payload.abv} />
               </>}
             </tbody></table>
+            {r.palenque_notes.length > 0 && <ul className="text-xs text-amber-300 mt-2 list-disc ml-4">{r.palenque_notes.map((n, i) => <li key={i}>{n}</li>)}<li className="text-stone-400">Approving does not link the palenque. Do that in Brands once you have confirmed it.</li></ul>}
             {r.kind === "image" && <div className="mt-2"><img src={r.payload.image_url} alt={r.payload.alt} className="max-h-56 border border-[#2a2a2a]" /><p className="text-xs text-stone-400 mt-1">For: {r.cur_expr_name} · alt: “{r.payload.alt}” · {r.payload.rights}. {r.cur_image ? "Replaces the current photo." : ""}</p></div>}
             {r.status === "pending" && (
               <div className="mt-3 flex flex-wrap gap-2 items-center">

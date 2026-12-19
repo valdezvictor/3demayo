@@ -15,16 +15,25 @@ export async function checkClaim(pool: Pool, brandId: number, email: string, pal
   else if (site) notes.push(`Email domain (${dom}) does not match the brand's website (${site}).`)
   const known = await pool.query(`SELECT 1 FROM brand_contacts WHERE brand_id = $1 AND lower(email) = $2 LIMIT 1`, [brandId, email])
   if ((b?.contact_email && b.contact_email.toLowerCase() === email) || known.rows[0]) { notes.push("Email matches a contact we already have for this brand."); strong = true }
-  if (palenqueName) {
-    const q = `%${palenqueName.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ñ/g, "n").trim()}%`
-    const fs = await pool.query(
-      `SELECT f.name, f.municipality, f.state, EXISTS (SELECT 1 FROM palenque_brand_links l WHERE l.brand_id = $1 AND l.palenque_id = f.id) AS linked
-         FROM facilities f WHERE f.duplicate_of IS NULL AND ${N("f.name")} LIKE $2 ORDER BY linked DESC, f.name LIMIT 3`, [brandId, q])
-    if (!fs.rows.length) notes.push(`The palenque they named ("${palenqueName}") is not in our registry.`)
-    for (const r of fs.rows) {
-      if (r.linked) { notes.push(`Named palenque matches ${r.name} (${r.municipality}, ${r.state}), already linked to this brand.`); strong = true }
-      else { notes.push(`Named palenque resembles ${r.name} (${r.municipality}, ${r.state}) in our registry, but it is not linked to this brand.`); some = true }
-    }
-  }
+  if (palenqueName) { const r = await palenqueNotes(pool, brandId, palenqueName); notes.push(...r.notes); if (r.linked) strong = true; else if (r.found) some = true }
   return { level: strong ? "high" : some ? "medium" : "low", notes }
+}
+
+// Looks the named palenque up in the registry and says whether it already lists this brand (and which others it lists).
+export async function palenqueNotes(pool: Pool, brandId: number, palenqueName: string): Promise<{ notes: string[]; found: boolean; linked: boolean }> {
+  const notes: string[] = []; let found = false, linked = false
+  const q = `%${palenqueName.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ñ/g, "n").trim()}%`
+  const fs = await pool.query(
+    `SELECT f.id, f.name, f.municipality, f.state, EXISTS (SELECT 1 FROM palenque_brand_links l WHERE l.brand_id = $1 AND l.palenque_id = f.id) AS linked
+       FROM facilities f WHERE f.duplicate_of IS NULL AND ${N("f.name")} LIKE $2 ORDER BY linked DESC, f.name LIMIT 3`, [brandId, q])
+  if (!fs.rows.length) notes.push(`The palenque they named ("${palenqueName}") is not in our registry. Check it, and add it if it is real.`)
+  for (const r of fs.rows) {
+    found = true
+    const others = (await pool.query(`SELECT cb.brand_name FROM palenque_brand_links l JOIN commercial_brands cb ON cb.id = l.brand_id WHERE l.palenque_id = $1 AND l.brand_id <> $2 ORDER BY cb.brand_name LIMIT 6`, [r.id, brandId])).rows.map((x: any) => x.brand_name)
+    const where = `${r.name} (${r.municipality}, ${r.state})`
+    if (r.linked) { linked = true; notes.push(`${where} already lists this brand.`) }
+    else notes.push(`${where} is in our registry but does not list this brand yet.`)
+    if (others.length) notes.push(`${r.name} currently lists: ${others.join(", ")}.`)
+  }
+  return { notes, found, linked }
 }

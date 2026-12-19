@@ -49,17 +49,17 @@ function Login() {
 }
 
 function BrandForm({ b, onSent }: { b: Brand; onSent: (m: string) => void }) {
-  const [v, setV] = useState({ description_es: b.description_es || "", description_en: b.description_en || "", website_url: b.website_url || "", facebook_url: b.facebook_url || "", instagram_url: b.instagram_url || "" })
+  const [v, setV] = useState({ description_es: b.description_es || "", description_en: b.description_en || "", palenque_name: "", website_url: b.website_url || "", facebook_url: b.facebook_url || "", instagram_url: b.instagram_url || "" })
   const [err, setErr] = useState("")
   async function save() {
     setErr("")
     const r = await fetch("/api/owner", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "brand_edit", brand_id: b.id, ...v }) })
     const d = await r.json().catch(() => ({})); if (!r.ok) setErr(d?.error || "No se pudo enviar"); else onSent("Enviado. Lo revisaremos antes de publicarlo.")
   }
-  const f = (k: keyof typeof v, l: string, ta = false) => <><label>{l}</label>{ta ? <textarea rows={4} maxLength={1500} value={v[k]} onChange={e => setV({ ...v, [k]: e.target.value })} /> : <input type="text" value={v[k]} placeholder="https://" onChange={e => setV({ ...v, [k]: e.target.value })} />}</>
+  const f = (k: keyof typeof v, l: string, ta = false) => <><label>{l}</label>{ta ? <textarea rows={4} maxLength={1500} value={v[k]} onChange={e => setV({ ...v, [k]: e.target.value })} /> : <input type="text" value={v[k]} placeholder={k === "palenque_name" ? "Ej. Palenque La Fábrica, Santiago Matatlán" : "https://"} onChange={e => setV({ ...v, [k]: e.target.value })} />}</>
   return <div className="x"><h2 style={{ fontSize: "1.05rem" }}>Datos de la marca</h2>
     {f("description_es", "Descripción (español)", true)}{f("description_en", "Description (English)", true)}
-    {f("website_url", "Sitio web")}{f("facebook_url", "Facebook")}{f("instagram_url", "Instagram")}
+    {f("palenque_name", "¿En qué palenque se destila esta marca? (nombre y lugar)")}<p className="m">Lo comparamos con el palenque en nuestro registro. Si no lo conocemos, lo revisamos contigo antes de publicarlo.</p>{f("website_url", "Sitio web")}{f("facebook_url", "Facebook")}{f("instagram_url", "Instagram")}
     <button onClick={save}>Enviar cambios para revisión</button>{err && <p className="e">{err}</p>}</div>
 }
 
