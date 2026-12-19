@@ -33,6 +33,11 @@ body{background:var(--black);color:var(--fg);font-family:'Inter',system-ui,sans-
 .gate-row{display:flex;gap:.75rem;align-items:center}.gate-go{background:var(--gold);color:#000;border:0;padding:.65rem 1.2rem;font-weight:600;cursor:pointer}.gate-go:disabled{opacity:.5}
 .gate-no{background:none;border:0;color:var(--fg-muted);cursor:pointer}.gate-err{color:#e07070!important}.gate-fine{font-size:.75rem!important;color:var(--fg-muted)!important}.gate-fine a{color:var(--gold-m)}
 .gate-toast{position:fixed;bottom:1.25rem;left:50%;transform:translateX(-50%);background:#1c2a1f;border:1px solid var(--green);color:var(--fg);padding:.7rem 1.1rem;border-radius:8px;z-index:100;font-size:.9rem}
+.claim-box{margin-top:2rem;background:linear-gradient(135deg,#13100b 0%,#0d0c09 100%);border:1px solid rgba(194,148,24,.25);border-radius:12px;padding:1.1rem 1rem;display:flex;flex-direction:column;gap:.6rem;max-width:30rem}
+.claim-eye{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.claim-body{font-size:.85rem;color:var(--fg-muted);line-height:1.5}
+.btn-claim{display:inline-flex;padding:.55rem 1rem;border-radius:8px;background:var(--gold);color:#000;font-weight:700;text-decoration:none;font-size:.8rem;align-self:flex-start}
+.btn-claim:hover{opacity:.88}
 .empty{color:var(--fg-muted);padding:3rem 0}
 `
 export const TYPE_ES: Record<string, string> = {

@@ -9,7 +9,7 @@ import FromUrl from "./FromUrl"
 interface Link { palenque_id: number; facility_name: string; facility_slug: string; municipality: string; state: string; profile_mode: string
   maestro_name: string | null; expressions: string[] | null; source_url: string | null; link_level: string; link_verified_at: string | null; link_note: string | null }
 interface Brand { id: number; brand_slug: string; brand_name: string; brand_type: string | null; website_url: string | null; facebook_url: string | null
-  instagram_url: string | null; is_women_led: boolean | null; source_url: string | null; note: string | null; show_publicly: boolean; links: Link[]; expressions: Expr[] }
+  instagram_url: string | null; is_women_led: boolean | null; source_url: string | null; note: string | null; show_publicly: boolean; contact_email: string | null; contact_phone: string | null; links: Link[]; expressions: Expr[] }
 
 const TYPES = [{ k: "", l: "(not set)" }, { k: "single_palenque", l: "One palenque" }, { k: "multi_village_bottler", l: "Bottles from several palenques" }, { k: "house", l: "House blend" }]
 const LEVELS = [{ k: "lead", l: "Lead (hidden)" }, { k: "site", l: "Seen on their site" }, { k: "producer", l: "Confirmed with the producer" }, { k: "certificate", l: "Certificate seen" }]
@@ -145,11 +145,13 @@ function BrandCard({ b, all, open, setOpen, reload, onError, prefill, autoAdd }:
   const [ig, setIg] = useState(b.instagram_url || "")
   const [women, setWomen] = useState(!!b.is_women_led)
   const [note, setNote] = useState(b.note || "")
+  const [cEmail, setCEmail] = useState(b.contact_email || "")
+  const [cPhone, setCPhone] = useState(b.contact_phone || "")
   const [adding, setAdding] = useState(autoAdd)
   const [mergeInto, setMergeInto] = useState("")
   const [sure, setSure] = useState(false)
   const pub = b.links.filter(l => l.link_level !== "lead" && l.profile_mode !== "basic").length
-  async function save() { try { onError(""); await call({ action: "update", id: b.id, brand_name: name, brand_slug: slug, brand_type: type, website_url: site, facebook_url: fb, instagram_url: ig, is_women_led: women, note, show_publicly: showPub }); reload() } catch (e: any) { onError(e.message) } }
+  async function save() { try { onError(""); await call({ action: "update", id: b.id, brand_name: name, brand_slug: slug, brand_type: type, website_url: site, facebook_url: fb, instagram_url: ig, is_women_led: women, note, show_publicly: showPub, contact_email: cEmail, contact_phone: cPhone }); reload() } catch (e: any) { onError(e.message) } }
   async function merge() { try { onError(""); await call({ action: "merge", from_id: b.id, into_id: Number(mergeInto) }); reload() } catch (e: any) { onError(e.message) } }
   return (
     <div className="border border-[#2a2a2a] bg-[#0d0d0d] p-4">
@@ -169,6 +171,7 @@ function BrandCard({ b, all, open, setOpen, reload, onError, prefill, autoAdd }:
             <label className="text-xs text-stone-400 flex items-center gap-2"><input type="checkbox" checked={women} onChange={e => setWomen(e.target.checked)} /> Women-led</label>
             <label className="text-xs text-stone-400 flex items-start gap-2 sm:col-span-2"><input type="checkbox" className="mt-0.5" checked={showPub} onChange={e => setShowPub(e.target.checked)} /> <span>Show publicly even without a confirmed palenque. The page says “Productor aún no confirmado” and never appears on a palenque page. Its website and social links stay members-only.</span></label>
           </div>
+          <div className="grid gap-2 sm:grid-cols-2 mt-2"><input className={inp} value={cEmail} onChange={e => setCEmail(e.target.value)} placeholder="Contact email (private, admin only)" /><input className={inp} value={cPhone} onChange={e => setCPhone(e.target.value)} placeholder="Contact phone / WhatsApp (private, admin only)" /></div>
           <input className={`${inp} mt-2`} value={note} onChange={e => setNote(e.target.value)} placeholder="Private note about this brand" maxLength={1000} />
           <button onClick={save} className="mt-2 border border-amber-600 text-amber-500 px-3 py-1 text-xs">Save brand</button>
 

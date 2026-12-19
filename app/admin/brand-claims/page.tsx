@@ -12,6 +12,35 @@ function Row({ label, was, now }: { label: string; was: unknown; now: unknown })
   return <tr className={changed ? "" : "opacity-40"}><td className="pr-3 text-stone-500 align-top whitespace-nowrap">{label}</td><td className="pr-3 text-stone-500 align-top">{show(was)}</td><td className={changed ? "text-amber-400" : "text-stone-500"}>{show(now)}</td></tr>
 }
 
+interface Cr { id: number; brand_name: string; brand_slug: string; name: string; email: string; phone: string | null; role: string | null; palenque_name: string | null; proof_url: string | null; message: string | null; match_level: string; match_notes: string[]; status: string; admin_note: string | null; created_at: string; brand_contact_email: string | null; brand_contact_phone: string | null }
+function Requests() {
+  const [rows, setRows] = useState<Cr[]>([]), [err, setErr] = useState(""), [notes, setNotes] = useState<Record<number, string>>({}), [msg, setMsg] = useState("")
+  const load = useCallback(async () => { const r = await fetch("/api/admin/brand-claim-requests"); if (r.ok) setRows(await r.json()) }, [])
+  useEffect(() => { load() }, [load])
+  async function act(id: number, action: string) {
+    setErr(""); setMsg("")
+    const r = await fetch("/api/admin/brand-claim-requests", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, action, note: notes[id] || "" }) })
+    const d = await r.json().catch(() => ({})); if (!r.ok) setErr(d?.error || "Failed"); else { setMsg(action === "approve" ? (d.emailed ? "Approved. They were emailed how to sign in." : "Approved. Email could not be sent; tell them to sign in at /mi-marca.") : "Rejected."); load() }
+  }
+  const color: Record<string, string> = { high: "text-green-400", medium: "text-amber-400", low: "text-stone-400" }
+  if (!rows.length) return null
+  return (
+    <div className="mb-8"><h2 className="text-stone-100">Ownership requests</h2>
+      <p className="text-stone-500 text-xs">From the “¿Es tu marca?” box. Approving makes that email an owner of the brand and emails them how to sign in. Checks are plain comparisons, not proof; look before approving.</p>
+      {err && <p className="text-red-400 text-sm">{err}</p>}{msg && <p className="text-green-400 text-sm">{msg}</p>}
+      <div className="mt-3 space-y-3">{rows.map(r => (
+        <div key={r.id} className="border border-[#2a2a2a] bg-[#0d0d0d] p-3 text-sm">
+          <div className="flex flex-wrap justify-between gap-2"><span className="text-stone-100">{r.brand_name} <span className="text-stone-500 text-xs">· {r.name} · {r.email}{r.phone ? ` · ${r.phone}` : ""} · {new Date(r.created_at).toISOString().slice(0, 10)}</span></span>
+            <span className={`text-xs ${color[r.match_level]}`}>match: {r.match_level} · {r.status}</span></div>
+          <p className="text-xs text-stone-500 mt-1">{[r.role, r.palenque_name && `palenque: ${r.palenque_name}`].filter(Boolean).join(" · ")}{r.proof_url && <> · <a className="text-amber-500" href={r.proof_url} target="_blank" rel="noopener noreferrer">link they sent</a></>}</p>
+          {r.message && <p className="text-xs text-stone-300 mt-1">“{r.message}”</p>}
+          <ul className="text-xs text-stone-400 mt-2 list-disc ml-4">{r.match_notes.map((n, i) => <li key={i}>{n}</li>)}</ul>
+          {r.status === "pending" && <div className="mt-2 flex flex-wrap gap-2"><input className={`${inp} max-w-xs`} placeholder="Note (optional)" value={notes[r.id] || ""} onChange={e => setNotes({ ...notes, [r.id]: e.target.value })} />
+            <button onClick={() => act(r.id, "approve")} className="bg-amber-600 text-black px-3 py-1 text-xs">Approve as owner</button><button onClick={() => act(r.id, "reject")} className="border border-stone-600 text-stone-300 px-3 py-1 text-xs">Reject</button></div>}
+        </div>))}</div></div>
+  )
+}
+
 export default function ClaimsPage() {
   const [items, setItems] = useState<Req[]>([]), [all, setAll] = useState(false), [err, setErr] = useState(""), [notes, setNotes] = useState<Record<number, string>>({}), [loading, setLoading] = useState(true)
   const load = useCallback(async () => {
@@ -26,6 +55,7 @@ export default function ClaimsPage() {
   }
   return (
     <div className="p-6 max-w-5xl">
+      <Requests />
       <h1 className="text-xl text-stone-100">Brand claims</h1>
       <p className="text-stone-500 text-sm mt-1">Changes brand owners sent from their page. Nothing is public until you approve it. Approving also moves that owner’s contact to “Claimed”.</p>
       <label className="text-xs text-stone-400 flex gap-2 mt-3"><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} /> Show reviewed ones too</label>

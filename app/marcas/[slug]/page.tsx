@@ -85,6 +85,7 @@ export default async function MarcaPage({ params }: { params: { slug: string } }
           </div>
         </section>
       )}
+      <div className="claim-box"><p className="claim-eye">¿Es tu marca?</p><p className="claim-body">Reclama esta página y cuéntale al mundo tu historia: agaves, proceso y región. Revisamos cada solicitud antes de dar acceso.</p><a className="btn-claim" href={`/reclamar-marca?marca=${encodeURIComponent(b.brand_slug)}`}>✦ Reclamar esta marca</a></div>
       </main>
     </div>
   )
