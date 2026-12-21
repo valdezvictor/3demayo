@@ -41,6 +41,31 @@ function Requests() {
   )
 }
 
+function PalenqueRequests() {
+  const [rows, setRows] = useState<any[]>([]), [err, setErr] = useState(""), [notes, setNotes] = useState<Record<number, string>>({})
+  const load = useCallback(async () => { const r = await fetch("/api/admin/palenque-claim-requests"); if (r.ok) setRows(await r.json()) }, [])
+  useEffect(() => { load() }, [load])
+  async function act(id: number, action: string) {
+    setErr(""); const r = await fetch("/api/admin/palenque-claim-requests", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, action, note: notes[id] || "" }) })
+    const d = await r.json().catch(() => ({})); if (!r.ok) setErr(d?.error || "Failed"); else load()
+  }
+  const pend = rows.filter(r => r.status === "pending"); if (!pend.length) return null
+  return (
+    <div className="mb-8"><h2 className="text-stone-100">Palenque ownership requests</h2>
+      <p className="text-stone-500 text-xs">From the claim box on palenque pages. There is no palenque sign-in yet: “Mark verified” records that this person looks like the owner, and you follow up by email or WhatsApp.</p>
+      {err && <p className="text-red-400 text-sm">{err}</p>}
+      <div className="mt-3 space-y-3">{pend.map(r => (
+        <div key={r.id} className="border border-[#2a2a2a] bg-[#0d0d0d] p-3 text-sm">
+          <div className="flex flex-wrap justify-between gap-2"><span className="text-stone-100">{r.facility_name} <span className="text-stone-500 text-xs">· {r.municipality}, {r.state} · {r.name} · {r.email}{r.phone ? ` · ${r.phone}` : ""}</span></span><span className="text-xs text-stone-400">match: {r.match_level}</span></div>
+          <p className="text-xs text-stone-500 mt-1">{[r.role, r.brand_names && `brands: ${r.brand_names}`].filter(Boolean).join(" · ")}{r.proof_url && <> · <a className="text-amber-500" href={r.proof_url} target="_blank" rel="noopener noreferrer">link they sent</a></>}</p>
+          {r.message && <p className="text-xs text-stone-300 mt-1">“{r.message}”</p>}
+          <ul className="text-xs text-stone-400 mt-2 list-disc ml-4">{r.match_notes.map((n: string, i: number) => <li key={i}>{n}</li>)}</ul>
+          <div className="mt-2 flex flex-wrap gap-2"><input className={`${inp} max-w-xs`} placeholder="Note (optional)" value={notes[r.id] || ""} onChange={e => setNotes({ ...notes, [r.id]: e.target.value })} />
+            <button onClick={() => act(r.id, "approve")} className="bg-amber-600 text-black px-3 py-1 text-xs">Mark verified</button><button onClick={() => act(r.id, "reject")} className="border border-stone-600 text-stone-300 px-3 py-1 text-xs">Reject</button></div>
+        </div>))}</div></div>
+  )
+}
+
 export default function ClaimsPage() {
   const [items, setItems] = useState<Req[]>([]), [all, setAll] = useState(false), [err, setErr] = useState(""), [notes, setNotes] = useState<Record<number, string>>({}), [loading, setLoading] = useState(true)
   const load = useCallback(async () => {
@@ -56,6 +81,7 @@ export default function ClaimsPage() {
   return (
     <div className="p-6 max-w-5xl">
       <Requests />
+      <PalenqueRequests />
       <h1 className="text-xl text-stone-100">Brand claims</h1>
       <p className="text-stone-500 text-sm mt-1">Changes brand owners sent from their page. Nothing is public until you approve it. Approving also moves that owner’s contact to “Claimed”.</p>
       <label className="text-xs text-stone-400 flex gap-2 mt-3"><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} /> Show reviewed ones too</label>

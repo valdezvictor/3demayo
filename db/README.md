@@ -30,3 +30,4 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/011_brand_expressions.s
 - 015 brand_contacts (private brand-owner pipeline, CSV import)
 - 016 brand_owners + brand_edit_requests + brand descriptions (owner claim flow)
 - 017 brand_claim_requests + commercial_brands.contact_email/contact_phone (private)
+- 018 email_suppressions + palenque_claim_requests

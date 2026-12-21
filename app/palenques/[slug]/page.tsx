@@ -190,7 +190,7 @@ export default async function PalenqueDetailPage({ params }: { params: { slug: s
             <div className="claim-box">
               <p className="claim-eye">¿Es tu palenque?</p>
               <p className="claim-body">Reclama tu perfil y cuéntale al mundo tu historia — agaves, proceso y región.</p>
-              <a className="btn-claim" href="/register">✦ Reclamar este Perfil</a>
+              <a className="btn-claim" href={`/reclamar-palenque?palenque=${encodeURIComponent(f.slug)}`}>✦ Reclamar este Perfil</a>
             </div>
             <a className="back" href="/palenques">← Regresar al Registro</a>
           </aside>

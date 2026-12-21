@@ -15,6 +15,7 @@ async function api(body: Record<string, unknown>) {
 
 export default function BrandContactsPage() {
   const [items, setItems] = useState<Item[]>([]), [counts, setCounts] = useState<Record<string, number>>({})
+  const [preview, setPreview] = useState<{ id: number; blocked: string | null; to: string; subject: string; text: string } | null>(null)
   const [q, setQ] = useState(""), [stage, setStage] = useState(""), [only, setOnly] = useState("")
   const [err, setErr] = useState(""), [msg, setMsg] = useState(""), [loading, setLoading] = useState(true)
   const [rows, setRows] = useState<Record<string, unknown>[] | null>(null), [fileName, setFileName] = useState("")
@@ -81,6 +82,13 @@ export default function BrandContactsPage() {
 
       <div className="mt-3 space-y-2">
         {loading && <p className="text-stone-500 text-sm">Loading…</p>}
+        {preview && <div className="border border-amber-700 bg-[#14110a] p-3 text-sm">
+          <p className="text-stone-200">To: {preview.to}</p><p className="text-stone-200">Subject: {preview.subject}</p>
+          <pre className="whitespace-pre-wrap text-xs text-stone-400 mt-2">{preview.text}</pre>
+          {preview.blocked ? <p className="text-red-400 text-xs mt-2">Cannot send: {preview.blocked}</p>
+            : <button className="mt-2 bg-amber-600 text-black px-3 py-1 text-xs" onClick={async () => { try { await api({ action: "invite_send", id: preview.id }); setMsg(`Invite sent to ${preview.to}.`); setPreview(null); load() } catch (e: any) { setErr(e.message) } }}>Send this email</button>}
+          <button className="ml-3 text-xs text-stone-400 underline" onClick={() => setPreview(null)}>Close</button>
+        </div>}
         {!loading && items.length === 0 && <p className="text-stone-500 text-sm">No contacts match.</p>}
         {items.map(c => (
           <div key={c.id} className="border border-[#2a2a2a] bg-[#0d0d0d] p-3 text-sm">
@@ -92,6 +100,7 @@ export default function BrandContactsPage() {
             <p className="text-xs text-stone-500 mt-1">{[c.email, c.phone, c.instagram_handle && `@${c.instagram_handle}`, c.location].filter(Boolean).join(" · ") || "no contact details"}
               {c.facebook_url && <> · <a className="text-amber-500" href={c.facebook_url} target="_blank" rel="noopener noreferrer">Facebook</a></>}
               {c.website_url && <> · <a className="text-amber-500" href={c.website_url} target="_blank" rel="noopener noreferrer">Site</a></>}
+              {c.brand_id && c.email && <> · <button className="text-amber-500 underline" onClick={async () => { try { const d = await api({ action: "invite_preview", id: c.id }); setPreview({ id: c.id, ...d }) } catch (e: any) { setErr(e.message) } }}>Invite…</button></>}
               {c.brand_id && c.email && <> · <button className="text-amber-500 underline" onClick={async () => { try { await fetch("/api/admin/brand-owners", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "add", brand_id: c.brand_id, email: c.email }) }).then(async r => { if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Failed") }); setMsg(`${c.email} can now sign in at /mi-marca for ${c.brand_name}.`) } catch (e: any) { setErr(e.message) } }}>Make owner</button></>}
               {c.last_contacted_at && <> · last contacted {new Date(c.last_contacted_at).toISOString().slice(0, 10)}</>}</p>
             <input className={`${inp} w-full mt-2`} defaultValue={c.notes || ""} placeholder="Notes" maxLength={1000} onBlur={e => { if ((e.target.value || "") !== (c.notes || "")) update(c.id, { notes: e.target.value }) }} />

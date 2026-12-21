@@ -15,6 +15,7 @@ RULES = {
     "ADMIN_EMAILS": r"[^@\s,]+@[^@\s,]+\.[^@\s,]+(,[^@\s,]+@[^@\s,]+\.[^@\s,]+)*",
     "MAIL_FROM": r"([^<>@\n]{1,60} <)?[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+>?",
     "SITE_URL": r"https://[A-Za-z0-9.\-]+",
+    "INVITE_POSTAL_ADDRESS": r"[A-Za-z0-9 ,.#\-/']{10,160}",
 }
 if NAME not in RULES: sys.exit("Allowed names: " + " ".join(RULES))
 

@@ -4,13 +4,14 @@ import { SESClient, SendEmailCommand } from "@aws-sdk/client-ses"
 
 export function mailConfigured(): boolean { return Boolean(process.env.MAIL_FROM) }
 
-export async function sendMail(to: string, subject: string, html: string, text: string): Promise<void> {
+export async function sendMail(to: string, subject: string, html: string, text: string, replyTo?: string): Promise<void> {
   const from = process.env.MAIL_FROM
   if (!from) throw new Error("MAIL_FROM is not set")
   const client = new SESClient({ region: process.env.AWS_SES_REGION || "us-west-1" })
   await client.send(new SendEmailCommand({
     Source: from,
     Destination: { ToAddresses: [to] },
+    ...(replyTo ? { ReplyToAddresses: [replyTo] } : {}),
     Message: { Subject: { Data: subject, Charset: "UTF-8" }, Body: { Html: { Data: html, Charset: "UTF-8" }, Text: { Data: text, Charset: "UTF-8" } } },
   }))
 }
