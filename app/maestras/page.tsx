@@ -4,6 +4,9 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
 
+// Not prerendered: the list comes from our own API, and a build-time fetch can cache an empty page.
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'Las Guardianas del Maguey — Maestras Mezcaleras | 3deMayo',
   description: 'El registro de maestras mezcaleras de México. Mujeres que preservan el arte ancestral del mezcal en Oaxaca, Puebla, Guerrero y más.',
@@ -20,7 +23,7 @@ interface MaestraRecord {
 async function getMaestras(): Promise<MaestraRecord[]> {
   try {
     const base = process.env.NODE_ENV === 'production' ? 'http://localhost:3003' : 'http://localhost:3000'
-    const res = await fetch(`${base}/api/maestras`, { next: { revalidate: 3600 } })
+    const res = await fetch(`${base}/api/maestras`, { next: { revalidate: 600 } })
     if (!res.ok) return []
     const data = await res.json()
     return data.items ?? []

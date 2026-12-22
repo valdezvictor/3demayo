@@ -48,8 +48,9 @@ export default function RootLayout({
           <ExitIntentPopup />
           <StickyRegisterBar />
         </ClientShell>
+        {/* The script id must NOT be "clarity": an element with that id shadows window.clarity, so Clarity's stub is never installed and its tag throws "a[c] is not a function". */}
         {/* Analytics load after hydration through next/script. Injecting them by hand into <head> shifted React's head nodes and caused hydration errors #418/#423/#425. */}
-        <Script id="clarity" strategy="afterInteractive">{`
+        <Script id="ms-clarity" strategy="afterInteractive">{`
           (function(c,l,a,r,i,t,y){
             c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
             t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
