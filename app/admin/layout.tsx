@@ -33,6 +33,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
         <nav style={{ display: "flex", flexDirection: "column", gap: "0.15rem", padding: "0 0.75rem" }}>
           {[
+            { href: "/admin", label: "Overview", icon: "📊" },
             { href: "/admin/articles", label: "Articles", icon: "📝" },
             { href: "/admin/productores", label: "Productores", icon: "🌵" },
             { href: "/admin/contacts", label: "Contacts", icon: "✉️" },
