@@ -1,5 +1,7 @@
 import { Metadata } from 'next'
 import SaveButton from '../../components/SaveButton'
+import { GatedLink } from '../../marcas/Gate'
+import { isMember } from '@/lib/member'
 import { notFound, permanentRedirect } from 'next/navigation'
 
 interface CommercialBrand {
@@ -54,6 +56,7 @@ function isMaestra(f: FacilityRecord): boolean {
 }
 
 export default async function PalenqueDetailPage({ params }: { params: { slug: string } }) {
+  const member = isMember() // outbound links (website, map) are for members; the profile itself stays public
   const f = await getFacility(params.slug)
   if (!f) notFound()
   if (f.redirect_to) permanentRedirect(`/palenques/${f.redirect_to}`)
@@ -62,6 +65,15 @@ export default async function PalenqueDetailPage({ params }: { params: { slug: s
   return (
     <div suppressHydrationWarning>
       <style dangerouslySetInnerHTML={{ __html: `
+.gl{background:none;border:0;padding:0;font-family:inherit;cursor:pointer;text-align:left}.gl:hover{text-decoration:underline}button.gl.btn{padding:.55rem 1rem;text-decoration:none}
+.gate-back{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:100}
+.gate-box{background:#14110d;border:1px solid #2a2520;border-radius:12px;padding:1.5rem;max-width:26rem;width:100%;display:flex;flex-direction:column;gap:.8rem;color:#f0ebe0}
+.gate-box h3{font-weight:400;font-size:1.25rem;margin:0}.gate-box p{color:#c8bfaa;font-size:.9rem;line-height:1.5;margin:0}
+.gate-box input[type=email]{background:#0b0a08;border:1px solid #2a2520;color:#f0ebe0;padding:.7rem .8rem;font-size:1rem;width:100%;box-sizing:border-box}
+.gate-chk{display:flex;gap:.5rem;align-items:flex-start;font-size:.85rem;color:#c8bfaa}
+.gate-row{display:flex;gap:.75rem;align-items:center}.gate-go{background:#c29418;color:#000;border:0;padding:.65rem 1.2rem;font-weight:600;cursor:pointer}.gate-go:disabled{opacity:.5}
+.gate-no{background:none;border:0;color:#8a7f6e;cursor:pointer}.gate-err{color:#e07070!important}.gate-fine{font-size:.75rem!important;color:#8a7f6e!important}.gate-fine a{color:#f59e0b}
+
         :root{--black:#080808;--bg-card:#141210;--fg:#f0ebe0;--fg-mid:#c8bfaa;--fg-muted:#8a7f6e;--gold:#c29418;--gold-m:#f59e0b;--green:#5a9e6e;--border:#2a2520;color-scheme:dark}
         *{box-sizing:border-box;margin:0;padding:0}
         body{background:var(--black);color:var(--fg);font-family:'Inter',system-ui,sans-serif}
@@ -129,8 +141,8 @@ export default async function PalenqueDetailPage({ params }: { params: { slug: s
             </div>
           )}
           <div className="h-actions">
-            {f.website && <a className="btn btn-g" href={f.website} target="_blank" rel="noopener noreferrer">🌐 Sitio Web</a>}
-            {f.google_maps_url && <a className="btn btn-o" href={f.google_maps_url} target="_blank" rel="noopener noreferrer">📍 Ver en Mapa</a>}
+            {f.website && <GatedLink href={f.website} member={member} label="🌐 Sitio Web" className="btn btn-g" />}
+            {f.google_maps_url && <GatedLink href={f.google_maps_url} member={member} label="📍 Ver en Mapa" className="btn btn-o" />}
             <a className="btn btn-o" href="/palenques">← Todos los Palenques</a>
           </div>
         </div>
@@ -180,9 +192,9 @@ export default async function PalenqueDetailPage({ params }: { params: { slug: s
             )}
             {(f.website || f.phone || f.google_maps_url) && (
               <div className="card"><p className="c-label">Contacto</p>
-              {f.website && <div style={{marginBottom:'.5rem'}}><a href={f.website} target="_blank" rel="noopener noreferrer" style={{color:'#f59e0b',fontSize:'.85rem',textDecoration:'none'}}>🌐 {f.website.replace(/^https?:\/\//,'')}</a></div>}
+              {f.website && <div style={{marginBottom:'.5rem'}}><GatedLink href={f.website} member={member} label={`🌐 ${f.website.replace(/^https?:\/\//,'')}`} style={{color:'#f59e0b',fontSize:'.85rem',textDecoration:'none'}} /></div>}
               {f.phone && <div style={{fontSize:'.85rem',color:'#c8bfaa',marginBottom:'.5rem'}}>📞 {f.phone}</div>}
-              {f.google_maps_url && <a href={f.google_maps_url} target="_blank" rel="noopener noreferrer" style={{display:'block',fontSize:'.85rem',color:'#7ec894',textDecoration:'none'}}>📍 Google Maps →</a>}
+              {f.google_maps_url && <GatedLink href={f.google_maps_url} member={member} label="📍 Google Maps →" style={{display:'block',fontSize:'.85rem',color:'#7ec894',textDecoration:'none'}} />}
               </div>
             )}
             {f.dom_included && (
