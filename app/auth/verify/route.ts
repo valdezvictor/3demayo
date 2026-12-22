@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { consumeToken, safeNext, siteUrl, tokenLooksValid } from "@/lib/loginLinks"
 import { getPool } from "@/app/lib/db"
 import { ADMIN_COOKIE, ADMIN_SESSION_SECONDS, createSessionToken } from "@/lib/adminAuth"
-import { MEMBER_COOKIE, MEMBER_SECONDS, createMemberToken } from "@/lib/member"
+import { MEMBER_COOKIE, MEMBER_SECONDS, FLAG_COOKIE, createMemberToken } from "@/lib/member"
 import { OWNER_COOKIE, OWNER_SECONDS, createOwnerToken } from "@/lib/owner"
 
 export const dynamic = "force-dynamic"
@@ -37,6 +37,7 @@ export async function POST(req: NextRequest) {
     await getPool().query(`UPDATE brand_owners SET last_login_at = now() WHERE email = $1`, [row.email])
     const res = NextResponse.redirect(`${base}/mi-marca`, 303)
     res.cookies.set(OWNER_COOKIE, t, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: OWNER_SECONDS, path: "/" })
+    res.cookies.set(FLAG_COOKIE, "o", { httpOnly: false, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: OWNER_SECONDS, path: "/" })
     return res
   }
   const m = await getPool().query(
@@ -50,5 +51,6 @@ export async function POST(req: NextRequest) {
   if (!t) return page(`<p>El acceso de miembros no está configurado.</p>`, 503)
   const res = NextResponse.redirect(`${base}${safeNext(row.next_path) || "/marcas"}`, 303)
   res.cookies.set(MEMBER_COOKIE, t, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: MEMBER_SECONDS, path: "/" })
+  res.cookies.set(FLAG_COOKIE, "m", { httpOnly: false, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: MEMBER_SECONDS, path: "/" })
   return res
 }

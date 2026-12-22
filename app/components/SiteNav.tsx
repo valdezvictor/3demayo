@@ -14,6 +14,7 @@ export function SiteNav() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [open, setOpen] = useState<string | null>(null)
   const [mounted, setMounted] = useState(false)
+  const [who, setWho] = useState<string>('')
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const barRef = useRef<HTMLDivElement | null>(null)
   const en = lang === 'en'
@@ -41,7 +42,7 @@ export function SiteNav() {
     ] },
   ]
 
-  useEffect(() => { setMounted(true) }, [])
+  useEffect(() => { setMounted(true); const m = document.cookie.match(/(?:^|; )dm_in=([^;]*)/); setWho(m ? m[1] : '') }, [pathname])
   useEffect(() => { setOpen(null); setMenuOpen(false) }, [pathname])
   useEffect(() => {
     const onDoc = (e: MouseEvent) => { if (barRef.current && !barRef.current.contains(e.target as Node)) setOpen(null) }
@@ -107,8 +108,8 @@ export function SiteNav() {
 
         {/* Right side: sign in + lang toggle + mobile menu */}
         <div className="flex items-center gap-4">
-          <Link href="/login" className="text-xs font-mono tracking-widest uppercase text-stone-400 hover:text-amber-400 transition-colors">
-            {t('Entrar', 'Sign in')}
+          <Link href={who === 'o' ? '/mi-marca' : who === 'm' ? '/cuenta' : '/login'} className="text-xs font-mono tracking-widest uppercase text-stone-400 hover:text-amber-400 transition-colors">
+            {who === 'o' ? t('Mi marca', 'My brand') : who === 'm' ? t('Mi cuenta', 'My account') : t('Entrar', 'Sign in')}
           </Link>
           <button
             onClick={toggle}

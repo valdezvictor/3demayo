@@ -16,11 +16,15 @@ export function createMemberToken(memberId: number): string | null {
   const p = `${Math.floor(Date.now() / 1000) + MEMBER_SECONDS}.${memberId}`
   return `${p}.${sign(p, k)}`
 }
-export function verifyMemberToken(token: string | undefined): boolean {
-  const k = key(); if (!k || !token) return false
-  const parts = token.split("."); if (parts.length !== 3 || !/^\d+$/.test(parts[0]) || !/^\d+$/.test(parts[1])) return false
-  if (Number(parts[0]) < Date.now() / 1000) return false
+export function verifyMemberToken(token: string | undefined): boolean { return memberIdFromToken(token) !== null }
+export function memberIdFromToken(token: string | undefined): number | null {
+  const k = key(); if (!k || !token) return null
+  const parts = token.split("."); if (parts.length !== 3 || !/^\d+$/.test(parts[0]) || !/^\d+$/.test(parts[1])) return null
+  if (Number(parts[0]) < Date.now() / 1000) return null
   const exp = Buffer.from(sign(`${parts[0]}.${parts[1]}`, k)), got = Buffer.from(parts[2])
-  return got.length === exp.length && timingSafeEqual(got, exp)
+  return got.length === exp.length && timingSafeEqual(got, exp) ? Number(parts[1]) : null
 }
 export const isMember = () => verifyMemberToken(cookies().get(MEMBER_COOKIE)?.value)
+
+export const currentMemberId = () => memberIdFromToken(cookies().get(MEMBER_COOKIE)?.value)
+export const FLAG_COOKIE = "dm_in" // not secret, not httpOnly: only lets the header say "Mi cuenta" instead of "Entrar"

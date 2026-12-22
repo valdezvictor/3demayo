@@ -1,4 +1,5 @@
 import { Metadata } from 'next'
+import SaveButton from '../../components/SaveButton'
 import { notFound, permanentRedirect } from 'next/navigation'
 
 interface CommercialBrand {
@@ -114,6 +115,7 @@ export default async function PalenqueDetailPage({ params }: { params: { slug: s
           <div className="bc"><a href="/">3deMayo</a> › <a href="/palenques">Palenques</a> › {f.name}</div>
           <div className="hero-top">
             <h1 className="h-name">{f.name}</h1>
+            <SaveButton kind="palenque" slug={f.slug} />
             {maestra && (
               <span className="m-badge" suppressHydrationWarning>✦ Maestra Mezcalera</span>
             )}

@@ -5,6 +5,7 @@ import { BRAND_CSS, TYPE_ES, TYPE_LEAD, LEVEL_ES, safeUrl } from "../styles"
 import type { BrandPublic } from "@/lib/brandsPublic"
 import { isMember } from "@/lib/member"
 import { GatedLink } from "../Gate"
+import SaveButton from "../../components/SaveButton"
 
 async function load(slug: string): Promise<BrandPublic | null> {
   try {
@@ -32,6 +33,7 @@ export default async function MarcaPage({ params }: { params: { slug: string } }
       <header className="hero"><div className="wrap">
         <p className="bc"><Link href="/">3deMayo</Link> / <Link href="/marcas">Marcas</Link> / {b.brand_name}</p>
         <h1>{b.brand_name}</h1>
+        <SaveButton kind="brand" slug={b.brand_slug} />
         {b.brand_type && TYPE_ES[b.brand_type] && <div><span className="tag">{TYPE_ES[b.brand_type]}</span>{b.is_women_led ? <span className="tag" style={{ marginLeft: ".4rem" }}>Liderada por mujeres</span> : null}</div>}
         {b.brand_type && TYPE_LEAD[b.brand_type] && <p className="lead">{TYPE_LEAD[b.brand_type]}</p>}
         {(site || fb || ig) && <p className="ext" style={{ marginTop: "1rem" }}>

@@ -73,5 +73,6 @@ export async function POST(req: NextRequest) {
 export async function DELETE() { // sign out
   const res = NextResponse.json({ ok: true })
   res.cookies.set(OWNER_COOKIE, "", { httpOnly: true, path: "/", maxAge: 0 })
+  res.cookies.set("dm_in", "", { path: "/", maxAge: 0 })
   return res
 }
