@@ -13,6 +13,29 @@ async function api(body: Record<string, unknown>) {
   return d
 }
 
+function AddOne({ onDone, onError }: { onDone: (m: string) => void; onError: (m: string) => void }) {
+  const [brands, setBrands] = useState<{ id: number; brand_name: string; contact_email: string | null }[]>([]), [brandId, setBrandId] = useState(""), [name, setName] = useState(""), [email, setEmail] = useState("")
+  useEffect(() => { fetch("/api/admin/brands").then(r => r.ok ? r.json() : []).then(setBrands).catch(() => {}) }, [])
+  const chosen = brands.find(b => String(b.id) === brandId)
+  async function add(fromBrand: boolean) {
+    onError("")
+    try { const d = await api(fromBrand ? { action: "add_from_brand", brand_id: Number(brandId) } : { action: "add", brand_id: Number(brandId), person_name: name, email }); onDone(d.created ? "Contact added. Click “Invite…” on it to preview the email." : "That email was already a contact; it is now linked to this brand."); setName(""); setEmail("") } catch (e: any) { onError(e.message) }
+  }
+  return (
+    <div className="mt-4 border border-[#2a2a2a] p-3">
+      <p className="text-stone-300 text-sm">Add one contact</p>
+      <p className="text-stone-500 text-xs mt-1">Pick the brand, then either use the contact email already saved on that brand (Brands → Contact email) or type one.</p>
+      <div className="flex flex-wrap gap-2 mt-2">
+        <select className={inp} value={brandId} onChange={e => setBrandId(e.target.value)}><option value="">Brand…</option>{brands.map(b => <option key={b.id} value={b.id}>{b.brand_name}{b.contact_email ? " ✉" : ""}</option>)}</select>
+        {chosen?.contact_email && <button className="bg-amber-600 text-black px-3 py-1 text-xs" onClick={() => add(true)}>Use saved email ({chosen.contact_email})</button>}
+        <input className={inp} placeholder="Name (optional)" value={name} onChange={e => setName(e.target.value)} />
+        <input className={inp} placeholder="email@example.com" value={email} onChange={e => setEmail(e.target.value)} />
+        <button disabled={!brandId || !email} className="border border-stone-600 text-stone-300 px-3 py-1 text-xs disabled:opacity-40" onClick={() => add(false)}>Add</button>
+      </div>
+    </div>
+  )
+}
+
 export default function BrandContactsPage() {
   const [items, setItems] = useState<Item[]>([]), [counts, setCounts] = useState<Record<string, number>>({})
   const [preview, setPreview] = useState<{ id: number; blocked: string | null; to: string; subject: string; text: string } | null>(null)
@@ -59,6 +82,8 @@ export default function BrandContactsPage() {
       <p className="text-stone-500 text-sm mt-1">Private. People behind mezcal brands from your own network, with a simple pipeline. Nothing here is shown on the public site.</p>
       {err && <p className="text-red-400 text-sm mt-3">{err}</p>}
       {msg && <p className="text-green-400 text-sm mt-3">{msg}</p>}
+
+      <AddOne onDone={(m: string) => { setMsg(m); load() }} onError={setErr} />
 
       <div className="mt-4 border border-[#2a2a2a] p-3">
         <p className="text-stone-300 text-sm">Import from a spreadsheet (CSV)</p>

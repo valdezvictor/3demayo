@@ -85,6 +85,24 @@ export async function POST(req: NextRequest) {
     return r.rows[0] ? adminJson({ ok: true }) : adminJson({ error: "Not found" }, { status: 404 })
   }
 
+  if (action === "add" || action === "add_from_brand") { // one contact by hand, or copied from a brand's private contact fields
+    let name = typeof b.person_name === "string" ? b.person_name.trim().slice(0, 120) : ""
+    let email = typeof b.email === "string" ? b.email.trim().toLowerCase().slice(0, 254) : ""
+    let phone = typeof b.phone === "string" ? b.phone.trim().slice(0, 40) : ""
+    let brandId = Number(b.brand_id); let brandName = ""
+    if (!Number.isInteger(brandId)) return adminJson({ error: "Pick a brand" }, { status: 400 })
+    const br = (await pool.query(`SELECT brand_name, contact_email, contact_phone FROM commercial_brands WHERE id = $1`, [brandId])).rows[0]
+    if (!br) return adminJson({ error: "Brand not found" }, { status: 404 })
+    brandName = br.brand_name
+    if (action === "add_from_brand") { email = (br.contact_email || "").toLowerCase(); phone = br.contact_phone || "" }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return adminJson({ error: action === "add_from_brand" ? "This brand has no contact email saved yet. Add it in Brands and save first." : "A valid email is required" }, { status: 400 })
+    const r = await pool.query(
+      `INSERT INTO brand_contacts (dedupe_key, person_name, brand_name, brand_id, email, phone, source, stage) VALUES ($1,$2,$3,$4,$5,$6,'manual','new')
+       ON CONFLICT (dedupe_key) DO UPDATE SET brand_id = EXCLUDED.brand_id, brand_name = EXCLUDED.brand_name, updated_at = now() RETURNING id, (xmax = 0) AS created`,
+      ["e:" + email, name || null, brandName, brandId, email, phone || null])
+    return adminJson({ ok: true, id: r.rows[0].id, created: r.rows[0].created })
+  }
+
   if (action === "invite_preview" || action === "invite_send") {
     const id = Number(b.id); if (!Number.isInteger(id)) return adminJson({ error: "id required" }, { status: 400 })
     const q = (await pool.query(
