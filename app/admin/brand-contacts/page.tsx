@@ -38,7 +38,7 @@ function AddOne({ onDone, onError }: { onDone: (m: string) => void; onError: (m:
 
 export default function BrandContactsPage() {
   const [items, setItems] = useState<Item[]>([]), [counts, setCounts] = useState<Record<string, number>>({})
-  const [preview, setPreview] = useState<{ id: number; blocked: string | null; to: string; subject: string; text: string } | null>(null)
+  const [preview, setPreview] = useState<{ id: number; blocked: string | null; to: string; subject: string; text: string; met: string } | null>(null)
   const [q, setQ] = useState(""), [stage, setStage] = useState(""), [only, setOnly] = useState("")
   const [err, setErr] = useState(""), [msg, setMsg] = useState(""), [loading, setLoading] = useState(true)
   const [rows, setRows] = useState<Record<string, unknown>[] | null>(null), [fileName, setFileName] = useState("")
@@ -109,9 +109,10 @@ export default function BrandContactsPage() {
         {loading && <p className="text-stone-500 text-sm">Loading…</p>}
         {preview && <div className="border border-amber-700 bg-[#14110a] p-3 text-sm">
           <p className="text-stone-200">To: {preview.to}</p><p className="text-stone-200">Subject: {preview.subject}</p>
+          <label className="text-xs text-stone-400 block mt-1">How you know them: <select className={inp} value={preview.met} onChange={async e => { try { const d = await api({ action: "invite_preview", id: preview.id, met: e.target.value }); setPreview({ id: preview.id, ...d }) } catch (x: any) { setErr(x.message) } }}><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="none">Not stated</option></select></label>
           <pre className="whitespace-pre-wrap text-xs text-stone-400 mt-2">{preview.text}</pre>
           {preview.blocked ? <p className="text-red-400 text-xs mt-2">Cannot send: {preview.blocked}</p>
-            : <button className="mt-2 bg-amber-600 text-black px-3 py-1 text-xs" onClick={async () => { try { await api({ action: "invite_send", id: preview.id }); setMsg(`Invite sent to ${preview.to}.`); setPreview(null); load() } catch (e: any) { setErr(e.message) } }}>Send this email</button>}
+            : <button className="mt-2 bg-amber-600 text-black px-3 py-1 text-xs" onClick={async () => { try { await api({ action: "invite_send", id: preview.id, met: preview.met }); setMsg(`Invite sent to ${preview.to}.`); setPreview(null); load() } catch (e: any) { setErr(e.message) } }}>Send this email</button>}
           <button className="ml-3 text-xs text-stone-400 underline" onClick={() => setPreview(null)}>Close</button>
         </div>}
         {!loading && items.length === 0 && <p className="text-stone-500 text-sm">No contacts match.</p>}

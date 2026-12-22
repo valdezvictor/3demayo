@@ -24,15 +24,19 @@ export const REPLY_TO = "hola@3demayo.com"
 export const MIN_DAYS_BETWEEN = 30
 export const DAILY_CAP = 40
 
-export function buildInvite(c: { id: number; person_name: string | null; brand_name: string; brand_slug: string; page_public: boolean }) {
+export type Met = "facebook" | "instagram" | "none"
+const MET_LINE: Record<Met, string> = { facebook: " Nos conocemos por Facebook.", instagram: " Nos conocemos por Instagram.", none: "" }
+export const SENDER = "Victor"
+
+export function buildInvite(c: { id: number; person_name: string | null; brand_name: string; brand_slug: string; page_public: boolean; met?: Met }) {
   const base = siteUrl(), addr = process.env.INVITE_POSTAL_ADDRESS || ""
   const tok = unsubToken(c.id)
   const claim = `${base}/reclamar-marca?marca=${encodeURIComponent(c.brand_slug)}`
   const stop = `${base}/baja?t=${encodeURIComponent(tok || "")}`
-  const hi = c.person_name ? `Hola ${c.person_name.split(/\s+/)[0]},` : "Hola,"
+  const hi = `${c.person_name ? `Hola ${c.person_name.split(/\s+/)[0]}` : "Hola"}, soy ${SENDER} de 3deMayo.${MET_LINE[c.met || "none"]}`
   const lead = c.page_public
-    ? `Escribimos de 3deMayo (3demayo.com), un registro independiente de palenques, maestros mezcaleros y marcas de mezcal. Hay una página de ${c.brand_name} en nuestro registro.`
-    : `Escribimos de 3deMayo (3demayo.com), un registro independiente de palenques, maestros mezcaleros y marcas de mezcal. Estamos preparando una página para ${c.brand_name}.`
+    ? `3deMayo (3demayo.com) es un registro independiente de palenques, maestros mezcaleros y marcas de mezcal. Hay una página de ${c.brand_name} en nuestro registro.`
+    : `3deMayo (3demayo.com) es un registro independiente de palenques, maestros mezcaleros y marcas de mezcal. Estamos preparando una página para ${c.brand_name}.`
   const body = `${lead} Si eres dueño o parte del equipo de la marca, puedes reclamarla de forma gratuita: corregir los datos, agregar tus expresiones y subir tus propias fotos. Revisamos cada solicitud y nada se publica sin aprobación.`
   const ask = "Reclamar mi marca"
   const foot = `Recibes este correo porque tu marca o tu contacto aparece en nuestra red de mezcal. Si no quieres más mensajes nuestros, usa este enlace y no volveremos a escribirte: ${stop}`

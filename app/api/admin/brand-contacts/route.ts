@@ -106,13 +106,13 @@ export async function POST(req: NextRequest) {
   if (action === "invite_preview" || action === "invite_send") {
     const id = Number(b.id); if (!Number.isInteger(id)) return adminJson({ error: "id required" }, { status: 400 })
     const q = (await pool.query(
-      `SELECT c.id, c.person_name, c.email, c.stage, c.brand_id, c.last_contacted_at, cb.brand_name, cb.brand_slug,
+      `SELECT c.id, c.person_name, c.email, c.facebook_url, c.instagram_handle, c.stage, c.brand_id, c.last_contacted_at, cb.brand_name, cb.brand_slug,
               (cb.show_publicly OR EXISTS (SELECT 1 FROM palenque_brand_links l JOIN facilities f ON f.id = l.palenque_id WHERE l.brand_id = cb.id AND l.link_level <> 'lead' AND f.profile_mode <> 'basic' AND f.duplicate_of IS NULL)) AS page_public
          FROM brand_contacts c LEFT JOIN commercial_brands cb ON cb.id = c.brand_id WHERE c.id = $1`, [id])).rows[0]
     if (!q) return adminJson({ error: "Contact not found" }, { status: 404 })
     const blocked = await inviteBlocker(pool, q)
-    const msg = q.brand_slug ? buildInvite({ id: q.id, person_name: q.person_name, brand_name: q.brand_name, brand_slug: q.brand_slug, page_public: !!q.page_public }) : null
-    if (action === "invite_preview") return adminJson({ ok: true, blocked, to: q.email, subject: msg?.subject, text: msg?.text })
+    const msg = q.brand_slug ? buildInvite({ id: q.id, person_name: q.person_name, brand_name: q.brand_name, brand_slug: q.brand_slug, page_public: !!q.page_public, met: (["facebook", "instagram", "none"].includes(b.met) ? b.met : q.facebook_url ? "facebook" : q.instagram_handle ? "instagram" : "none") }) : null
+    if (action === "invite_preview") return adminJson({ ok: true, blocked, to: q.email, subject: msg?.subject, text: msg?.text, met: b.met || (q.facebook_url ? "facebook" : q.instagram_handle ? "instagram" : "none") })
     if (blocked || !msg) return adminJson({ error: blocked || "Link this contact to a brand first" }, { status: 409 })
     // claim the slot first so a double click cannot send twice
     const claim = await pool.query(`UPDATE brand_contacts SET stage = 'invited', last_contacted_at = now(), updated_at = now() WHERE id = $1 AND (last_contacted_at IS NOT DISTINCT FROM $2::timestamptz) RETURNING id`, [id, q.last_contacted_at])
