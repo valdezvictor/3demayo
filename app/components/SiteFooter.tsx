@@ -47,6 +47,8 @@ export default function SiteFooter() {
           <ul className="space-y-2.5 text-sm">
             <li><Link href={`${base}/about`} className="text-stone-400 hover:text-amber-400 transition-colors">{t('Nosotros','About')}</Link></li>
             <li><Link href={`${base}/for-restaurants`} className="text-stone-400 hover:text-amber-400 transition-colors">{t('Para Restaurantes','For Restaurants')}</Link></li>
+            <li><Link href="/login" className="text-stone-400 hover:text-amber-400 transition-colors">{t('Entrar','Sign in')}</Link></li>
+            <li><Link href="/login?tipo=marca" className="text-stone-400 hover:text-amber-400 transition-colors">{t('Dueños de marca','Brand owners')}</Link></li>
             <li><Link href={`${base}/legal`} className="text-stone-400 hover:text-amber-400 transition-colors">{t('Aviso Legal','Legal')}</Link></li>
           </ul>
         </div>

@@ -51,6 +51,9 @@ export default function RegisterPage() {
             </span>
           </p>
         </div>
+        <p style={{ textAlign: "center", color: "#6b6358", fontSize: "0.85rem", marginBottom: "1rem" }}>
+          Already have access? / ¿Ya tienes acceso? <a href="/login" style={{ color: "#c8832a" }}>Sign in / Entrar</a>
+        </p>
         <div style={{ background: "#111", border: "1px solid #2a2720", borderRadius: 16, padding: "2rem" }}>
           {status === "ok" ? (
             <div style={{ textAlign: "center", padding: "1rem 0" }}>

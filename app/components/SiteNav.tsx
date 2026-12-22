@@ -103,6 +103,9 @@ export function SiteNav() {
 
         {/* Right side: lang toggle + mobile menu */}
         <div className="flex items-center gap-4">
+          <Link href="/login" className="text-xs font-mono tracking-widest uppercase text-stone-400 hover:text-amber-400 transition-colors">
+            {t('Entrar', 'Sign in')}
+          </Link>
           <button
             onClick={toggle}
             aria-label={lang === 'es' ? 'Switch to English' : 'Cambiar a Español'}

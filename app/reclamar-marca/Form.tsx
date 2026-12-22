@@ -16,8 +16,9 @@ export default function Form({ slug }: { slug: string }) {
   return (
     <div className="rc"><style dangerouslySetInnerHTML={{ __html: css }} />
       <div className="w"><h1>Reclamar mi marca</h1>
+        <p className="m" style={{ fontSize: ".85rem", color: "#8a7f6e" }}>¿Ya aprobamos tu solicitud? <a href="/mi-marca">Entra a Mi marca</a>.</p>
         {!slug ? <p>Abre esta página desde la página pública de tu marca en <a href="/marcas">3deMayo</a>.</p>
-        : st === "ok" ? <p>Gracias. Revisaremos tu solicitud y te escribiremos al correo que indicaste. No publicamos tus datos de contacto.</p>
+        : st === "ok" ? <p>Gracias. Revisaremos tu solicitud y te escribiremos al correo que indicaste. No publicamos tus datos de contacto. Cuando la aprobemos, entra con ese mismo correo en <a href="/mi-marca">3demayo.com/mi-marca</a>; puedes guardar ese enlace.</p>
         : <form onSubmit={go}>
           <p>Cuéntanos quién eres y cómo se relaciona contigo esta marca. Comparamos tus datos con lo que ya sabemos y una persona del equipo revisa cada solicitud antes de darte acceso.</p>
           <label>Tu nombre<input required maxLength={120} value={v.name} onChange={set("name")} /></label>
