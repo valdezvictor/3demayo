@@ -2,7 +2,7 @@
 
 Where things stand, what we borrow from 24dejulio and NexaBuilder, and the order to build it. Items marked (borrow) already exist in one of your other projects; I read their admin code on 2026-12-17 and list what to reuse.
 
-## Built and live (as of commit a480ba3)
+## Built and live: see docs/FEATURES.md (the current inventory). The list below is the older snapshot from 2026-12-17.
 - Registry: palenques, maestras, verification levels, basic vs full profile, duplicate handling, Sistema-Producto lead queue (272 leads).
 - Admin (password fallback + magic link): Articles, Productores, Contacts (private), Research Leads (AI enrich, create listing, paste text), Brands, SEO Overview.
 - Brands: public /marcas pages, palenque links by level, expressions with permissioned images, "fill from website" AI.
@@ -60,3 +60,7 @@ Do NOT borrow: routing engine, escrow, financing, bids (contractor marketplace, 
 4. Newsletter send tool, visitors analytics, JSON-LD.
 5. Homepage, about, documental when content is ready.
 6. Next.js upgrade between phases.
+
+## Status update 2026-12-24
+Done since this was written: members portal (Phase A 1-5), newsletter send tool (A6), admin Overview with system health (Phase C), brand and palenque owner claim flows with admin review (Phase B 2-3, built for brands and palenques), JSON-LD, homepage search, About page trust section, admin sign-out and 8-hour session.
+Next: collective page for associations (after the Mujeres del Mezcal call), producer AI registration flow, visitors analytics, English parity, Next.js security upgrade, feature flags.
