@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
   if (!mailConfigured()) return NextResponse.json({ error: "El envío de correos no está configurado todavía." }, { status: 503 })
   try {
     let allowed = purpose === "member" || (purpose === "admin" && adminEmails().includes(email))
-    if (purpose === "owner") allowed = (await getPool().query(`SELECT 1 FROM brand_owners WHERE email = $1 LIMIT 1`, [email])).rows.length > 0
+    if (purpose === "owner") allowed = (await getPool().query(`SELECT 1 FROM brand_owners WHERE email = $1 UNION ALL SELECT 1 FROM palenque_owners WHERE email = $1 LIMIT 1`, [email])).rows.length > 0
     if (allowed) {
       await sendLoginLink(email, purpose, { newsletter: purpose === "member" && b?.newsletter === true, next: safeNext(b?.next) })
     }

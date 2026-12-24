@@ -34,8 +34,10 @@ export async function POST(req: NextRequest) {
   if (row.purpose === "owner") {
     const t = createOwnerToken(row.email)
     if (!t) return page(`<p>El acceso de marcas no está configurado.</p>`, 503)
-    await getPool().query(`UPDATE brand_owners SET last_login_at = now() WHERE email = $1`, [row.email])
-    const res = NextResponse.redirect(`${base}/mi-marca`, 303)
+    const pool = getPool()
+    const hasBrand = (await pool.query(`UPDATE brand_owners SET last_login_at = now() WHERE email = $1 RETURNING 1`, [row.email])).rows.length > 0
+    const hasPalenque = (await pool.query(`UPDATE palenque_owners SET last_login_at = now() WHERE email = $1 RETURNING 1`, [row.email])).rows.length > 0
+    const res = NextResponse.redirect(`${base}${!hasBrand && hasPalenque ? "/mi-palenque" : "/mi-marca"}`, 303)
     res.cookies.set(OWNER_COOKIE, t, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: OWNER_SECONDS, path: "/" })
     res.cookies.set(FLAG_COOKIE, "o", { httpOnly: false, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: OWNER_SECONDS, path: "/" })
     return res

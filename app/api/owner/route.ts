@@ -16,7 +16,7 @@ export async function GET() {
     `SELECT cb.id, cb.brand_slug, cb.brand_name, cb.description_es, cb.description_en, cb.website_url, cb.facebook_url, cb.instagram_url,
             (cb.show_publicly OR EXISTS (SELECT 1 FROM palenque_brand_links l JOIN facilities f ON f.id = l.palenque_id WHERE l.brand_id = cb.id AND l.link_level <> 'lead' AND f.profile_mode <> 'basic' AND f.duplicate_of IS NULL)) AS is_public
        FROM brand_owners o JOIN commercial_brands cb ON cb.id = o.brand_id WHERE o.email = $1 ORDER BY lower(cb.brand_name)`, [email])
-  if (!brands.rows.length) return json({ email, brands: [] })
+  if (!brands.rows.length) return json({ email, brands: [], has_palenques: (await pool.query(`SELECT 1 FROM palenque_owners WHERE email = $1 LIMIT 1`, [email])).rows.length > 0 })
   const ids = brands.rows.map(b => b.id)
   const ex = await pool.query(`SELECT id, brand_id, name, species, age_min, age_max, abv::float AS abv, is_public, (image_file IS NOT NULL) AS has_image FROM brand_expressions WHERE brand_id = ANY($1::int[]) ORDER BY sort_order, lower(name)`, [ids])
   const rq = await pool.query(`SELECT id, brand_id, kind, payload, status, admin_note, created_at FROM brand_edit_requests WHERE brand_id = ANY($1::int[]) AND owner_email = $2 ORDER BY created_at DESC LIMIT 100`, [ids, email])

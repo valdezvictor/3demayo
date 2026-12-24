@@ -18,7 +18,7 @@ export default function Form({ slug }: { slug: string }) {
       <div className="w"><h1>Reclamar mi palenque</h1>
         <p style={{ fontSize: ".85rem", color: "#8a7f6e" }}>¿Dueño de una marca? <a href="/login?tipo=marca">Entra aquí</a>.</p>
         {!slug ? <p>Abre esta página desde la página de tu palenque en <a href="/palenques">3deMayo</a>.</p>
-        : st === "ok" ? <p>Gracias. Revisaremos tu solicitud y te escribiremos al correo que indicaste. No publicamos tus datos de contacto. Todavía no hay acceso para palenques: cuando lo haya, te avisaremos a ese correo, y también podrás entrar desde <a href="/login">3demayo.com/login</a>.</p>
+        : st === "ok" ? <p>Gracias. Revisaremos tu solicitud y te escribiremos al correo que indicaste. No publicamos tus datos de contacto. Si la aprobamos, te escribiremos a ese correo con el acceso para administrar tu palenque en <a href="/mi-palenque">/mi-palenque</a>.</p>
         : <form onSubmit={go}>
           <p>Cuéntanos quién eres y cómo se relaciona contigo este palenque. Comparamos tus datos con lo que ya sabemos y una persona del equipo revisa cada solicitud antes de darte acceso.</p>
           <label>Tu nombre<input required maxLength={120} value={v.name} onChange={set("name")} /></label>

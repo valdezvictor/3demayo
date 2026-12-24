@@ -27,7 +27,7 @@ export default function Login() {
         <p>{t("Sin contraseña: te enviamos un enlace por correo. Si es tu primera vez, tu cuenta se crea al abrirlo.", "No password: we email you a link. If this is your first time, your account is created when you open it.")}</p>
         <div className="tabs" role="group" aria-label={t("Tipo de acceso", "Type of access")}>
           <button type="button" className="tab" aria-pressed={who === "member"} onClick={() => { setWho("member"); setSt("idle") }}>{t("Soy miembro", "I am a member")}</button>
-          <button type="button" className="tab" aria-pressed={who === "owner"} onClick={() => { setWho("owner"); setSt("idle") }}>{t("Soy dueño de una marca", "I own a brand")}</button>
+          <button type="button" className="tab" aria-pressed={who === "owner"} onClick={() => { setWho("owner"); setSt("idle") }}>{t("Soy dueño de una marca o palenque", "I own a brand or palenque")}</button>
         </div>
         {st === "sent" ? <p>{t("Si el correo puede entrar, recibirás un enlace en unos segundos. Dura 15 minutos y sirve una sola vez. Revisa también Promociones o Spam.", "If that email can sign in, you will get a link in a few seconds. It lasts 15 minutes and works once. Check Promotions or Spam too.")}</p>
         : <form onSubmit={go}>

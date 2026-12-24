@@ -38,7 +38,7 @@ function Login() {
   if (state === "sent") return <div className="c"><p>Si ese correo está registrado como dueño de una marca, recibirás un enlace en unos segundos. Dura 15 minutos y sirve una sola vez.</p></div>
   return (
     <form className="c" onSubmit={go}>
-      <p>Escribe el correo con el que te registramos como dueño de tu marca. Te enviaremos un enlace de acceso, sin contraseña.</p>
+      <p>Escribe el correo con el que te registramos como dueño de tu marca o palenque. Te enviaremos un enlace de acceso, sin contraseña.</p>
       <label htmlFor="em">Correo</label><input id="em" type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" />
       <input type="text" name="website" value={hp} onChange={e => setHp(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
       <button disabled={state === "busy"}>{state === "busy" ? "Enviando…" : "Enviarme el enlace"}</button>
@@ -96,11 +96,11 @@ function ExprForm({ b, e, onSent }: { b: Brand; e: Ex | null; onSent: (m: string
 }
 
 export default function MiMarca() {
-  const [data, setData] = useState<{ email: string; brands: Brand[]; requests: Rq[] } | null>(null), [state, setState] = useState<"load" | "out" | "in">("load"), [msg, setMsg] = useState(""), [open, setOpen] = useState<string>("")
+  const [data, setData] = useState<{ email: string; brands: Brand[]; requests: Rq[]; has_palenques?: boolean } | null>(null), [state, setState] = useState<"load" | "out" | "in">("load"), [msg, setMsg] = useState(""), [open, setOpen] = useState<string>("")
   const load = useCallback(async () => {
     const r = await fetch("/api/owner", { cache: "no-store" })
     if (r.status === 401) { setState("out"); return }
-    if (r.ok) { setData(await r.json()); setState("in") } else setState("out")
+    if (r.ok) { const d = await r.json(); if (d.brands.length === 0 && d.has_palenques) { window.location.replace("/mi-palenque"); return } setData(d); setState("in") } else setState("out")
   }, [])
   useEffect(() => { load() }, [load])
   const sent = (m: string) => { setMsg(m); setOpen(""); load() }
@@ -116,6 +116,7 @@ export default function MiMarca() {
           <p className="m">{data.email} · <a href="#" onClick={e => { e.preventDefault(); out() }}>Cerrar sesión</a></p>
           {msg && <p className="ok">{msg}</p>}
           {data.brands.length === 0 && <p>Este correo ya no tiene marcas asignadas.</p>}
+          {data.has_palenques && <p className="m"><a href="/mi-palenque">Administrar mi palenque →</a></p>}
           {data.brands.map(b => (
             <div className="c" key={b.id}>
               <h2>{b.brand_name}</h2>
