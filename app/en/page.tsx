@@ -54,6 +54,17 @@ export default function HomePageEN() {
               View Palenques
             </Link>
           </div>
+
+          {/* Search: plain GET form, works without JavaScript */}
+          <form action="/en/marcas" method="get" role="search" className="mt-8 max-w-xl mx-auto">
+            <label htmlFor="home-q" className="sr-only">Search a brand, palenque or maestro/a</label>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input id="home-q" name="q" type="search" maxLength={80} placeholder="Search a brand, palenque or maestro/a"
+                className="flex-1 min-w-0 px-4 py-3 bg-black/50 border border-stone-600 focus:border-amber-400 outline-none rounded-sm text-stone-100 placeholder-stone-400" />
+              <button type="submit" className="px-5 py-3 bg-amber-500 hover:bg-amber-400 text-black font-semibold rounded-sm">Brands</button>
+              <button type="submit" formAction="/en/palenques" className="px-5 py-3 border border-amber-500/60 hover:border-amber-400 text-amber-400 rounded-sm">Palenques</button>
+            </div>
+          </form>
           <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-60">
             <span className="text-xs tracking-widest uppercase text-stone-400 font-mono">Discover</span>
             <div className="w-px h-12 bg-gradient-to-b from-amber-500/60 to-transparent" />
