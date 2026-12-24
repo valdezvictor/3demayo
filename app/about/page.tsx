@@ -19,6 +19,26 @@ export default function AboutPage() {
           <div><div className="text-amber-400 text-3xl mb-4">◈</div><h3 className="text-white font-semibold text-lg mb-3">{t('Sin romanticismo vacío','Without Empty Romanticism')}</h3><p className="text-stone-400 text-sm leading-relaxed">{t('Respetamos la tradición sin idealizarla. El mezcal enfrenta retos reales.','We respect tradition without idealizing it. Mezcal faces real challenges.')}</p></div>
         </div>
       </section>
+      <section className="border-t border-stone-800 px-6 py-20">
+        <div className="max-w-4xl mx-auto">
+          <p className="text-amber-400 text-sm tracking-[0.2em] uppercase mb-3">{t('Cómo trabajamos','How we work')}</p>
+          <h2 className="text-3xl font-bold text-white mb-8">{t('Un registro independiente','An independent registry')}</h2>
+          <ul className="space-y-5 text-stone-400 text-lg leading-relaxed list-none p-0">
+            <li><strong className="text-stone-200">{t('Gratis y sin compromiso. ','Free, no strings. ')}</strong>{t('Aparecer en 3deMayo no cuesta nada, y ninguna marca ni palenque paga por una mejor posición.','Being listed on 3deMayo costs nothing, and no brand or palenque pays for a better position.')}</li>
+            <li><strong className="text-stone-200">{t('Tú controlas tu página. ','You control your page. ')}</strong>{t('Los dueños pueden reclamar su marca o palenque, corregir los datos y retirar su página cuando quieran. Revisamos cada cambio antes de publicarlo.','Owners can claim their brand or palenque, correct the details, and have their page removed whenever they like. We review every change before it is published.')}</li>
+            <li><strong className="text-stone-200">{t('Verificamos, no adivinamos. ','We verify, we do not guess. ')}</strong>{t('Cada dato indica su nivel: encontrado, visto en un sitio, confirmado por el productor o respaldado por un certificado. Lo que no está confirmado, lo decimos.','Every fact shows its level: found, seen on a website, confirmed by the producer, or backed by a certificate. What is not confirmed, we say so.')}</li>
+            <li><strong className="text-stone-200">{t('Fotos solo con permiso. ','Photos only with permission. ')}</strong>{t('No copiamos imágenes de otros sitios. Las fotos de una marca se publican con su autorización.','We do not copy images from other sites. A brand’s photos are published with its permission.')}</li>
+            <li><strong className="text-stone-200">{t('Tus datos de contacto son privados. ','Your contact details stay private. ')}</strong>{t('Correos y teléfonos se usan solo para escribirte desde 3deMayo; no se publican. Todo mensaje incluye cómo darte de baja.','Emails and phone numbers are used only to write to you from 3deMayo; they are never published. Every message explains how to opt out.')}</li>
+            <li><strong className="text-stone-200">{t('No vendemos mezcal. ','We do not sell mezcal. ')}</strong>{t('3deMayo es un directorio de información; no tomamos pedidos ni hacemos envíos.','3deMayo is an information directory; we do not take orders or ship bottles.')}</li>
+          </ul>
+          <p className="text-stone-400 mt-10">
+            {t('¿Eres productor o dueño de una marca? ','Are you a producer or brand owner? ')}
+            <a href={t('/reclamar-marca','/en/reclamar-marca')} className="text-amber-400 underline">{t('Reclama tu marca','Claim your brand')}</a>{' · '}
+            <a href={t('/reclamar-palenque','/en/reclamar-palenque')} className="text-amber-400 underline">{t('Reclama tu palenque','Claim your palenque')}</a>
+          </p>
+          <p className="text-stone-500 text-sm mt-4">{t('Escríbenos: ','Write to us: ')}hola@3demayo.com</p>
+        </div>
+      </section>
       <section className="border-t border-stone-800 px-6 py-20 text-center">
         <div className="max-w-2xl mx-auto">
           <p className="text-amber-400 text-sm tracking-widest uppercase mb-4">{t('Próximamente','Coming Soon')}</p>

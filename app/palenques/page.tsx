@@ -56,6 +56,11 @@ export default function PalenquesPage() {
   const [search,      setSearch]      = useState("")
   const [debouncedSearch, setDebouncedSearch] = useState("")
 
+  // Arriving from the homepage search box: /palenques?q=...
+  useEffect(() => {
+    try { const q = new URLSearchParams(window.location.search).get("q"); if (q) { setSearch(q.slice(0, 80)); setDebouncedSearch(q.slice(0, 80)) } } catch {}
+  }, [])
+
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search), 300)
     return () => clearTimeout(t)

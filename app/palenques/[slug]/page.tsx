@@ -1,5 +1,6 @@
 import { Metadata } from 'next'
 import SaveButton from '../../components/SaveButton'
+import JsonLd from '../../components/JsonLd'
 import { GatedLink } from '../../marcas/Gate'
 import { isMember } from '@/lib/member'
 import { notFound, permanentRedirect } from 'next/navigation'
@@ -62,8 +63,20 @@ export default async function PalenqueDetailPage({ params }: { params: { slug: s
   if (f.redirect_to) permanentRedirect(`/palenques/${f.redirect_to}`)
   const maestra = isMaestra(f)
   const fLabel = FL[f.facility_type ?? ''] ?? (f.facility_type ?? 'Palenque')
+  const SITE = (process.env.SITE_URL || 'https://3demayo.com').replace(/\/$/, '')
+  // Public facts only: no website, map link or phone number in structured data.
+  const ld = [
+    { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: f.name, url: `${SITE}/palenques/${f.slug}`,
+      ...(f.highlight_es || f.highlight_en ? { description: (f.highlight_es || f.highlight_en || '').slice(0, 500) } : {}),
+      address: { '@type': 'PostalAddress', addressLocality: f.municipality, addressRegion: f.state, addressCountry: 'MX' } },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '3deMayo', item: SITE },
+      { '@type': 'ListItem', position: 2, name: 'Palenques', item: `${SITE}/palenques` },
+      { '@type': 'ListItem', position: 3, name: f.name, item: `${SITE}/palenques/${f.slug}` } ] },
+  ]
   return (
     <div suppressHydrationWarning>
+      <JsonLd data={ld} />
       <style dangerouslySetInnerHTML={{ __html: `
 .gl{background:none;border:0;padding:0;font-family:inherit;cursor:pointer;text-align:left}.gl:hover{text-decoration:underline}button.gl.btn{padding:.55rem 1rem;text-decoration:none}
 .gate-back{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:100}

@@ -66,6 +66,17 @@ export default function HomePage() {
             </Link>
           </div>
 
+          {/* Search: plain GET form, works without JavaScript */}
+          <form action="/marcas" method="get" role="search" className="mt-8 max-w-xl mx-auto">
+            <label htmlFor="home-q" className="sr-only">Buscar marca, palenque o maestro</label>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input id="home-q" name="q" type="search" maxLength={80} placeholder="Busca una marca, palenque o maestro/a"
+                className="flex-1 min-w-0 px-4 py-3 bg-black/50 border border-stone-600 focus:border-amber-400 outline-none rounded-sm text-stone-100 placeholder-stone-400" />
+              <button type="submit" className="px-5 py-3 bg-amber-500 hover:bg-amber-400 text-black font-semibold rounded-sm">Marcas</button>
+              <button type="submit" formAction="/palenques" className="px-5 py-3 border border-amber-500/60 hover:border-amber-400 text-amber-400 rounded-sm">Palenques</button>
+            </div>
+          </form>
+
           {/* Scroll indicator */}
           <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-60">
             <span className="text-xs tracking-widest uppercase text-stone-400 font-mono">Descubrir</span>

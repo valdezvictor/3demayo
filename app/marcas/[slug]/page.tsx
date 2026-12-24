@@ -6,6 +6,7 @@ import type { BrandPublic } from "@/lib/brandsPublic"
 import { isMember } from "@/lib/member"
 import { GatedLink } from "../Gate"
 import SaveButton from "../../components/SaveButton"
+import JsonLd from "../../components/JsonLd"
 
 async function load(slug: string): Promise<BrandPublic | null> {
   try {
@@ -27,8 +28,18 @@ export default async function MarcaPage({ params }: { params: { slug: string } }
   if (!b) notFound()
   const member = isMember()
   const site = safeUrl(b.website_url), fb = safeUrl(b.facebook_url), ig = safeUrl(b.instagram_url)
+  const SITE = (process.env.SITE_URL || "https://3demayo.com").replace(/\/$/, "")
+  // Only public facts. No brand website or social links here: those are for members.
+  const ld = [
+    { "@context": "https://schema.org", "@type": "Brand", name: b.brand_name, url: `${SITE}/marcas/${b.brand_slug}`, ...(b.description_es ? { description: b.description_es.slice(0, 500) } : {}), inLanguage: "es" },
+    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: "3deMayo", item: SITE },
+      { "@type": "ListItem", position: 2, name: "Marcas", item: `${SITE}/marcas` },
+      { "@type": "ListItem", position: 3, name: b.brand_name, item: `${SITE}/marcas/${b.brand_slug}` } ] },
+  ]
   return (
     <div suppressHydrationWarning>
+      <JsonLd data={ld} />
       <style dangerouslySetInnerHTML={{ __html: BRAND_CSS }} />
       <header className="hero"><div className="wrap">
         <p className="bc"><Link href="/">3deMayo</Link> / <Link href="/marcas">Marcas</Link> / {b.brand_name}</p>
