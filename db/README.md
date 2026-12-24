@@ -33,3 +33,4 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/011_brand_expressions.s
 - 018 email_suppressions + palenque_claim_requests
 - 019 member_favorites (saved shelf)
 - 020 palenque_owners + palenque_edit_requests (palenque owner sign-in)
+- 021 newsletter_sends + newsletter_deliveries (admin newsletter send tool)
