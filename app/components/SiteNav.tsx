@@ -111,6 +111,15 @@ export function SiteNav() {
           <Link href={who === 'o' ? '/mi-marca' : who === 'm' ? '/cuenta' : '/login'} className="text-xs font-mono tracking-widest uppercase text-stone-400 hover:text-amber-400 transition-colors">
             {who === 'o' ? t('Mi marca', 'My brand') : who === 'm' ? t('Mi cuenta', 'My account') : t('Entrar', 'Sign in')}
           </Link>
+          {(who === 'o' || who === 'm') && (
+            <button
+              type="button"
+              onClick={async () => { try { await fetch(who === 'o' ? '/api/owner' : '/api/member', { method: 'DELETE' }) } finally { window.location.href = '/' } }}
+              className="hidden sm:inline text-xs font-mono tracking-widest uppercase text-stone-500 hover:text-amber-400 transition-colors"
+            >
+              {t('Salir', 'Sign out')}
+            </button>
+          )}
           <button
             onClick={toggle}
             aria-label={lang === 'es' ? 'Switch to English' : 'Cambiar a Español'}

@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { adminConfigured, isAdminAuthed } from "@/lib/adminAuth"
 import AdminLoginInline from "./login-inline"
+import SignOut from "./SignOut"
 
 export const metadata: Metadata = {
   title: "3deMayo Admin",
@@ -55,6 +56,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           ))}
         </nav>
         <div style={{ position: "absolute", bottom: "1.5rem", left: 0, width: 220, padding: "0 1.25rem" }}>
+          <SignOut />
           <Link href="/" style={{ color: "#4a4440", fontSize: "0.78rem", textDecoration: "none" }}>← Back to site</Link>
         </div>
       </aside>

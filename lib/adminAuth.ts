@@ -6,7 +6,7 @@ import { NextResponse } from "next/server"
 import { createHmac, timingSafeEqual } from "crypto"
 
 export const ADMIN_COOKIE = "dm_admin_session"
-export const ADMIN_SESSION_SECONDS = 60 * 60 * 24 * 7
+export const ADMIN_SESSION_SECONDS = 60 * 60 * 8 // 8 hours, then sign in again
 
 function sessionSecret(): string | null {
   const s = process.env.ADMIN_SESSION_SECRET
@@ -34,6 +34,8 @@ export function verifySessionToken(token: string | undefined): boolean {
   const [exp, sig] = token.split(".")
   if (!exp || !sig || !/^\d+$/.test(exp)) return false
   if (Number(exp) < Date.now() / 1000) return false
+  // Tokens issued under the old 7-day rule are refused too: no valid session may outlast the current limit.
+  if (Number(exp) > Date.now() / 1000 + ADMIN_SESSION_SECONDS + 60) return false
   const expected = Buffer.from(sign(exp, key))
   const given = Buffer.from(sig)
   return given.length === expected.length && timingSafeEqual(given, expected)
