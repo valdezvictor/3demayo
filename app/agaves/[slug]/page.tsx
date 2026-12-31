@@ -6,6 +6,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { useParams } from 'next/navigation'
 import { useLang } from '../../components/LangContext'
 
 // ─────────────────────────────────────────────────────────────
@@ -118,11 +119,8 @@ function HarvestRange(a: AgaveDetail) {
 // MAIN PAGE COMPONENT
 // ─────────────────────────────────────────────────────────────
 
-export default function AgaveDetailPage({
-  params,
-}: {
-  params: { slug: string }
-}) {
+export default function AgaveDetailPage() {
+  const params = useParams<{ slug: string }>()
   const { lang } = useLang()
   const ES = lang === 'es'
 

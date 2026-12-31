@@ -8,7 +8,7 @@ const pool = new Pool({
   port: 5432, ssl: { rejectUnauthorized: false },
 })
 
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const denied = requireAdmin()
   if (denied) return denied
   const body = await req.json()
@@ -20,7 +20,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     if (key in body) { updates.push(`${key} = $${i++}`); vals.push(body[key]) }
   }
   if (!updates.length) return NextResponse.json({ error: "No valid fields" }, { status: 400 })
-  vals.push(parseInt(params.id))
+  vals.push(parseInt((await params).id))
   await pool.query(`UPDATE palenques SET ${updates.join(", ")} WHERE id = $${i}`, vals)
   return NextResponse.json({ ok: true })
 }

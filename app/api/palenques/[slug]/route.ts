@@ -13,7 +13,7 @@ const pool = new Pool({
 
 export async function GET(
   request: Request,
-  { params }: { params: { slug: string } }
+  { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
     const facilityResult = await pool.query(`
@@ -32,7 +32,7 @@ export async function GET(
         f.created_at, f.duplicate_of
       FROM facilities f
       WHERE f.slug = $1
-    `, [params.slug])
+    `, [(await params).slug])
 
     if (facilityResult.rows.length === 0) {
       return NextResponse.json({ error: "Palenque not found" }, { status: 404 })

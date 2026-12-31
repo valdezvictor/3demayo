@@ -4,7 +4,7 @@ import { BRAND_COLS, PUBLIC_JOIN, BRAND_PUBLIC, groupBrands } from "@/lib/brands
 
 export const dynamic = "force-dynamic"
 
-export async function GET(_req: Request, { params }: { params: { slug: string } }) {
+export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const { rows } = await getPool().query(
       `SELECT ${BRAND_COLS}
@@ -12,7 +12,7 @@ export async function GET(_req: Request, { params }: { params: { slug: string } 
          ${PUBLIC_JOIN}
         WHERE cb.brand_slug = $1 AND ${BRAND_PUBLIC}
         ORDER BY f.name`,
-      [params.slug]
+      [(await params).slug]
     )
     const b = groupBrands(rows)[0]
     if (!b) return NextResponse.json({ error: "Marca no encontrada" }, { status: 404 })
@@ -25,7 +25,7 @@ export async function GET(_req: Request, { params }: { params: { slug: string } 
          LEFT JOIN facilities pf ON pf.id = e.palenque_id AND pf.profile_mode <> 'basic' AND pf.duplicate_of IS NULL
               AND EXISTS (SELECT 1 FROM palenque_brand_links l WHERE l.brand_id = e.brand_id AND l.palenque_id = e.palenque_id AND l.link_level <> 'lead')
         WHERE cb.brand_slug = $1 AND e.is_public
-        ORDER BY e.sort_order, lower(e.name)`, [params.slug])
+        ORDER BY e.sort_order, lower(e.name)`, [(await params).slug])
     b.expressions = ex.rows.map(r => ({
       id: r.id, name: r.name, species: r.species, age_min: r.age_min, age_max: r.age_max, abv: r.abv,
       palenque_slug: r.palenque_slug, palenque_name: r.palenque_name, source_url: r.source_url,

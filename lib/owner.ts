@@ -1,5 +1,5 @@
 // Brand-owner session (server only): signed, expiring cookie holding the owner's email. What the owner may touch is read from brand_owners on every request.
-import { cookies } from "next/headers"
+import { syncCookies } from "./syncCookies"
 import { createHmac, timingSafeEqual } from "crypto"
 
 export const OWNER_COOKIE = "dm_owner"
@@ -25,4 +25,4 @@ export function ownerEmailFromToken(token: string | undefined): string | null {
   const email = Buffer.from(parts[1], "base64url").toString()
   return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? email : null
 }
-export const currentOwnerEmail = () => ownerEmailFromToken(cookies().get(OWNER_COOKIE)?.value)
+export const currentOwnerEmail = () => ownerEmailFromToken(syncCookies().get(OWNER_COOKIE)?.value)

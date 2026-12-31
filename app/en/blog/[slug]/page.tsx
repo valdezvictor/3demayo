@@ -1,9 +1,9 @@
 import { getPool } from "@/app/lib/db"
 import Link from "next/link"
-export default async function ArticlePageEN({params}:{params:{slug:string}}){
+export default async function ArticlePageEN({params}:{params: Promise<{ slug: string }>}){
   let article:any=null
   try{
-    const {rows}=await getPool().query("SELECT * FROM dm_articles WHERE slug=$1 AND is_published=true",[params.slug])
+    const {rows}=await getPool().query("SELECT * FROM dm_articles WHERE slug=$1 AND is_published=true",[(await params).slug])
     article=rows[0]||null
   }catch(e){console.error(e)}
   if(!article) return(<main style={{padding:"4rem",textAlign:"center"}}><h1>Article not found</h1><Link href="/en/blog" style={{color:"#b45309"}}>back to blog</Link></main>)

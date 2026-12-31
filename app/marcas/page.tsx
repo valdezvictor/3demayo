@@ -22,7 +22,8 @@ async function load(q: string, state: string, type: string): Promise<{ total: nu
   } catch { return null }
 }
 
-export default async function MarcasPage({ searchParams }: { searchParams: { q?: string; state?: string; type?: string } }) {
+export default async function MarcasPage({ searchParams: sp }: { searchParams: Promise<{ q?: string; state?: string; type?: string }> }) {
+  const searchParams = await sp
   const q = (searchParams.q || "").slice(0, 80)
   const state = STATES.includes(searchParams.state || "") ? searchParams.state! : ""
   const type = TYPE_ES[searchParams.type || ""] ? searchParams.type! : ""

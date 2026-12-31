@@ -6,8 +6,8 @@ export const dynamic = "force-dynamic"
 
 // Serves a brand image ONLY while an expression references it with a recorded permission, the expression is public,
 // and the brand has at least one public link. Anything else is a plain 404.
-export async function GET(_req: Request, { params }: { params: { file: string } }) {
-  const name = params.file
+export async function GET(_req: Request, { params }: { params: Promise<{ file: string }> }) {
+  const name = (await params).file
   if (!SAFE_FILE.test(name)) return new Response("Not found", { status: 404 })
   try {
     const ok = await getPool().query(

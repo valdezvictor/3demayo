@@ -250,10 +250,10 @@ function ArticleEditor({ slug }: { slug: string }) {
   )
 }
 
-export default function ArticleEditorPage({ params }: { params: { slug: string } }) {
+export default async function ArticleEditorPage({ params }: { params: Promise<{ slug: string }> }) {
   return (
     <Suspense fallback={<p style={{ color: "#6b6358" }}>Loading editor...</p>}>
-      <ArticleEditor slug={params.slug} />
+      <ArticleEditor slug={(await params).slug} />
     </Suspense>
   )
 }
