@@ -14,6 +14,6 @@ export default function robots(): MetadataRoute.Robots {
         ],
       },
     ],
-    sitemap: 'https://www.3demayo.com/sitemap.xml',
+    sitemap: 'https://3demayo.com/sitemap.xml',
   }
 }

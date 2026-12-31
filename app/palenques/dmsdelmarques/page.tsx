@@ -4,6 +4,7 @@ export const dynamic = 'force-dynamic'
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 
 interface Palenque {
   id: number
@@ -224,7 +225,8 @@ function PalenqueView() {
   const [palenque, setPalenque] = useState<Palenque | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
-  const [lang, setLang] = useState<"es" | "en">("es")
+  const pathname = usePathname()
+  const [lang, setLang] = useState<"es" | "en">(pathname?.startsWith("/en") ? "en" : "es")
 
   useEffect(() => {
     if (!slug) return

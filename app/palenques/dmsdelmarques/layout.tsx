@@ -10,13 +10,13 @@ export const metadata: Metadata = {
     type: "website",
     locale: "es_MX",
     siteName: "3 de Mayo",
-    url: "https://www.3demayo.com/palenques/dmsdelmarques",
+    url: "https://3demayo.com/palenques/dmsdelmarques",
   },
   alternates: {
-    canonical: "https://www.3demayo.com/palenques/dmsdelmarques",
+    canonical: "https://3demayo.com/palenques/dmsdelmarques",
     languages: {
-      es: "https://www.3demayo.com/palenques/dmsdelmarques",
-      en: "https://www.3demayo.com/en/palenques/dmsdelmarques",
+      es: "https://3demayo.com/palenques/dmsdelmarques",
+      en: "https://3demayo.com/en/palenques/dmsdelmarques",
     },
   },
 }

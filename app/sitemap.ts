@@ -13,7 +13,7 @@ const pool = new Pool({
   ssl: { rejectUnauthorized: false },
 })
 
-const BASE = 'https://www.3demayo.com'
+const BASE = 'https://3demayo.com'
 
 // Static pages with their priority/changefreq
 const STATIC: MetadataRoute.Sitemap = [
@@ -31,6 +31,11 @@ const STATIC: MetadataRoute.Sitemap = [
   { url: `${BASE}/palenques-poblanos`,  lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
   { url: `${BASE}/about`,               lastModified: new Date(), changeFrequency: 'monthly', priority: 0.4 },
   { url: `${BASE}/legal`,               lastModified: new Date(), changeFrequency: 'yearly',  priority: 0.2 },
+  // Hand-built pages
+  { url: `${BASE}/palenques/dmsdelmarques`,    lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
+  { url: `${BASE}/en/palenques/dmsdelmarques`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
+  { url: `${BASE}/productores`,                lastModified: new Date(), changeFrequency: 'monthly', priority: 0.6 },
+  { url: `${BASE}/productores/edna-viveros-mendez`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
   // English mirror routes
   { url: `${BASE}/en`,                  lastModified: new Date(), changeFrequency: 'weekly',  priority: 0.9 },
   { url: `${BASE}/en/palenques`,        lastModified: new Date(), changeFrequency: 'weekly',  priority: 0.8 },
