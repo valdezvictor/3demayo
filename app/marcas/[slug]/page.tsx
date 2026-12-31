@@ -16,15 +16,15 @@ async function load(slug: string): Promise<BrandPublic | null> {
   } catch { return null }
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const b = await load(params.slug)
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const b = await load((await params).slug)
   if (!b) return { title: "Marca no encontrada | 3deMayo" }
   const where = b.palenques.slice(0, 2).map(p => `${p.municipality}, ${p.state}`).join(" · ")
   return { title: `${b.brand_name}: el palenque detrás de la marca | 3deMayo`, description: `${b.brand_name}${where ? ` se elabora en ${where}` : ""}. Palenque, maestro y lo que se ha verificado.` }
 }
 
-export default async function MarcaPage({ params }: { params: { slug: string } }) {
-  const b = await load(params.slug)
+export default async function MarcaPage({ params }: { params: Promise<{ slug: string }> }) {
+  const b = await load((await params).slug)
   if (!b) notFound()
   const member = isMember()
   const site = safeUrl(b.website_url), fb = safeUrl(b.facebook_url), ig = safeUrl(b.instagram_url)

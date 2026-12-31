@@ -1,11 +1,9 @@
-import dynamic from "next/dynamic"
 import Script from "next/script"
 import type { Metadata } from 'next'
 import './globals.css'
 import { ClientShell } from './components/ClientShell'
 import SiteFooter from './components/SiteFooter'
-const ExitIntentPopup = dynamic(() => import('../components/ExitIntentPopup'), { ssr: false })
-const StickyRegisterBar = dynamic(() => import('../components/StickyRegisterBar'), { ssr: false })
+import ClientOnlyWidgets from './components/ClientOnlyWidgets'
 
 export const metadata: Metadata = {
   icons: {
@@ -45,8 +43,7 @@ export default function RootLayout({
         <ClientShell>
           {children}
           <SiteFooter />
-          <ExitIntentPopup />
-          <StickyRegisterBar />
+          <ClientOnlyWidgets />
         </ClientShell>
         {/* The script id must NOT be "clarity": an element with that id shadows window.clarity, so Clarity's stub is never installed and its tag throws "a[c] is not a function". */}
         {/* Analytics load after hydration through next/script. Injecting them by hand into <head> shifted React's head nodes and caused hydration errors #418/#423/#425. */}

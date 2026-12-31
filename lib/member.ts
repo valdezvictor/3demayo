@@ -1,5 +1,5 @@
 // Member session (server only): a signed, expiring cookie. No password, no email check yet: a member is whoever gave an email.
-import { cookies } from "next/headers"
+import { syncCookies } from "./syncCookies"
 import { createHmac, timingSafeEqual } from "crypto"
 
 export const MEMBER_COOKIE = "dm_member"
@@ -24,7 +24,7 @@ export function memberIdFromToken(token: string | undefined): number | null {
   const exp = Buffer.from(sign(`${parts[0]}.${parts[1]}`, k)), got = Buffer.from(parts[2])
   return got.length === exp.length && timingSafeEqual(got, exp) ? Number(parts[1]) : null
 }
-export const isMember = () => verifyMemberToken(cookies().get(MEMBER_COOKIE)?.value)
+export const isMember = () => verifyMemberToken(syncCookies().get(MEMBER_COOKIE)?.value)
 
-export const currentMemberId = () => memberIdFromToken(cookies().get(MEMBER_COOKIE)?.value)
+export const currentMemberId = () => memberIdFromToken(syncCookies().get(MEMBER_COOKIE)?.value)
 export const FLAG_COOKIE = "dm_in" // not secret, not httpOnly: only lets the header say "Mi cuenta" instead of "Entrar"

@@ -25,9 +25,9 @@ const REGIONS: Record<string, RegionData> = {
   puebla: { nombre:'Puebla',nameEn:'Puebla',termino:'Palenque',terminoEn:'Palenque',agaves:['Papalometl','Tobaziche','Espadín'],coccion:'Hoyo subterráneo / Hornos de piedra',coccionEn:'Underground pit / Stone ovens',fermentacion:'Tinas de madera / Fermentación en cuero',fermentacionEn:'Wood vats / Leather fermentation',destilacion:'Alambique de cobre / Destilación en barro',destilacionEn:'Copper alembic / Clay distillation',reto:'Papalometl silvestre — difícil de rastrear y certificar',retoEn:'Wild Papalometl — difficult to track and certify',descripcion:'Puebla produce mezcal en la Mixteca y la Sierra Norte. El papalometl silvestre tiene un dulzor especiado que no existe en ningún otro agave.',descripcionEn:"Puebla produces mezcal in la Mixteca y la Sierra Norte. Wild papalometl has a spiced sweetness found in no other agave.",color:'from-pink-900/30',palenques:27 },
 }
 
-export default function RegionSlugPage({ params }: { params: { slug: string } }) {
+export default async function RegionSlugPage({ params }: { params: Promise<{ slug: string }> }) {
   const { t } = useLang()
-  const r = REGIONS[params.slug]
+  const r = REGIONS[(await params).slug]
   if (!r) notFound()
 
   return (

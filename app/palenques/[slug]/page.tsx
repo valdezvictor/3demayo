@@ -35,8 +35,8 @@ async function getFacility(slug: string): Promise<FacilityRecord | null> {
   } catch { return null }
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const f = await getFacility(params.slug)
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const f = await getFacility((await params).slug)
   if (!f || f.redirect_to) return { title: 'Palenque — 3deMayo' }
   return {
     title: `${f.name} — 3deMayo`,
@@ -56,9 +56,9 @@ function isMaestra(f: FacilityRecord): boolean {
   return false
 }
 
-export default async function PalenqueDetailPage({ params }: { params: { slug: string } }) {
+export default async function PalenqueDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const member = isMember() // outbound links (website, map) are for members; the profile itself stays public
-  const f = await getFacility(params.slug)
+  const f = await getFacility((await params).slug)
   if (!f) notFound()
   if (f.redirect_to) permanentRedirect(`/palenques/${f.redirect_to}`)
   const maestra = isMaestra(f)

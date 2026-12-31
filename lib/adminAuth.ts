@@ -1,7 +1,7 @@
 // Admin session helpers (server only).
 // The session cookie is a signed, expiring token. It cannot be forged without ADMIN_SESSION_SECRET.
 // There is NO default password: if ADMIN_PASSWORD or ADMIN_SESSION_SECRET is missing, admin stays locked.
-import { cookies } from "next/headers"
+import { syncCookies } from "./syncCookies"
 import { NextResponse } from "next/server"
 import { createHmac, timingSafeEqual } from "crypto"
 
@@ -51,7 +51,7 @@ export function passwordMatches(input: string): boolean {
 }
 
 export function isAdminAuthed(): boolean {
-  return verifySessionToken(cookies().get(ADMIN_COOKIE)?.value)
+  return verifySessionToken(syncCookies().get(ADMIN_COOKIE)?.value)
 }
 
 /** Call at the top of every /api/admin handler. Returns a 401 response, or null when allowed. */
