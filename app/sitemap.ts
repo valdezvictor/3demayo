@@ -2,18 +2,12 @@
 // Dynamic sitemap — covers all static routes + facilities + regiones + brands
 
 import { MetadataRoute } from 'next'
-import { Pool } from 'pg'
+import { getPool } from '@/app/lib/db'
 
-const pool = new Pool({
-  host: 'cv-prod-db.cyfiieky5gzb.us-west-1.rds.amazonaws.com',
-  user: 'cvadmin',
-  password: process.env.DB_PASSWORD,
-  database: 'cafevivo_prod',
-  port: 5432,
-  ssl: { rejectUnauthorized: false },
-})
+// Always built fresh so new palenques and public brands appear without a redeploy.
+export const dynamic = 'force-dynamic'
 
-const BASE = 'https://www.3demayo.com'
+const BASE = 'https://3demayo.com'
 
 // Static pages with their priority/changefreq
 const STATIC: MetadataRoute.Sitemap = [
@@ -31,13 +25,21 @@ const STATIC: MetadataRoute.Sitemap = [
   { url: `${BASE}/palenques-poblanos`,  lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
   { url: `${BASE}/about`,               lastModified: new Date(), changeFrequency: 'monthly', priority: 0.4 },
   { url: `${BASE}/legal`,               lastModified: new Date(), changeFrequency: 'yearly',  priority: 0.2 },
+  // Hand-built pages
+  { url: `${BASE}/palenques/dmsdelmarques`,    lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
+  { url: `${BASE}/en/palenques/dmsdelmarques`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
+  { url: `${BASE}/productores`,                lastModified: new Date(), changeFrequency: 'monthly', priority: 0.6 },
+  { url: `${BASE}/productores/edna-viveros-mendez`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
   // English mirror routes
   { url: `${BASE}/en`,                  lastModified: new Date(), changeFrequency: 'weekly',  priority: 0.9 },
   { url: `${BASE}/en/palenques`,        lastModified: new Date(), changeFrequency: 'weekly',  priority: 0.8 },
   { url: `${BASE}/en/regiones`,         lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
 ]
 
+const AGAVE_SLUGS = ["espadin", "tobala", "tobaziche", "madrecuixe", "tepeztate", "arroqueno", "cuishe", "mexicano", "jabali", "bicuishe", "tripón", "coyote", "barril", "sierra-negra", "cupreata", "sacatoro", "papalometl", "pichomel", "pitzometl", "espadilla", "pulquero", "cenizo", "lamparillo", "masparillo", "salmiana", "verde", "americana", "dobadaan"]
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const pool = getPool()
   try {
     // ── Facility (palenque) detail pages ─────────────────────────────────
     const facResult = await pool.query<{ slug: string; created_at: Date }>(`
@@ -81,8 +83,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }))
 
+    const agaveUrls: MetadataRoute.Sitemap = AGAVE_SLUGS.map((slug) => ({
+      url: `${BASE}/agaves/${encodeURI(slug)}`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.6,
+    }))
+
     return [
       ...STATIC,
+      ...agaveUrls,
       ...facilityUrls,
       ...facilityUrlsEn,
       ...brandUrls,

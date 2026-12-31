@@ -404,7 +404,7 @@ export default function GuardianesPage() {
             <div className="g-cta-links">
               <a href="/palenques-poblanos" className="g-cta-link primary">{t("Explorar Palenques Poblanos", "Explore Puebla Palenques")}</a>
               <a href="/silvestre" className="g-cta-link secondary">{t("Agaves Silvestres", "Wild Agaves")}</a>
-              <a href="/nom" className="g-cta-link secondary">NOM Explorer</a>
+              <a href="https://24dejulio.com/noms" className="g-cta-link secondary">NOM Explorer</a>
             </div>
             <p className="g-editorial">{t("Reportaje verificado por el equipo editorial de 3deMayo · Nov 2026", "Reporting verified by the 3deMayo editorial team · Nov 2026")}</p>
           </div>

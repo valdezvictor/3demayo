@@ -1,22 +1,22 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: "DMS del Marqués — Palenque Artesanal | 3 de Mayo",
-  description: "Palenque fundado en 1987 en San Marcos Tlapazola, Oaxaca. Maestra Mezcalera Graciela Cruz Hernández. Agaves Espadín, Tobalá y Tepeztate a 1,680 metros de altitud.",
-  keywords: ["DMS del Marqués", "mezcal artesanal", "San Marcos Tlapazola", "Graciela Cruz Hernández", "maestra mezcalera", "Tobalá", "Tepeztate", "palenque Oaxaca"],
+  title: "DMS del Marqués — Palenque Artesanal en el Istmo de Tehuantepec | 3deMayo",
+  description: "Palenque artesanal en Santa María Jalapa del Marqués, Oaxaca, en el Istmo de Tehuantepec. Fundador y director: William Velásquez. Espadín y agaves silvestres del Istmo.",
+  keywords: ["DMS del Marqués", "mezcal artesanal", "Santa María Jalapa del Marqués", "William Velásquez", "Istmo de Tehuantepec", "palenque Oaxaca", "mezcal Oaxaca"],
   openGraph: {
-    title: "DMS del Marqués — Maestra Mezcalera Graciela Cruz Hernández",
-    description: "Palenque artesanal en los Valles Centrales de Oaxaca. Producción tradicional con agaves propios desde 1987.",
+    title: "DMS del Marqués — Mezcal artesanal del Istmo de Tehuantepec",
+    description: "Palenque artesanal en Santa María Jalapa del Marqués, Oaxaca. Fundador: William Velásquez.",
     type: "website",
     locale: "es_MX",
-    siteName: "3 de Mayo",
-    url: "https://www.3demayo.com/palenques/dmsdelmarques",
+    siteName: "3deMayo",
+    url: "https://3demayo.com/palenques/dmsdelmarques",
   },
   alternates: {
-    canonical: "https://www.3demayo.com/palenques/dmsdelmarques",
+    canonical: "https://3demayo.com/palenques/dmsdelmarques",
     languages: {
-      es: "https://www.3demayo.com/palenques/dmsdelmarques",
-      en: "https://www.3demayo.com/en/palenques/dmsdelmarques",
+      es: "https://3demayo.com/palenques/dmsdelmarques",
+      en: "https://3demayo.com/en/palenques/dmsdelmarques",
     },
   },
 }
