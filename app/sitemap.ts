@@ -2,16 +2,10 @@
 // Dynamic sitemap — covers all static routes + facilities + regiones + brands
 
 import { MetadataRoute } from 'next'
-import { Pool } from 'pg'
+import { getPool } from '@/app/lib/db'
 
-const pool = new Pool({
-  host: 'cv-prod-db.cyfiieky5gzb.us-west-1.rds.amazonaws.com',
-  user: 'cvadmin',
-  password: process.env.DB_PASSWORD,
-  database: 'cafevivo_prod',
-  port: 5432,
-  ssl: { rejectUnauthorized: false },
-})
+// Always built fresh so new palenques and public brands appear without a redeploy.
+export const dynamic = 'force-dynamic'
 
 const BASE = 'https://3demayo.com'
 
@@ -42,7 +36,10 @@ const STATIC: MetadataRoute.Sitemap = [
   { url: `${BASE}/en/regiones`,         lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
 ]
 
+const AGAVE_SLUGS = ["espadin", "tobala", "tobaziche", "madrecuixe", "tepeztate", "arroqueno", "cuishe", "mexicano", "jabali", "bicuishe", "tripón", "coyote", "barril", "sierra-negra", "cupreata", "sacatoro", "papalometl", "pichomel", "pitzometl", "espadilla", "pulquero", "cenizo", "lamparillo", "masparillo", "salmiana", "verde", "americana", "dobadaan"]
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const pool = getPool()
   try {
     // ── Facility (palenque) detail pages ─────────────────────────────────
     const facResult = await pool.query<{ slug: string; created_at: Date }>(`
@@ -86,8 +83,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }))
 
+    const agaveUrls: MetadataRoute.Sitemap = AGAVE_SLUGS.map((slug) => ({
+      url: `${BASE}/agaves/${encodeURI(slug)}`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.6,
+    }))
+
     return [
       ...STATIC,
+      ...agaveUrls,
       ...facilityUrls,
       ...facilityUrlsEn,
       ...brandUrls,
